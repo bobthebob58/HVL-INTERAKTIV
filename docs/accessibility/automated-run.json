@@ -1,14 +1,14 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2026-12-11",
-  "commit": "b4aa228e5ebdada6f587f1cccd2942ea9c4af25d",
+  "date": "2027-01-01",
+  "commit": "0896366f866d8e7251e3f1ccb2ca2be4a541f756",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 31,
+    "files": 33,
     "failedFiles": 0,
-    "passed": 726,
+    "passed": 735,
     "failed": 0,
     "skipped": 0
   },
@@ -91,6 +91,10 @@
       {"group":"[UD-030] axe on the H5P editor of each content type › light","title":"[UD-030][H5P-008] the editor of H5P.MultiChoice made in Nynorsk shows the overlay’s labels and has only recorded upstream problems","status":"passed"},
       {"group":"[UD-030] axe on the H5P editor of each content type › light","title":"[UD-030][H5P-008] the editor of H5P.QuestionSet made in Nynorsk shows the overlay’s labels and has only recorded upstream problems","status":"passed"},
       {"group":"[UD-030] axe on the H5P editor of each content type › light","title":"[UD-030][UD-013] the ImageHotspots editor showing a message about an empty title has only recorded upstream problems","status":"passed"}
+    ],
+    "axeEditorLostFiles.a11y.test.ts": [
+      {"group":"[UD-030] axe on the notice about files that are gone › forced colours","title":"[UD-030][UD-013] the open notice has no problem of ours, takes no focus and describes its buttons","status":"passed"},
+      {"group":"[UD-030] axe on the notice about files that are gone › light","title":"[UD-030][UD-013] the open notice has no problem of ours, takes no focus and describes its buttons","status":"passed"}
     ],
     "axeGradeSync.a11y.test.ts": [
       {"group":"[UD-030] axe on the grade-sync panel","title":"[UD-006][LTI-012] keyboard: Tab reaches the retry, Enter sends it, the outcome is announced and focus is on the heading","status":"passed"},
@@ -644,6 +648,15 @@
       {"group":"[UD-008] reflow and [UD-009] reduced motion › portrait","title":"[UD-008] the author: /mappe does not scroll sideways","status":"passed"},
       {"group":"[UD-008] reflow and [UD-009] reduced motion › portrait","title":"[UD-008] the author: /personvern does not scroll sideways","status":"passed"}
     ],
+    "sendAnswersLine.a11y.test.ts": [
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[PROD-020][UD-030] at 320 px the star can be seen, a button has the name the line gives it, and «Send inn svar» is behind it","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[PROD-020][UD-030] at 390 px the star can be seen, a button has the name the line gives it, and «Send inn svar» is behind it","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[UD-002] with the WCAG 1.4.12 text spacing no text is clipped and nothing scrolls sideways","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[UD-008] at 320 × 640 CSS px the line wraps, nothing scrolls sideways, and the frame shows all of it","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[UD-012] with forced colours, the line keeps its edge and its icon takes the text’s colour","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[UD-030] forced colours: the line has no axe finding; the player only its recorded ones","status":"passed"},
+      {"group":"[PROD-020] the line under a video a «Kolonne» waits for","title":"[UD-030] light: the line has no axe finding; the player only its recorded ones","status":"passed"}
+    ],
     "stickyTableColumn.a11y.test.ts": [
       {"group":"[UD-008] a table that scrolls sideways keeps its caption and first column in view","title":"[UD-008] an insight table: each question and the caption stay in view at the far right","status":"passed"},
       {"group":"[UD-008] a table that scrolls sideways keeps its caption and first column in view","title":"[UD-008] at 320 px, Tab through the planner’s table never puts focus under the sticky column (WCAG 2.4.11)","status":"passed"},
@@ -804,7 +817,7 @@
     ]
   },
   "axe": {
-    "scans": 284,
+    "scans": 290,
     "labels": [
       {"label":"dark, desktop: a learner's Canvas page","scans":1},
       {"label":"dark, desktop: an activity page","scans":1},
@@ -871,6 +884,7 @@
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"forced colours, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"forced colours, H5P.QuestionSet started or answered","scans":1},
+      {"label":"forced colours, Kolonne with the line","scans":1},
       {"label":"forced colours, Minnespel after two cards","scans":1},
       {"label":"forced colours, Minnespel finished","scans":1},
       {"label":"forced colours, Minnespel fresh","scans":1},
@@ -940,6 +954,7 @@
       {"label":"forced colours, the editor of H5P.Blanks","scans":1},
       {"label":"forced colours, the editor of H5P.BranchingScenario","scans":1},
       {"label":"forced colours, the editor of H5P.Column","scans":1},
+      {"label":"forced colours, the editor of H5P.Column with files that are gone","scans":1},
       {"label":"forced colours, the editor of H5P.CoursePresentation","scans":1},
       {"label":"forced colours, the editor of H5P.DragText","scans":1},
       {"label":"forced colours, the editor of H5P.ImageHotspots","scans":1},
@@ -953,6 +968,7 @@
       {"label":"forced colours, the picker without an ltik","scans":1},
       {"label":"forced colours, the problem report with its error summary","scans":1},
       {"label":"forced colours, the problem report with the e-mail's preview","scans":1},
+      {"label":"forced colours, the same after a save that failed","scans":1},
       {"label":"forced colours, the save choice dialog","scans":1},
       {"label":"forced colours, the sign-in page","scans":1},
       {"label":"forced colours, the signed-out page","scans":1},
@@ -993,6 +1009,7 @@
       {"label":"light, H5P.QuestionSet made in Nynorsk, answered","scans":1},
       {"label":"light, H5P.QuestionSet made in Nynorsk, fresh","scans":1},
       {"label":"light, H5P.QuestionSet started or answered","scans":1},
+      {"label":"light, Kolonne with the line","scans":1},
       {"label":"light, Minnespel after two cards","scans":1},
       {"label":"light, Minnespel finished","scans":1},
       {"label":"light, Minnespel fresh","scans":1},
@@ -1062,6 +1079,7 @@
       {"label":"light, the editor of H5P.Blanks","scans":1},
       {"label":"light, the editor of H5P.BranchingScenario","scans":1},
       {"label":"light, the editor of H5P.Column","scans":1},
+      {"label":"light, the editor of H5P.Column with files that are gone","scans":1},
       {"label":"light, the editor of H5P.CoursePresentation","scans":1},
       {"label":"light, the editor of H5P.DragText","scans":1},
       {"label":"light, the editor of H5P.ImageHotspots","scans":1},
@@ -1075,6 +1093,7 @@
       {"label":"light, the picker without an ltik","scans":1},
       {"label":"light, the problem report with its error summary","scans":1},
       {"label":"light, the problem report with the e-mail's preview","scans":1},
+      {"label":"light, the same after a save that failed","scans":1},
       {"label":"light, the save choice dialog","scans":1},
       {"label":"light, the sign-in page","scans":1},
       {"label":"light, the signed-out page","scans":1},
@@ -1099,9 +1118,9 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":1992,"scans":206},
+      {"rule":"color-contrast","impact":"serious","elements":2088,"scans":210},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
-      {"rule":"video-caption","impact":"critical","elements":4,"scans":4}
+      {"rule":"video-caption","impact":"critical","elements":6,"scans":6}
     ]
   }
 }
