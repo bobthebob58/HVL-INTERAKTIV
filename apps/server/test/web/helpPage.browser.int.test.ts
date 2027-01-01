@@ -48,7 +48,7 @@ const WINDOWS = [
         expect(place.sticky).toBe(width >= 768);
         expect(place.headingTop).toBeGreaterThanOrEqual(place.headerBottom);
         expect(place.headingTop).toBeLessThan(place.windowHeight);
-        expect(await list.getByRole('link').count()).toBe(10);
+        expect(await list.getByRole('link').count()).toBe(11);
         expect(problems).toEqual([]);
         await page.close();
       },

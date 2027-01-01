@@ -128,7 +128,7 @@ byggje vidare på. Du finn ho under Referansar.*
      WHY: 2.3 names "varierte læremidler", and ALU says the portfolio covers educational technology (paraphrase,
      hvl-pedagogisk-mappe-criteria.md §6). spec 04 §7: each activity's title, type, phase, course, outcomes,
      rationale, universal design status, link and anonymised aggregates.
-     resultat_merknad says that results come later (S5) or that the figures are formative aggregates. -->
+     resultat_merknad says that the figures are formative aggregates. -->
 
 *Aktivitetane under er digitale læremiddel du har laga, åleine eller saman med andre, i HVL Interaktiv. Vel ut dei
 som best viser korleis du utviklar og prøver ut undervisnings- og vurderingsformer.*

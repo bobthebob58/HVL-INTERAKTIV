@@ -47,6 +47,17 @@ describe('[PROD-013] saveChoiceMessages', () => {
     ]);
   });
 
+  it.each([
+    ['nn', /Ligg aktiviteten i Canvas, opnar lenkja der framleis originalen/],
+    ['nb', /Ligger aktiviteten i Canvas, åpner lenken der fortsatt originalen/],
+    ['en', /If the activity is in Canvas, the link there still opens the original/],
+  ] as const)(
+    '[PROD-013] in %s: «Lagre som ny versjon» says which version the link in Canvas opens',
+    (language, says) => {
+      expect(saveChoiceMessages(language, false).saveAsCopyHint).toMatch(says);
+    },
+  );
+
   it('[PROD-012] the three languages differ, so no language shows another one’s text', () => {
     const bodies = LOCALES.map((language) => saveChoiceMessages(language, false).body);
     expect(new Set(bodies).size).toBe(LOCALES.length);

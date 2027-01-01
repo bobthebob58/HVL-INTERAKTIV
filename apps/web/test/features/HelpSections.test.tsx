@@ -1,5 +1,5 @@
 /**
- * Component tests for the help page's sections (D-198): ten sections in a teacher's order in nn, nb and en; a list at
+ * Component tests for the help page's sections (D-198): eleven sections in a teacher's order in nn, nb and en; a list at
  * the top that links to each; the ten content types named once by the app's own names, each with a purpose; the four
  * types that put several tasks together; the Canvas text naming the tabs an author sees there by the tabs' own
  * texts; what the page must say and not promise; and numbered steps where the order matters (UD-013).
@@ -23,6 +23,7 @@ const IDS = [
   'setje-saman',
   'h5p-fra-for',
   'gode-rad',
+  'personvern',
   'sjekke',
   'canvas',
   'omgrep',
@@ -49,7 +50,7 @@ function keysOf(block: HelpBlock): readonly MessageKey[] {
 }
 
 describe('[PROD-018] the help page’s sections', () => {
-  it.each(LOCALES)('[PROD-018] in %s: ten sections in a teacher’s order, every text found', (locale) => {
+  it.each(LOCALES)('[PROD-018] in %s: eleven sections in a teacher’s order, every text found', (locale) => {
     // Act
     open(locale);
     // Assert

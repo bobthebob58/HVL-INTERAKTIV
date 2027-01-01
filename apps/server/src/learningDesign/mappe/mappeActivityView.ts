@@ -90,7 +90,7 @@ const findingsSummary = (findings: readonly MappeFinding[], format: MappeFormat,
   return `${summary} ${say('mappe.findings.listed', { listed: format.number(MAPPE_LISTED_FINDINGS) })}`;
 };
 
-/** The result figures: each shown, hidden below *k*, or not recorded yet. */
+/** The result figures: each shown, hidden below *k*, or not recorded. */
 function resultFigures(aggregates: ActivityAggregates, format: MappeFormat, say: Say, k: number) {
   const missing = say(aggregates.recorded ? 'mappe.results.hidden' : 'mappe.results.notRecorded');
   const shown = <T>(value: T | undefined, write: (value: T) => string) =>
@@ -105,7 +105,7 @@ function resultFigures(aggregates: ActivityAggregates, format: MappeFormat, say:
   };
   // PRIVACY: a group under k gets one sentence and no figure at all (MAPPE-003).
   let resultat: string;
-  if (!aggregates.recorded) resultat = say('mappe.results.notYet');
+  if (!aggregates.recorded) resultat = say('mappe.results.notIncluded');
   else if (aggregates.suppressed) resultat = say('mappe.results.suppressed', { k: format.number(k) });
   else {
     resultat = say('mappe.results.summary', {

@@ -11,7 +11,9 @@
  *   - Only the author's own and co-authored activities are offered: the server decides.
  *   - The request names the chosen activities in the list's order (newest change first), at most
  *     `MAPPE_MAX_ACTIVITIES`; the portfolio's language starts as the page's.
- *   - The note that students' results come later (D-095) is always shown with the export.
+ *   - The note on which of the students' results the portfolio holds (D-095) is always shown with the export. Its
+ *     «minst fem» (at least five) is the usual minimum group size; the server's setting decides, and the portfolio
+ *     itself names the one in use.
  * Collaborators: ./MappeView.tsx, ./MappeFilters.tsx, ./MappeActivityPicker.tsx, ./MappeOptions.tsx,
  *   ./MappeWordCount.tsx, ./MappeDownloads.tsx, ./useMappePreview.ts, ./mappeFilter.ts, ../../api/mappeApi.ts,
  *   ../../api/studioApi.ts (`getStudioOverview`).
@@ -117,7 +119,8 @@ export function MappeWorkspace() {
         onLanguage={setLanguage}
       />
       <MappeWordCount state={preview} />
-      <p>{t('mappe.noResultsNote', locale)}</p>
+      <p>{t('mappe.resultsNote', locale)}</p>
+      <p>{t('mappe.resultsDeleted', locale)}</p>
       <MappeDownloads request={request} />
     </>
   );

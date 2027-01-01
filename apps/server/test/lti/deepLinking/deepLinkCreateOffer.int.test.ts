@@ -2,7 +2,8 @@
  * Integration tests for the picker's «Lag ny aktivitet» box (D-201) through the whole app, with the web app running
  * (a stub) and the mock Canvas, which links Feide accounts (`feideLinking: true`): a teacher's first Deep Linking
  * launch, before any Feide login, shows the box with the line that the first time needs one reopening; after a Feide
- * login, the next launch joins the accounts, and the line is gone; and the server serves the update script the box
+ * login, the next launch joins the accounts, and the line is gone, with the advice that the accounts may not be joined,
+ * on the page and in the list the update script asks for; and the server serves the update script the box
  * needs, which the page loads in its head. Where no box is offered is held by the unit test of the offer
  * (deepLinkCreateOffer.test.ts) and by the list route's test without the web app.
  *
@@ -47,7 +48,10 @@ describeWithServices('[LTI-005] the «Lag ny aktivitet» box in the picker', () 
       user,
       custom: FEIDE_LOGIN,
     });
-    return request(tb.app).get(`/lti/deeplink?ltik=${encodeURIComponent(run.ltik ?? '')}`);
+    const ltik = run.ltik ?? '';
+    const page = await request(tb.app).get(`/lti/deeplink?ltik=${encodeURIComponent(ltik)}`);
+    const list = await request(tb.app).get('/lti/deeplink/list').set('Authorization', `Bearer ${ltik}`);
+    return { status: page.status, text: page.text, list: String(list.body.html) };
   };
 
   it('[LTI-005] a first launch before any Feide login shows the box, with the first-time line', async () => {
@@ -62,7 +66,8 @@ describeWithServices('[LTI-005] the «Lag ny aktivitet» box in the picker', () 
     expect(page.text).toContain(FIRST_TIME);
     // WHY: in the head and not deferred, so the update script listens before any control shows (D-218).
     expect(page.text.split('</head>')[0]).toContain('<script src="/static/lti/deepLinkRefresh.js"></script>');
-    expect(page.text).toContain(t('deepLink.empty', {}, 'nn'));
+    expect(page.text).toContain(t('deepLink.emptyOtherAccount', {}, 'nn'));
+    expect(page.text).toContain(page.list);
   });
 
   it('[AUTH-005] after a Feide login, the next launch joins the accounts and the first-time line is gone', async () => {
@@ -76,6 +81,9 @@ describeWithServices('[LTI-005] the «Lag ny aktivitet» box in the picker', () 
     expect(before.text).toContain(FIRST_TIME);
     expect(after.text).toContain(t('deepLink.create.title', {}, 'nn'));
     expect(after.text).not.toContain(FIRST_TIME);
+    expect(after.list).toContain(t('deepLink.empty', {}, 'nn'));
+    expect(after.list).not.toContain(t('deepLink.emptyOtherAccount', {}, 'nn'));
+    expect(after.text).toContain(after.list);
   });
 
   it('[LTI-005] the server serves the picker’s update script as JavaScript', async () => {

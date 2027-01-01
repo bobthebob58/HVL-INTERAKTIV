@@ -49,7 +49,8 @@ describe('deepLinkPickerPage', () => {
 
   it('[PROD-005] with no activities the page says so in the list region, which has no form yet', () => {
     const html = page({ activities: [] });
-    expect(html).toContain(`<div id="deep-link-list">\n<p>${t('deepLink.empty', {}, 'nn')}</p>\n</div>`);
+    const text = `${t('deepLink.empty', {}, 'nn')} ${t('deepLink.emptyOtherAccount', {}, 'nn')}`;
+    expect(html).toContain(`<div id="deep-link-list">\n<p>${text}</p>\n</div>`);
     expect(html).not.toContain('<form');
   });
 

@@ -9,8 +9,9 @@
  * Invariants:
  *   - Builds exactly the keys of `MappeView` (./mappeVariables.ts); the compiler checks the set.
  *   - Phase labels come from the content, in the content's order (PED-001); never a hard-coded label.
- *   - The note about results says "no results yet" while none are recorded (D-095), and that they are formative
- *     anonymised aggregates for groups of at least *k* otherwise.
+ *   - The note about results says that they are formative anonymised aggregates for groups of at least *k*, and that
+ *     none are included when the results source has none to give (D-095). The service's own source always gives some
+ *     answer (./storedActivityResults.ts), so the second sentence is for a portfolio made without one.
  *   - Pure: the caller passes the moment of the export.
  * Collaborators: ./MappeService.ts (the caller), ./mappeActivityView.ts, ./mappeFormat.ts, ./mappeVariables.ts.
  * Tests: apps/server/test/learningDesign/mappe/mappeView.test.ts
@@ -100,7 +101,7 @@ export function mappeView(inputs: MappeViewInputs, format: MappeFormat): MappeVi
     samarbeid_tal: format.number(inputs.activities.filter((entry) => entry.activity.collaborative).length),
     resultat_merknad: inputs.resultsRecorded
       ? say('mappe.results.noteRecorded', { k })
-      : say('mappe.results.noteNotYet'),
+      : say('mappe.results.noteNotIncluded'),
     aktivitetar: inputs.activities.map((entry) => mappeActivityView(entry, format)),
     emneoversikt: courseOverview(inputs, format, say),
   };

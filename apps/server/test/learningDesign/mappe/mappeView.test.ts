@@ -1,12 +1,14 @@
 /**
  * Tests for the pedagogisk mappe's view (D-094 probe P5 amendment): every key is present on every list item and no
  * value is empty (unknown fields get localised placeholders); dates and numbers are text in the portfolio's language;
- * the validator's result carries the reasons given, with at most 50 findings listed per activity (D-128); a renamed
- * phase label reaches the portfolio with no code change.
+ * the validator's result carries the reasons given, with at most 50 findings listed per activity (D-128); without a
+ * results source the portfolio says that results are not included; a renamed phase label reaches the portfolio with no
+ * code change.
  *
- * Spec: MAPPE-002, PED-001
+ * Spec: MAPPE-002, MAPPE-003, PED-001
  */
 import { describe, expect, it } from 'vitest';
+import type { Locale } from '../../../src/i18n/translate.js';
 import { MAPPE_TEMPLATE_SCOPE } from '../../../src/learningDesign/mappe/mappeVariables.js';
 import { MAPPE_LISTED_FINDINGS } from '../../../src/learningDesign/mappe/mappeActivityView.js';
 import { mappeFormat } from '../../../src/learningDesign/mappe/mappeFormat.js';
@@ -15,7 +17,7 @@ import { studioContentWithMappe } from '../../support/mappeFixture.js';
 import { RENAMED_FORARBEID_LABEL, studioContentWithRenamedLabel } from '../../support/renamedPhaseLabels.js';
 import { BENCH_NOW, benchInputs, benchRender, sourceActivity } from './mappeRenderBench.js';
 
-const viewOf = (inputs: ReturnType<typeof benchInputs>, locale: 'nn' | 'en' = 'nn') =>
+const viewOf = (inputs: ReturnType<typeof benchInputs>, locale: Locale = 'nn') =>
   mappeView(
     {
       activities: inputs,
@@ -143,6 +145,21 @@ describe('[MAPPE-002] the view of a portfolio', () => {
     // Assert
     expect(view.aktivitetar[0]?.uu_status.endsWith(' The first 50 are listed.')).toBe(true);
   });
+});
+
+describe('[MAPPE-003] a portfolio made without a results source', () => {
+  it.each([
+    ['nn', /er ikkje med i denne mappa/, /er ikkje med for denne aktiviteten/],
+    ['nb', /er ikke med i denne mappen/, /er ikke med for denne aktiviteten/],
+    ['en', /are not included in this portfolio/, /are not included for this activity/],
+  ] as const)(
+    '[MAPPE-003] in %s: says that results are not included, and nothing about what the service stores',
+    (locale, note, perActivity) => {
+      const view = viewOf(benchInputs(), locale);
+      expect(view.resultat_merknad).toMatch(note);
+      expect(view.aktivitetar[0]?.resultat).toMatch(perActivity);
+    },
+  );
 });
 
 describe('[PED-001] phase labels in the portfolio', () => {

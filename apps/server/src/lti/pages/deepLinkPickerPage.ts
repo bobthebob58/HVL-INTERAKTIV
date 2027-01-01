@@ -152,7 +152,7 @@ ${notice}
 ${gradedNote}
 <noscript><p>${t('page.noscript', {}, locale)}</p></noscript>
 ${create ? deepLinkCreateBox(locale, create) : undefined}
-${pickerListRegion({ locale, activities, multiple })}
+${pickerListRegion({ locale, activities, multiple, joined: create?.joined })}
 <p id="deep-link-status" role="status"></p>`;
   return htmlPage(
     {

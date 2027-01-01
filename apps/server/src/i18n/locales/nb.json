@@ -175,7 +175,8 @@
     "introMultiple": "Velg én eller flere aktiviteter å legge inn i Canvas.",
     "legend": "Aktivitetene dine",
     "draft": "utkast – kan ikke legges inn før den er publisert",
-    "empty": "Du har ingen aktiviteter ennå. Lag en aktivitet i HVL Interaktiv først.",
+    "empty": "Det er ingen aktiviteter å velge her.",
+    "emptyOtherAccount": "Har du laget aktiviteter i HVL Interaktiv utenfor Canvas, er de ikke borte, men det kan være at Canvas-kontoen din ikke er koblet til Feide-kontoen din. Spør TeCopp om hjelp.",
     "graded": "Canvas lager en oppgave med poeng for aktiviteten. Poengene er formative og ikke eksamensgrunnlag.",
     "submit": "Legg inn i Canvas",
     "sending": "Sender valget til Canvas …",
@@ -220,7 +221,7 @@
       "cancel": "Avbryt",
       "reset": "Nullstill fremgangen og lagre",
       "saveAsCopy": "Lagre som ny versjon",
-      "saveAsCopyHint": "Den nye versjonen blir et privat utkast. Originalen og fremgangen til studentene blir ikke endret.",
+      "saveAsCopyHint": "Den nye versjonen blir et privat utkast. Originalen og fremgangen til studentene blir ikke endret. Ligger aktiviteten i Canvas, åpner lenken der fortsatt originalen. Vil du bruke den nye versjonen i Canvas, må du publisere den og legge den inn der.",
       "canvasPointer": "I Canvas kan du bare nullstille fremgangen eller avbryte. Vil du heller lagre endringen som en ny versjon, åpner du aktiviteten i HVL Interaktiv-portalen og lagrer den der."
     },
     "outcome": {
@@ -311,13 +312,13 @@
       "noReasonNeeded": "trenger ingen begrunnelse"
     },
     "results": {
-      "notYet": "Ingen resultater ennå: HVL Interaktiv lagrer ikke resultater fra studentene i denne versjonen.",
+      "notIncluded": "Resultater fra studentene er ikke med for denne aktiviteten.",
       "suppressed": "Færre enn {{k}} deltakere, så resultatene vises ikke.",
       "summary": "{{participants}} deltakere, fullført: {{completion}}, median {{median}} forsøk, endring fra første til siste forsøk: {{change}} (formativt).",
       "hidden": "ikke vist",
-      "notRecorded": "ingen data ennå",
+      "notRecorded": "ikke med",
       "points": "{{value}} prosentpoeng",
-      "noteNotYet": "Resultater fra studentene kommer i en senere versjon av HVL Interaktiv, så aktivitetene under har ingen tall ennå.",
+      "noteNotIncluded": "Resultater fra studentene er ikke med i denne mappen.",
       "noteRecorded": "Resultatene er formative og anonymiserte sammendrag for grupper med minst {{k}} studenter. De er ikke dokumentasjon av eksamensresultater."
     },
     "pdfTitle": "Pedagogisk mappe"

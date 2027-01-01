@@ -1,8 +1,8 @@
 /**
  * Tests for the `/mappe` page for a signed-in author: the activity picker with its filters (course, phase, dates) and
  * its limit of 50, the word count announced politely with an icon and a text prefix, the criteria set and language
- * in the preview request, the page's state while the mappe files are not in the content yet, and the note that
- * students' results come later.
+ * in the preview request, the page's state while the mappe files are not in the content yet, and the note on
+ * which of the students' results the portfolio holds.
  *
  * Spec: MAPPE-001, MAPPE-002, MAPPE-003, PED-001
  */
@@ -154,10 +154,16 @@ describe('[MAPPE-002] the word count on /mappe', () => {
 });
 
 describe('[MAPPE-003] students’ results on /mappe', () => {
-  it('[MAPPE-003] says that students’ results come in a later version (no results yet in S5)', async () => {
+  it('[MAPPE-003] says that the portfolio has students’ results, up to when, and for which groups', async () => {
     // Act
     await openPage();
     // Assert
-    expect(screen.getByText(/Resultat frå studentane kjem i ein seinare versjon/)).toBeTruthy();
+    const note = screen.getByText(/Mappa tek med samla resultat frå studentane, til og med i går/);
+    expect(note.textContent).toMatch(/minst fem studentar i same emne/);
+    expect(note.textContent).toMatch(/Elles står det i mappa at resultata ikkje blir viste/);
+    expect(note.textContent).toMatch(/Enkelte tal kan òg stå som «ikkje vist»/);
+    expect(note.textContent).toMatch(/formative og ikkje dokumentasjon av eksamensresultat/);
+    // WHY: the portfolio reads the learners' events, and the yearly purge deletes them; nobody can get them back.
+    expect(screen.getByText(/blir sletta 31. august .* Last ned mappa før det/)).toBeTruthy();
   });
 });
