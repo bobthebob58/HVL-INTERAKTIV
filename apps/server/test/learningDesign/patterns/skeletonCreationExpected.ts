@@ -20,7 +20,7 @@ export const OFFERED_VERSIONS: Readonly<Record<string, string>> = {
   'H5P.DragText': '1.10.52',
   'H5P.ImageHotspots': '1.11.6',
   'H5P.InteractiveBook': '1.15.1',
-  'H5P.InteractiveVideo': '1.28.37',
+  'H5P.InteractiveVideo': '1.28.38',
   'H5P.MultiChoice': '1.16.14',
   'H5P.QuestionSet': '1.21.14',
 };

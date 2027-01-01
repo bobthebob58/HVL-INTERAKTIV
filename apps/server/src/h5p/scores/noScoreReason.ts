@@ -16,9 +16,10 @@
  *     that can send a score.
  *   - A reason is given only when no score can come. The opposite does not hold. Some more activities send none, and
  *     are not found here: a video with a submit screen but no question, or a presentation without a task, each alone
- *     or as the only possible task in a Column; a Column whose only task is a video whose only scored questions are
- *     Single Choice Sets, or whose only task is its closing Summary (./columnScore.ts); a Column with a presentation
- *     in active-surface mode beside other tasks; an Interactive Book without tasks or without its summary page.
+ *     or as the only possible task in a Column; a Column whose only task is a video with a submit screen, when that
+ *     video's only task is its closing Summary (./columnScore.ts, which also names a case of an older video version);
+ *     a Column that holds, beside other tasks, a presentation in active-surface mode that has a task and where «Skjul
+ *     samandrag» (Hide summary slide) is off; an Interactive Book without tasks or without its summary page.
  *   - The parameters are author data: any value is accepted, and nothing throws.
  * Collaborators: ./videoSubmitScreen.ts, ./coursePresentationScore.ts, ./columnScore.ts,
  *   ../../lti/deepLinking/noScoreActivities.ts and ../../insight/content/activityCapabilities.ts (the two callers).

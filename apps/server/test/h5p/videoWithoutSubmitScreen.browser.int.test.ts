@@ -26,13 +26,14 @@ import {
 import { scored, takeBreak } from './support/columnScores.js';
 import {
   answerTask,
-  answerVideo,
   finishPresentation,
+  listShown,
   ownResults,
+  playActivity,
   sendInBook,
-  submitVideo,
 } from './support/videoActivityPlay.js';
-import { openXapiPlay, type XapiPlay } from './support/xapiCapture.js';
+import { answerVideo, submitVideo } from './support/videoTaskPlay.js';
+import type { XapiPlay } from './support/xapiCapture.js';
 import { rootSent } from './support/xapiLearnerQuestions.js';
 
 const PLAY_MS = 90_000;
@@ -63,22 +64,8 @@ describeWithServices(
       });
 
       describeWithFullChromium('[LTI-012] played in full Chromium', (browser) => {
-        const play = async (id: string, run: (p: XapiPlay) => Promise<void>) => {
-          const p = await openXapiPlay(browser(), server, id);
-          try {
-            await run(p);
-            expect(p.errors).toEqual([]);
-          } finally {
-            await p.close();
-          }
-        };
-        /** The words under the activity, or null when the list does not show. */
-        const listShown = async (p: XapiPlay) => {
-          // WHY: the list is drawn as the result is read, in the same turn; a quiet page has drawn what it will draw.
-          await p.quiet();
-          const box = p.frame().locator('.hvl-review');
-          return (await box.count()) > 0 && (await box.isVisible()) ? box.innerText() : null;
-        };
+        const play = (id: string, run: (p: XapiPlay) => Promise<void>) =>
+          playActivity(browser(), server, id, run);
 
         it(
           '[LTI-012][PROD-019] a Kolonne sends its other task’s score, and does not say that all was right while the video is unanswered or wrong',

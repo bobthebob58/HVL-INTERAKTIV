@@ -41,7 +41,7 @@ what is done, what is verified, and what is blocked.
 | LF | The author is told when a save finds that a file is gone (step 110e). An ordinary save goes through, and a notice under «Lagre» lists each piece that is without its picture, video, sound or subtitle file, with a button to its field. When a file is gone at the first save of a new activity, the page waits for the author before it leaves the form, so that the list can be read. An upload that is over is replaced by the activity's own file when it has one. «Lagre som ny versjon» does the same, and makes no copy when a file is gone everywhere, with the same list | 01 `H5P-004`, `H5P-006`; 00 `PROD-007`, `PROD-013` | ✅ Done (2026-12-30; D-237; the full gate's half that runs here passed) |
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
 | CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed; merged as #109) |
-| KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114) | 02 `LTI-012`; 01 `H5P-004`, `H5P-005`, `H5P-009`; 05 `INS-001`, `INS-006`; 00 `PROD-019` | ✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate's half that runs here passed for each) |
+| KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115) | 02 `LTI-012`; 01 `H5P-003`, `H5P-004`, `H5P-005`, `H5P-009`; 05 `INS-001`, `INS-006`; 00 `PROD-019`, `NFR-009` | ✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; the full gate's half that runs here passed for each) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -278,12 +278,16 @@ has a plan, tests first, a check and a decision; the owner merges.
     - the activity write lock checks its wait limit only when Redis answers a command, and waits for its
       release without a limit; the library lock has a timer of its own for each. The step would give the write
       lock the same two limits, with tests.
-- **Step 114 (D-241, the full gate):** a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the
-  teacher is told when no score can come.
+- **Step 115 (D-242, the full gate):** the newer InteractiveVideo, 1.28.38. A video whose only questions are «Sett med
+  eittvalsspørsmål» counts as a task, as a video with a «Fleirval» does.
+  - *What stays:* only the video itself says «Send inn svar» (Submit Answers). Nothing tells the learner that the points of a whole
+    «Kolonne» wait for it, and nothing tells the teacher that a «Kolonne» also waits until the learner has reached the summary slide of a
+    «Kurspresentasjon» in it. *A candidate for the owner:* a line for each.
+  - Question 1.5.57 and MemoryGame 1.3.53 stay held (`tools/h5p-libraries/held-libraries.json`).
+- **Step 114 (D-241; merged as #111, the full gate):** a video without a submit screen no longer keeps a «Kolonne» from sending its
+  score, and the teacher is told when no score can come.
   - *What stays:* the questions in such a video do not count in the score. A few rare activities still send no score without a
-    notice: a «Kolonne» whose only task is a video with nothing but «Sett med eittvalsspørsmål», for one. D-241 lists them.
-  - *A candidate for the owner:* the newer InteractiveVideo, 1.28.38, as a step of its own. It makes a video with a «Sett med
-    eittvalsspørsmål» count, and it changes when some scores are sent.
+    notice: a «Kolonne» whose only task is a video with nothing but a closing «Oppsummering», for one. D-241 lists them.
 - **Step 113 (D-240; merged as #110, the full gate):** the score of a «Kolonne» is right, also after a break.
   - *What stays:* state saved before the scripts is not helped; after a corrected answer key, a «Kolonne» that holds a finished
     summary, or a set with every answer right (or with its retry turned off), sends no score; and a set left between an answer
@@ -11683,3 +11687,75 @@ Append one entry per session: date, session, what was done, gate output, and any
     then the whole suite passed.
   - After these runs three points of wording were corrected and the random test of small groups was widened to the
     latest answer; it was run again, also with its rule taken away, when it failed as it should.
+- **2027-01-01 · Step 115 (D-242; H5P-003, LTI-012, PROD-019, NFR-009): the newer InteractiveVideo, 1.28.38, with which a video whose only
+  questions are «Sett med eittvalsspørsmål» (Single Choice Set) counts.**
+  - **GitHub's result for step 114's pull request:** on `e7d51ee` all required checks passed on the first run: «Session gate» in CI run
+    53030604305, the image build and app-stack smoke test in Docker run 53030604323, and CodeQL in run 53030600388. The pull request (#111)
+    was merged on 2026-12-31, and all nine checks of `main` passed after it.
+  - **The need.** D-239 held this release back, because it changes when a video is a task. With 1.28.37 a video whose only questions are Single
+    Choice Sets was no task: a «Kolonne» sent a score without the video's points, so a learner could get 100 % with every answer in
+    the video wrong, and a book or a presentation with only such a video sent no score at all.
+  - **What changed.** The library is pinned at 1.28.38 with our own command, and the hold is lifted. Nothing else in H5P's set moved, and no code
+    of ours that runs was changed. D-242 lists what the release costs. The two most important: a «Kolonne» waits for «Send inn svar» in such
+    a video, as it does for a video with a «Fleirval», and a presentation counts the video also when the learner skips it.
+  - **The study before the plan.** 37 cases were played in both releases side by side, and one reader tried to refute the others. H5P's source
+    differs in one condition, and the built files in one expression.
+  - **Tests first.** Nine new tests in two files, in H5P's real player. With 1.28.37 six of them fail, each for the reason its title gives; the three
+    others hold what does not change, and pass with both releases. Without the rule of D-241 (the empty list of submit screens left out of a
+    video in a «Kolonne»), the test of the «Kolonne» whose video has no submit screen fails.
+  - **The upgrade and the way back, tried once** with the seed command, on a library folder and a database of its own. 1.28.38 replaced 1.28.37, and
+    only that folder changed. Seeding the older packages over it changed nothing. With the folder `H5P.InteractiveVideo-1.28` deleted first, the
+    older release came back byte for byte.
+  - **Reviews.** An independent checker read the build: twelve points, all corrected. Three fresh readers (the code and tests; security and privacy;
+    the papers as a first-time reader) then read the whole change, and one tried to refute them: 16 points, one of them found by two readers. All were
+    corrected but one, which was not worth a change. Security and privacy had none. Two more fresh readers then read the corrections: 14
+    points, none about what the service does, and all corrected.
+    - *In the papers:* a presentation in active-surface mode does have a summary slide, but it sends no score; InteractiveVideo 1.27, which only
+      the older Column 1.18 offers, keeps the old rule; a learner who answers nothing in the video finds no «Send inn svar» there; and the runbook now
+      says which image to start after going back, and to read the decision entry first, because an update can change scores.
+    - *In the tests:* the two tests of a «Kolonne» that holds a presentation would also have passed if the score had come on the slide after the
+      video, before the summary slide. They now accept only a score that comes from the last move to the summary slide on.
+  - **The browser tests' three runs.** The two new files and `videoWithoutSubmitScreen.browser.int.test.ts`, 16 tests, passed as written, with every
+    answer 1.5 s late, and with four busy processes beside them.
+  - **Documents.** D-242, and amendments in D-239 and D-241; LTI-012 (spec 02); the Evaluator Guide's list of known gaps; the runbook; the version table
+    and the list of parts (SBOM); the hand-off index and the page on taking a new Lumi version; two drafts for H5P. The help page's texts were read
+    and stay true.
+  - **The check: the full gate.** The whole server suite, the end-to-end suite and the Docker smoke are GitHub's (D-216).
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       418 files passed; 3910 tests passed
+  $ npx vitest run --project server <test/h5p, http, learningDesign, insight, lti, xapi and validation>
+                                                       634 of 635 files passed; 27134 of 27135 tests passed (see below)
+  $ npx vitest run --root apps/server --config vitest.e2e.config.ts <columnScoreToCanvas, journeyVideoPattern>
+                                                       2 files passed; 4 tests passed
+  $ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+  $ npm run test:a11y                                  32 files passed; 728 tests passed
+  $ npm run a11y:report                                the report is up to date
+  $ <GitHub's code scanning suite, run here>           31 notes, the same as on `main`
+  ```
+  - The server test that failed is `taggedPdf.browser.test.ts`, «as a normal user». It cannot pass in the copy of the repository this
+    step was checked in, because a normal user may not read that folder; in the ordinary folder all ten tests of that file
+    pass.
+  - The server, end-to-end, live and accessibility suites ran before the reviews' corrections. The corrections changed only papers, comments
+    and the test helper `videoActivityPlay.ts`. The three browser test files that use that helper ran afterwards, three ways, and the
+    quick checks above, the small test projects and the code scanning ran again on the corrected text.

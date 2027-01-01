@@ -548,7 +548,7 @@ a new client-credentials token itself, or is marked failed for the author to ret
   as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
   such a video's points are in their score. When a video with a submit screen counts as a task, the Column sends its
   score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
-  only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+  only task is its closing Summary does not count, because H5P adds the Summary after the Column has asked, and the
   Column does not wait for it. One rule, in
   `apps/server/src/h5p/scores/`, serves the picker and Insight (`INS-001`). For a Column the database returns only
   each piece's library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
@@ -556,6 +556,19 @@ a new client-credentials token itself, or is marked failed for the author to ret
   `apps/server/test/h5p/scores/columnScore.test.ts`, `apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts`,
   `apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts` and
   `apps/server/e2e/columnScoreToCanvas.e2e.test.ts`, which follows the score to the mock Canvas's gradebook.
+- **Amended (D-242):** a video whose only scored questions are Single Choice Sets counts as a task like any other video
+  with a scored question. In a Column it follows the rules above: with a submit screen the Column waits for «Send inn
+  svar» there and sends the video's points too, and without one it sends the score of its other tasks. A book or a
+  CoursePresentation whose only task is such a video can send its score. A presentation counts the video also when the
+  learner skips it: its points stay in the maximum, so the score is lower. A Column that holds a presentation with such
+  a video, or with any other task, waits until the learner has reached the presentation's summary slide. In
+  active-surface mode that slide never sends a score, so the Column never sends one either. With `hideSummarySlide` on,
+  the presentation is no task and the Column does not wait for it. That such a video counts is H5P's own rule from
+  InteractiveVideo 1.28.38; what a book, a presentation and a Column do with a task does not depend on that release.
+  InteractiveVideo 1.27, which only the older `H5P.Column` 1.18 offers, does not count a video with only Single Choice
+  Sets.
+  Tests: `apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts` and
+  `apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts`.
 
 #### LTI-013 · MUST · S6 · Score integrity is honest
 H5P computes scores in the browser, so a determined student can forge them. The system therefore

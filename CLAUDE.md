@@ -145,7 +145,7 @@ Operational rules:
   manager's `getSemantics`; a new reader of an activity's parameters must ask that manager too (D-238).
 - H5P Core's `moodle-` tags belong to H5P's Moodle plug-in and are left out of the weekly facts: keep tag `1.28.0`. Whoever
   moves Lumi reads what changed there.
-- Three H5P libraries are held back (`tools/h5p-libraries/held-libraries.json`, D-239): never raise their pins by hand. Lift a
+- Two H5P libraries are held back (`tools/h5p-libraries/held-libraries.json`, D-239): never raise their pins by hand. Lift a
   hold when its `takeWhen` is met.
 - The new Hub takes a `local_id` of at most 15 characters. We send our own (`getLocalIdOverride`), and a pre-set
   `uuid` saves the registration call. See spec 01 §1.

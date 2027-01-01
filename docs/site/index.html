@@ -331,7 +331,7 @@ asynchronous and synchronous teaching, it is out of scope.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate&#39;s half that runs here passed for each)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 
 <p class="more"><a href="#progress">Open the build tracker</a> · <a href="#evaluator-guide--5-session-gates">See each session's pass/fail gate</a></p>
@@ -3195,14 +3195,27 @@ a new client-credentials token itself, or is marked failed for the author to ret
   as amended) and the column sends the score of its other tasks. in a book and a presentation the list stays, since
   such a video's points are in their score. when a video with a submit screen counts as a task, the column sends its
   score only after the learner has chosen «send inn svar» (submit answers) there; the help page says so. a video whose
-  only scored questions are single choice sets, or whose only task is its closing summary, does not count, and the
+  only task is its closing summary does not count, because h5p adds the summary after the column has asked, and the
   column does not wait for it. one rule, in
   `apps/server/src/h5p/scores/`, serves the picker and insight (`ins-001`). for a column the database returns only
   each piece's library name and the settings that decide, and equal pieces only once, so a long column costs the picker
   little. tests:
   `apps/server/test/h5p/scores/columnscore.test.ts`, `apps/server/test/lti/deeplinking/noscorecolumns.int.test.ts`,
   `apps/server/test/h5p/videowithoutsubmitscreen.browser.int.test.ts` and
-  `apps/server/e2e/columnscoretocanvas.e2e.test.ts`, which follows the score to the mock canvas's gradebook.">
+  `apps/server/e2e/columnscoretocanvas.e2e.test.ts`, which follows the score to the mock canvas's gradebook.
+- **amended (d-242):** a video whose only scored questions are single choice sets counts as a task like any other video
+  with a scored question. in a column it follows the rules above: with a submit screen the column waits for «send inn
+  svar» there and sends the video's points too, and without one it sends the score of its other tasks. a book or a
+  coursepresentation whose only task is such a video can send its score. a presentation counts the video also when the
+  learner skips it: its points stay in the maximum, so the score is lower. a column that holds a presentation with such
+  a video, or with any other task, waits until the learner has reached the presentation's summary slide. in
+  active-surface mode that slide never sends a score, so the column never sends one either. with `hidesummaryslide` on,
+  the presentation is no task and the column does not wait for it. that such a video counts is h5p's own rule from
+  interactivevideo 1.28.38; what a book, a presentation and a column do with a task does not depend on that release.
+  interactivevideo 1.27, which only the older `h5p.column` 1.18 offers, does not count a video with only single choice
+  sets.
+  tests: `apps/server/test/h5p/videowithsinglechoiceset.browser.int.test.ts` and
+  `apps/server/test/h5p/videowithclosingsummary.browser.int.test.ts`.">
 <summary><span class="req-id">LTI-012</span> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Publish scores to the Canvas gradebook (AGS)</span> <span class="status" data-status="tested">● Tested</span></summary>
 <div class="req-body"><p>When a statement concerns the <strong>root</strong> content (no <code>subContentId</code>), has the verb <code>completed</code> or
 <code>answered</code>, and carries <code>result.score</code>, the server applies the activity&#39;s attempt policy:</p>
@@ -3316,7 +3329,7 @@ list exists and not whether it holds anything, so the player page of a Column le
 as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
 such a video&#39;s points are in their score. When a video with a submit screen counts as a task, the Column sends its
 score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
-only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+only task is its closing Summary does not count, because H5P adds the Summary after the Column has asked, and the
 Column does not wait for it. One rule, in
 <code>apps/server/src/h5p/scores/</code>, serves the picker and Insight (<a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>). For a Column the database returns only
 each piece&#39;s library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
@@ -3324,6 +3337,19 @@ little. Tests:
 <code>apps/server/test/h5p/scores/columnScore.test.ts</code>, <code>apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts</code>,
 <code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
 <code>apps/server/e2e/columnScoreToCanvas.e2e.test.ts</code>, which follows the score to the mock Canvas&#39;s gradebook.</li>
+<li><strong>Amended (D-242):</strong> a video whose only scored questions are Single Choice Sets counts as a task like any other video
+with a scored question. In a Column it follows the rules above: with a submit screen the Column waits for «Send inn
+svar» there and sends the video&#39;s points too, and without one it sends the score of its other tasks. A book or a
+CoursePresentation whose only task is such a video can send its score. A presentation counts the video also when the
+learner skips it: its points stay in the maximum, so the score is lower. A Column that holds a presentation with such
+a video, or with any other task, waits until the learner has reached the presentation&#39;s summary slide. In
+active-surface mode that slide never sends a score, so the Column never sends one either. With <code>hideSummarySlide</code> on,
+the presentation is no task and the Column does not wait for it. That such a video counts is H5P&#39;s own rule from
+InteractiveVideo 1.28.38; what a book, a presentation and a Column do with a task does not depend on that release.
+InteractiveVideo 1.27, which only the older <code>H5P.Column</code> 1.18 offers, does not count a video with only Single Choice
+Sets.
+Tests: <code>apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts</code>.</li>
 </ul>
 <p class="req-source">Defined in <a href="#r-LTI-012">02 Feide, LTI and grades, LTI-012</a> · Canvas LTI and grades</p></div>
 </details>
@@ -7122,7 +7148,7 @@ list exists and not whether it holds anything, so the player page of a Column le
 as amended) and the Column sends the score of its other tasks. In a book and a presentation the list stays, since
 such a video&#39;s points are in their score. When a video with a submit screen counts as a task, the Column sends its
 score only after the learner has chosen «Send inn svar» (Submit Answers) there; the help page says so. A video whose
-only scored questions are Single Choice Sets, or whose only task is its closing Summary, does not count, and the
+only task is its closing Summary does not count, because H5P adds the Summary after the Column has asked, and the
 Column does not wait for it. One rule, in
 <code>apps/server/src/h5p/scores/</code>, serves the picker and Insight (<a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>). For a Column the database returns only
 each piece&#39;s library name and the settings that decide, and equal pieces only once, so a long Column costs the picker
@@ -7130,6 +7156,19 @@ little. Tests:
 <code>apps/server/test/h5p/scores/columnScore.test.ts</code>, <code>apps/server/test/lti/deepLinking/noScoreColumns.int.test.ts</code>,
 <code>apps/server/test/h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
 <code>apps/server/e2e/columnScoreToCanvas.e2e.test.ts</code>, which follows the score to the mock Canvas&#39;s gradebook.</li>
+<li><strong>Amended (D-242):</strong> a video whose only scored questions are Single Choice Sets counts as a task like any other video
+with a scored question. In a Column it follows the rules above: with a submit screen the Column waits for «Send inn
+svar» there and sends the video&#39;s points too, and without one it sends the score of its other tasks. A book or a
+CoursePresentation whose only task is such a video can send its score. A presentation counts the video also when the
+learner skips it: its points stay in the maximum, so the score is lower. A Column that holds a presentation with such
+a video, or with any other task, waits until the learner has reached the presentation&#39;s summary slide. In
+active-surface mode that slide never sends a score, so the Column never sends one either. With <code>hideSummarySlide</code> on,
+the presentation is no task and the Column does not wait for it. That such a video counts is H5P&#39;s own rule from
+InteractiveVideo 1.28.38; what a book, a presentation and a Column do with a task does not depend on that release.
+InteractiveVideo 1.27, which only the older <code>H5P.Column</code> 1.18 offers, does not count a video with only Single Choice
+Sets.
+Tests: <code>apps/server/test/h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> and
+<code>apps/server/test/h5p/videoWithClosingSummary.browser.int.test.ts</code>.</li>
 </ul>
 <h4 id="r-LTI-013" class="req-heading" tabindex="-1"><a class="req-id" href="#r-LTI-013">LTI-013</a> <span class="badge pri pri-must" title="RFC 2119 MUST">Must</span> <span class="badge sess" title="Delivered in build session 6">S6</span> <span class="req-title">Score integrity is honest</span></h4>
 <p>H5P computes scores in the browser, so a determined student can forge them. The system therefore
@@ -9333,16 +9372,19 @@ learner&#39;s path (<a href="https://github.com/bobthebob58/HVL-INTERAKTIV/blob/
 they are set up today: ImageHotspots; an InteractiveVideo without a submit screen; a BranchingScenario set to
 «No scoring»; a CoursePresentation in active-surface mode, or with its summary slide hidden and no text field to
 export; and a Column in which no task can report a score. The Deep Linking picker says so beside each of them
-(D-115, D-205, D-241, Q18). In a Column, a video without a submit screen is left out of the score, and one with a submit
-screen, when H5P counts it as a task, keeps the whole score back until the student has chosen «Send inn svar»
-(Submit Answers); the help page says both. Some more activities send no score, and the picker does not see them:
-(a) a video with a submit screen but no question, alone or as the only possible task in a Column; (b) a
-presentation without a task, alone or as the only possible task in a Column; (c) a Column whose only task is a video
-whose only scored questions are Single Choice Sets, or whose only task is its closing Summary, also with a submit
-screen; (d) a book without tasks or with its summary page switched off; (e) a Column whose other tasks wait for a
-presentation in active-surface mode. The reason for (c): InteractiveVideo 1.28.37 does not count Single Choice Sets
-as tasks, and it adds the closing Summary after the Column has asked. Beside other tasks, the points of such a video
-are left out. Every
+(D-115, D-205, D-241, Q18). In a Column, a video without a submit screen is left out of the score, and one with a
+submit screen, when H5P counts it as a task, keeps the whole score back until the student has chosen «Send inn
+svar» (Submit Answers); the help page says both. Some more activities send no score, and the picker does not see
+them: (a) a video with a submit screen but no question, alone or as the only possible task in a Column; (b) a
+presentation without a task, alone or as the only possible task in a Column; (c) a Column whose only task is a
+video with a submit screen, when that video&#39;s only task is its closing Summary; (d) a book without tasks or with
+its summary page switched off; (e) a Column that holds, beside other tasks, a presentation that has a task and
+where «Skjul samandrag» (Hide summary slide) is off: in active-surface mode no score ever comes, and otherwise none
+before the student has reached the summary slide. The reason for (c): InteractiveVideo adds the closing Summary
+after the Column has asked which pieces are tasks. Beside other tasks, that Summary&#39;s points are left out. In an
+activity made with the older Column 1.18, whose videos are InteractiveVideo 1.27, both also hold for a video whose
+only scored questions are Single Choice Sets: alone it sends no score, and beside other tasks its points are left
+out. Every
 ending of the <code>uv-case</code> pattern scores 10 of 10 (Q19). The grade-sync counts on <strong>Poeng til Canvas</strong> are live,
 not <em>k</em>-suppressed, and include Canvas&#39;s test student, and an activity&#39;s owner and co-authors see them for every
 course it is placed in (Q22; DPIA input R1, R13). A learner&#39;s score in a graded link counts their plays of the
@@ -23004,7 +23046,8 @@ QuestionSet 1.21.14, Video 1.6.81, H5PEditor.InteractiveVideo 1.26.4, and Column
 files. H5PEditor.InteractiveVideo changes one style rule for two buttons of the editor&#39;s own, so it does not need the
 newer player.</li>
 <li><strong>Decision — held back.</strong> <code>tools/h5p-libraries/held-libraries.json</code> names each held library, the release it stays at, the reason
-and what must be true before a newer one is taken: Question 1.5.47, MemoryGame 1.3.51 and InteractiveVideo 1.28.37.</li>
+and what must be true before a newer one is taken: Question 1.5.47, MemoryGame 1.3.51 and InteractiveVideo 1.28.37.
+<em>Amended by D-242:</em> InteractiveVideo is no longer held.</li>
 <li><strong>Decision — how a release is chosen (SEC-007).</strong> The command takes no held release, none younger than the seven days of
 <code>tools/dependency-update/updateRules.json</code>, and no tag whose files are another library&#39;s. It never exchanges a pinned
 release for an older one, unless a hold says so. When nothing may be taken, the pinned commit stays, or the command stops
@@ -23028,7 +23071,7 @@ score and the feedback text both reach the part of the page a screen reader read
 Question 1.5.57.</li>
 <li><strong>Rejected:</strong><ul>
 <li><em>Taking InteractiveVideo 1.28.38 with a note in the papers.</em> A score that is sent today would be gone without a word to the
-teacher.</li>
+teacher. <em>Amended by D-242:</em> it is taken, and D-242 says why this reason no longer weighs most.</li>
 <li><em>Taking Question 1.5.57 and repairing the announcement in the H5P theme.</em> We would maintain H5P&#39;s code, and a later repair of
 H5P&#39;s could be read aloud twice.</li>
 <li><em>Keeping the wrong pin and only silencing the weekly list.</em></li>
@@ -23217,7 +23260,8 @@ take the score from a book or a presentation whose only task is such a video. Wh
 with it reads this first.</li>
 <li>InteractiveVideo 1.28.38 stays held (D-239). <code>takeWhen</code> in <code>tools/h5p-libraries/held-libraries.json</code> says what
 must be played first: it makes videos with a Single Choice Set count, and then a Column waits for «Send inn svar»
-where it does not today.</li>
+where it does not today. <em>Amended by D-242:</em> it is taken. The known case of a video with only Single Choice Sets
+is left only for InteractiveVideo 1.27, which the older Column 1.18 offers.</li>
 </ul>
 </li>
 <li><strong>Test:</strong> in <code>apps/server/test/</code>: <code>h5p/semantics/emptySubmitScreens.test.ts</code> and <code>emptySubmitScreens.int.test.ts</code>
@@ -23233,6 +23277,73 @@ and the editor&#39;s names of the submit screen and of «Skjul samandrag»), <co
 <code>packages/hvl-h5p-theme/test/taskReviewLeftOut.test.ts</code> (the line «Alt var rett denne gongen.»); and in
 <code>apps/web/test/features/</code>: <code>HelpSections.test.tsx</code>, <code>HelpTextsShown.test.ts</code>, <code>insight/InsightPanel.test.tsx</code> and
 <code>insight/ParticipationNote.test.tsx</code> (the sentence stays away beside stored results that are shown).</li>
+</ul>
+<h3 id="decisions--d-242--step-115-interactivevideo-12838-is-taken-and-a-video-whose-only-questions-are-single-choice-sets-counts-h5p-003-lti-012-prod-019-nfr-009-amends-d-239-and-d-241" tabindex="-1">D-242 · Step 115: InteractiveVideo 1.28.38 is taken, and a video whose only questions are Single Choice Sets counts (H5P-003, LTI-012, PROD-019, NFR-009; amends D-239 and D-241)</h3>
+<ul>
+<li><strong>Context:</strong> D-239 held InteractiveVideo at 1.28.37. The newer release changes one condition in the player
+(<code>src/scripts/interaction.js</code>): when a video says that it is a task. A Single Choice Set («Sett med eittvalsspørsmål») has points but no
+function that shows solutions, and 1.28.37 looks for that function, so a video whose only scored questions are such sets was no
+task. 1.28.38 also accepts a question that has points. Of the types a video can hold, only the Single Choice Set gets a new answer.
+Styles, texts, languages, the saved answers and the editor are the same.</li>
+<li><strong>Decision — 1.28.38 is taken as H5P made it,</strong> and the hold is lifted. Nothing of our own is put beside it. Below, «such a video» is
+a video whose only scored questions, apart from a closing Summary, are Single Choice Sets.</li>
+<li><strong>What is gained:</strong><ul>
+<li>A «Kolonne» (Column) with such a video that has a submit screen («Innsendingsbilete») sends the points of the video too. With 1.28.37 it
+sent only the other tasks&#39; score: a learner could get 100 % with every answer in the video wrong.</li>
+<li>A book or a presentation whose only task is such a video sends its score, and so does a Kolonne when the video has a submit screen.
+With 1.28.37 none came, and nobody was told.</li>
+</ul>
+</li>
+<li><strong>What it costs.</strong> A video with a Multiple Choice already behaves in these ways with either release:<ul>
+<li><em>A Kolonne waits.</em> When such a video in it has a submit screen, no score comes before the learner has chosen «Send inn svar» (Submit
+Answers) in the video. The editor adds a submit screen to a new video, so this is the ordinary case.</li>
+<li><em>A presentation counts the video also when it is skipped.</em> Beside another task the score can be 1 of 3 where it was 1 of 1.</li>
+<li><em>A Kolonne that holds a presentation with such a video</em> waits until the learner has reached the presentation&#39;s summary slide, whether or
+not the video has a submit screen. In active-surface mode that slide never sends a score, so none comes, unless «Skjul samandrag» (Hide
+summary slide) is on, which makes the presentation no task. D-241 already names that case for other questions.</li>
+<li><em>In a book</em> with automatic progress (the default), a page with such a video gets its «done» mark only after «Send inn svar», and never when
+the video has no submit screen. The summary page then shows one task missing. The score is the same.</li>
+</ul>
+</li>
+<li><strong>Why this is accepted here, when D-239 rejected taking the release with a note in the papers:</strong><ul>
+<li>The loss D-239 feared most is gone: a Kolonne whose video has no submit screen still sends the score of its other tasks (D-241), and a
+test holds it for a video with a set.</li>
+<li>The help page tells the teacher that a Kolonne with a video waits for «Send inn svar». Neither it nor the Canvas picker says that a
+Kolonne also waits for a presentation in it. That gap is there with either release for a presentation with any other task.</li>
+<li>What is left follows the rule that already applies to a video with a Multiple Choice, which is the more common video. One rule is easier to
+explain than two.</li>
+<li>The service has no real learners. Later the change would touch results that learners already have.</li>
+</ul>
+</li>
+<li><strong>Rejected:</strong><ul>
+<li><em>Staying at 1.28.37.</em> H5P&#39;s main branch (1.28.39, not released) holds the same change, so waiting only moves the question.</li>
+<li><em>Hiding the sets from the new condition with a script of our own.</em> It would take the gains away and leave us with a difference from H5P to
+maintain.</li>
+<li><em>Leaving the empty list of submit screens out of videos in a presentation too.</em> The Kolonne that holds the presentation would not wait, but
+the video&#39;s points would be gone from the presentation (D-241).</li>
+</ul>
+</li>
+<li><strong>Consequences:</strong><ul>
+<li><em>At the upgrade:</em> a learner who had sent in such a video with 1.28.37, and had another task left in the Kolonne, sends it in
+once more; H5P shows the button again. A presentation with such a video that was finished with 1.28.37 can send a new, lower score when it is
+opened again on its summary slide. With the default policy, the best attempt, the grade in Canvas stays. It falls when the
+teacher has chosen the latest attempt, or mastery and no attempt has reached the threshold. The upgrade itself changes no score that
+has been sent.</li>
+<li><em>Going back.</em> The seed step never installs a lower patch. A person stops the app on every server, deletes the folder
+<code>H5P.InteractiveVideo-1.28</code> from the library volume, runs the older image&#39;s seed step and starts the older image. A later seed step of the
+newer image installs 1.28.38 again. Both ways were tried with the seed command: the folder is then byte for byte as before.</li>
+<li><em>Still so:</em> a Kolonne does not count a video whose only task is its closing Summary, because H5P adds the Summary after the
+Kolonne has asked. The other known cases of D-241 stand. InteractiveVideo 1.27, which only the older Column 1.18 offers, keeps the old
+condition, so there a video with only Single Choice Sets still does not count.</li>
+<li><em>A gap for the learner:</em> only the video itself says «Send inn svar». Its submit screen opens by itself when the video reaches it and something in
+the video is answered. The learner can also open it at any time with the star in the video&#39;s bar, but «Send inn svar» is on it only
+when something is answered. A learner who leaves the video alone therefore never gets a score for the Kolonne, and nothing says that the
+points of the whole page wait for the video. This is so for every video a Kolonne waits for.</li>
+</ul>
+</li>
+<li><strong>Test:</strong> in <code>apps/server/test/</code>: <code>h5p/videoWithSingleChoiceSet.browser.int.test.ts</code> (six of its seven tests fail with 1.28.37),
+<code>h5p/videoWithClosingSummary.browser.int.test.ts</code>, <code>h5p/videoWithoutSubmitScreen.browser.int.test.ts</code> and
+<code>learningDesign/patterns/skeletonCreation.browser.int.test.ts</code> (the version the editor offers).</li>
 </ul>
 
 </section>
@@ -23311,7 +23422,7 @@ what is done, what is verified, and what is blocked.</p>
 <tr>
 <td>CT</td><td>Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected</td><td>01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>; 00 <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a>; 03 <a class="req-ref" href="#r-UD-003"><code>UD-003</code></a></td><td>✅ Done (2026-12-30; D-239; the full gate&#39;s half that runs here passed; merged as #109)</td></tr>
 <tr>
-<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; the full gate&#39;s half that runs here passed for each)</td></tr>
+<td>KS</td><td>The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner&#39;s answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P&#39;s own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115)</td><td>02 <a class="req-ref" href="#r-LTI-012"><code>LTI-012</code></a>; 01 <a class="req-ref" href="#r-H5P-003"><code>H5P-003</code></a>, <a class="req-ref" href="#r-H5P-004"><code>H5P-004</code></a>, <a class="req-ref" href="#r-H5P-005"><code>H5P-005</code></a>, <a class="req-ref" href="#r-H5P-009"><code>H5P-009</code></a>; 05 <a class="req-ref" href="#r-INS-001"><code>INS-001</code></a>, <a class="req-ref" href="#r-INS-006"><code>INS-006</code></a>; 00 <a class="req-ref" href="#r-PROD-019"><code>PROD-019</code></a>, <a class="req-ref" href="#r-NFR-009"><code>NFR-009</code></a></td><td>✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; the full gate&#39;s half that runs here passed for each)</td></tr>
 </tbody></table></div>
 <p>Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked</p>
 <hr>
@@ -23567,12 +23678,18 @@ lock the same two limits, with tests.</li>
 </li>
 </ul>
 </li>
-<li><strong>Step 114 (D-241, the full gate):</strong> a video without a submit screen no longer keeps a «Kolonne» from sending its score, and the
-teacher is told when no score can come.<ul>
+<li><strong>Step 115 (D-242, the full gate):</strong> the newer InteractiveVideo, 1.28.38. A video whose only questions are «Sett med
+eittvalsspørsmål» counts as a task, as a video with a «Fleirval» does.<ul>
+<li><em>What stays:</em> only the video itself says «Send inn svar» (Submit Answers). Nothing tells the learner that the points of a whole
+«Kolonne» wait for it, and nothing tells the teacher that a «Kolonne» also waits until the learner has reached the summary slide of a
+«Kurspresentasjon» in it. <em>A candidate for the owner:</em> a line for each.</li>
+<li>Question 1.5.57 and MemoryGame 1.3.53 stay held (<code>tools/h5p-libraries/held-libraries.json</code>).</li>
+</ul>
+</li>
+<li><strong>Step 114 (D-241; merged as #111, the full gate):</strong> a video without a submit screen no longer keeps a «Kolonne» from sending its
+score, and the teacher is told when no score can come.<ul>
 <li><em>What stays:</em> the questions in such a video do not count in the score. A few rare activities still send no score without a
-notice: a «Kolonne» whose only task is a video with nothing but «Sett med eittvalsspørsmål», for one. D-241 lists them.</li>
-<li><em>A candidate for the owner:</em> the newer InteractiveVideo, 1.28.38, as a step of its own. It makes a video with a «Sett med
-eittvalsspørsmål» count, and it changes when some scores are sent.</li>
+notice: a «Kolonne» whose only task is a video with nothing but a closing «Oppsummering», for one. D-241 lists them.</li>
 </ul>
 </li>
 <li><strong>Step 113 (D-240; merged as #110, the full gate):</strong> the score of a «Kolonne» is right, also after a break.<ul>
@@ -35495,6 +35612,83 @@ bank: a run stopped halfway had left its activities in this container&#39;s test
 then the whole suite passed.</li>
 <li>After these runs three points of wording were corrected and the random test of small groups was widened to the
 latest answer; it was run again, also with its rule taken away, when it failed as it should.</li>
+</ul>
+</li>
+<li><p><strong>2027-01-01 · Step 115 (D-242; H5P-003, LTI-012, PROD-019, NFR-009): the newer InteractiveVideo, 1.28.38, with which a video whose only
+questions are «Sett med eittvalsspørsmål» (Single Choice Set) counts.</strong></p>
+<ul>
+<li><strong>GitHub&#39;s result for step 114&#39;s pull request:</strong> on <code>e7d51ee</code> all required checks passed on the first run: «Session gate» in CI run
+53030604305, the image build and app-stack smoke test in Docker run 53030604323, and CodeQL in run 53030600388. The pull request (#111)
+was merged on 2026-12-31, and all nine checks of <code>main</code> passed after it.</li>
+<li><strong>The need.</strong> D-239 held this release back, because it changes when a video is a task. With 1.28.37 a video whose only questions are Single
+Choice Sets was no task: a «Kolonne» sent a score without the video&#39;s points, so a learner could get 100 % with every answer in
+the video wrong, and a book or a presentation with only such a video sent no score at all.</li>
+<li><strong>What changed.</strong> The library is pinned at 1.28.38 with our own command, and the hold is lifted. Nothing else in H5P&#39;s set moved, and no code
+of ours that runs was changed. D-242 lists what the release costs. The two most important: a «Kolonne» waits for «Send inn svar» in such
+a video, as it does for a video with a «Fleirval», and a presentation counts the video also when the learner skips it.</li>
+<li><strong>The study before the plan.</strong> 37 cases were played in both releases side by side, and one reader tried to refute the others. H5P&#39;s source
+differs in one condition, and the built files in one expression.</li>
+<li><strong>Tests first.</strong> Nine new tests in two files, in H5P&#39;s real player. With 1.28.37 six of them fail, each for the reason its title gives; the three
+others hold what does not change, and pass with both releases. Without the rule of D-241 (the empty list of submit screens left out of a
+video in a «Kolonne»), the test of the «Kolonne» whose video has no submit screen fails.</li>
+<li><strong>The upgrade and the way back, tried once</strong> with the seed command, on a library folder and a database of its own. 1.28.38 replaced 1.28.37, and
+only that folder changed. Seeding the older packages over it changed nothing. With the folder <code>H5P.InteractiveVideo-1.28</code> deleted first, the
+older release came back byte for byte.</li>
+<li><strong>Reviews.</strong> An independent checker read the build: twelve points, all corrected. Three fresh readers (the code and tests; security and privacy;
+the papers as a first-time reader) then read the whole change, and one tried to refute them: 16 points, one of them found by two readers. All were
+corrected but one, which was not worth a change. Security and privacy had none. Two more fresh readers then read the corrections: 14
+points, none about what the service does, and all corrected.<ul>
+<li><em>In the papers:</em> a presentation in active-surface mode does have a summary slide, but it sends no score; InteractiveVideo 1.27, which only
+the older Column 1.18 offers, keeps the old rule; a learner who answers nothing in the video finds no «Send inn svar» there; and the runbook now
+says which image to start after going back, and to read the decision entry first, because an update can change scores.</li>
+<li><em>In the tests:</em> the two tests of a «Kolonne» that holds a presentation would also have passed if the score had come on the slide after the
+video, before the summary slide. They now accept only a score that comes from the last move to the summary slide on.</li>
+</ul>
+</li>
+<li><strong>The browser tests&#39; three runs.</strong> The two new files and <code>videoWithoutSubmitScreen.browser.int.test.ts</code>, 16 tests, passed as written, with every
+answer 1.5 s late, and with four busy processes beside them.</li>
+<li><strong>Documents.</strong> D-242, and amendments in D-239 and D-241; LTI-012 (spec 02); the Evaluator Guide&#39;s list of known gaps; the runbook; the version table
+and the list of parts (SBOM); the hand-off index and the page on taking a new Lumi version; two drafts for H5P. The help page&#39;s texts were read
+and stay true.</li>
+<li><strong>The check: the full gate.</strong> The whole server suite, the end-to-end suite and the Docker smoke are GitHub&#39;s (D-216).</li>
+</ul>
+<pre class="code" tabindex="0" role="region" aria-label="Code 127, Session log"><code>$ npm run build                                      exit 0
+$ npm run typecheck                                  exit 0
+$ npm run lint &amp;&amp; npm run format:check &amp;&amp; npm run lint:css
+                                                     exit 0 (all matched files use Prettier code style)
+$ npm run check:filesize &amp;&amp; npm run content:check &amp;&amp; npm run tokens:check
+                                                     exit 0
+$ npm run privacy:inventory-check &amp;&amp; npm run privacy:dpia-check
+                                                     exit 0
+$ npm run check:pins &amp;&amp; npm run check:lockfile &amp;&amp; npm run check:licences &amp;&amp; npm run check:workflows
+                                                     exit 0
+$ npm run check:audit                                0 high/critical advisories
+$ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+$ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+$ npm run libraries:check                            exit 0
+$ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+$ npm run pointers:check                             every pointer points at its recorded text
+$ npm run doc:lint                                   12 checks passed
+$ npm run spec:trace -- --check --done-through=S6    137 requirements, traceability up to date
+$ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+$ npm run docs:api                                   exit 0
+$ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                     418 files passed; 3910 tests passed
+$ npx vitest run --project server &lt;test/h5p, http, learningDesign, insight, lti, xapi and validation&gt;
+                                                     634 of 635 files passed; 27134 of 27135 tests passed (see below)
+$ npx vitest run --root apps/server --config vitest.e2e.config.ts &lt;columnScoreToCanvas, journeyVideoPattern&gt;
+                                                     2 files passed; 4 tests passed
+$ LIVE_TARGET=mock npm run test:live                 6 files passed; 36 tests passed
+$ npm run test:a11y                                  32 files passed; 728 tests passed
+$ npm run a11y:report                                the report is up to date
+$ &lt;GitHub's code scanning suite, run here&gt;           31 notes, the same as on `main`</code></pre>
+<ul>
+<li>The server test that failed is <code>taggedPdf.browser.test.ts</code>, «as a normal user». It cannot pass in the copy of the repository this
+step was checked in, because a normal user may not read that folder; in the ordinary folder all ten tests of that file
+pass.</li>
+<li>The server, end-to-end, live and accessibility suites ran before the reviews&#39; corrections. The corrections changed only papers, comments
+and the test helper <code>videoActivityPlay.ts</code>. The three browser test files that use that helper ran afterwards, three ways, and the
+quick checks above, the small test projects and the code scanning ran again on the corrected text.</li>
 </ul>
 </li>
 </ul>

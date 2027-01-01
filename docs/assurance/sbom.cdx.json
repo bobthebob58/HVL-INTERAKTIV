@@ -2,7 +2,7 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:8751598c-7090-513a-a6d4-d8998d119ff5",
+  "serialNumber": "urn:uuid:9581fa8b-d63b-5a8f-b3ea-ff3e6c0bf646",
   "version": 1,
   "metadata": {
     "lifecycles": [
@@ -12785,17 +12785,17 @@
       }
     },
     {
-      "bom-ref": "pkg:github/h5p/h5p-interactive-video@bcfa06d2b057cddc583fb922a75038981084be62",
+      "bom-ref": "pkg:github/h5p/h5p-interactive-video@7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
       "type": "library",
       "name": "H5P.InteractiveVideo",
-      "version": "1.28.37",
+      "version": "1.28.38",
       "scope": "required",
       "description": "H5P content type, one of the ten authorable types",
-      "purl": "pkg:github/h5p/h5p-interactive-video@bcfa06d2b057cddc583fb922a75038981084be62",
+      "purl": "pkg:github/h5p/h5p-interactive-video@7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
       "properties": [
         {
           "name": "hvl:git:ref",
-          "value": "refs/tags/1.28.37"
+          "value": "refs/tags/1.28.38"
         },
         {
           "name": "hvl:h5p:npm-build",
@@ -12815,8 +12815,8 @@
       "pedigree": {
         "commits": [
           {
-            "uid": "bcfa06d2b057cddc583fb922a75038981084be62",
-            "url": "https://github.com/h5p/h5p-interactive-video/commit/bcfa06d2b057cddc583fb922a75038981084be62"
+            "uid": "7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
+            "url": "https://github.com/h5p/h5p-interactive-video/commit/7319be9206c122a9e19dc6f4f5e13b79a439fa8b"
           }
         ]
       }
@@ -18589,7 +18589,7 @@
         "pkg:github/h5p/h5p-editor-php-library@ab2daa18bd61b19e7f8729e22eec88f3b637a868",
         "pkg:github/h5p/h5p-image-hotspots@adc855f17f2c86e8741c9299f6d834f8fabc7417",
         "pkg:github/h5p/h5p-interactive-book@90efced9d1fab953e289ac4bc6f751cdd93e0e9c",
-        "pkg:github/h5p/h5p-interactive-video@bcfa06d2b057cddc583fb922a75038981084be62",
+        "pkg:github/h5p/h5p-interactive-video@7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
         "pkg:github/h5p/h5p-multi-choice@571f5e002fba50046b24809994f7161f4f7d2c31",
         "pkg:github/h5p/h5p-php-library@2aeb0b83fa603e331381b3a6b8bf42c3773ba140",
         "pkg:github/h5p/h5p-question-set@a961bacde0afcd4711abc8afaf68cdaf1bfc7177",
@@ -19143,7 +19143,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:github/h5p/h5p-interactive-video@bcfa06d2b057cddc583fb922a75038981084be62",
+      "ref": "pkg:github/h5p/h5p-interactive-video@7319be9206c122a9e19dc6f4f5e13b79a439fa8b",
       "dependsOn": []
     },
     {

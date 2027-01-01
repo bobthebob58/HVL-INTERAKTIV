@@ -1,6 +1,7 @@
 /**
- * videoActivityPlay — the student's side of the activities in ./videoActivities.ts: answering the video's question
- * and the Kolonne's own task, and sending in a video, a book and a presentation.
+ * videoActivityPlay — the student's side of the activities in ./videoActivities.ts: opening one, answering the task
+ * beside the video, going through a book and a presentation until they send, and reading what the activity then sent
+ * and shows. What is done inside the video is in ./videoTaskPlay.ts.
  *
  * Why: whether a score is sent depends on what the student has done, and in which order, so each part is a step of
  *      its own that a test can leave out or move.
@@ -8,52 +9,59 @@
  * Invariants:
  *   - Every step waits for H5P's statement or for the page's own state, never for a fixed time.
  *   - Button names are the Nynorsk texts of the package examples (D-078).
- * Collaborators: ./xapiCapture.ts (the session), ./xapiLearnerQuestions.ts (the check button and statement tests).
- * Tests: ../videoWithoutSubmitScreen.browser.int.test.ts
+ * Collaborators: ./xapiCapture.ts (the session), ./xapiLearnerQuestions.ts (the check button and statement tests),
+ *   ./videoTaskPlay.ts (answers the video).
+ * Tests: ../videoWithoutSubmitScreen.browser.int.test.ts, ../videoWithSingleChoiceSet.browser.int.test.ts,
+ *   ../videoWithClosingSummary.browser.int.test.ts
  */
-import type { XapiPlay } from './xapiCapture.js';
+import type { Browser } from 'playwright-core';
+import { expect } from 'vitest';
+import type { RealTypesServer } from '../../support/realTypesPlayer.js';
+import { answerVideo, type Pick } from './videoTaskPlay.js';
+import { openXapiPlay, type XapiPlay } from './xapiCapture.js';
 import { CHECK, rootSent, subSent } from './xapiLearnerQuestions.js';
 import { subContentIdOf, verbOf } from './xapiStatementShape.js';
 
-/** Which option is picked: the right one stands first in both questions. */
-export type Pick = 'right' | 'wrong';
-
 /**
- * Plays the video until its question shows, answers it and checks.
- * @param p - The session.
- * @param pick - The option.
+ * Opens an activity as the learner, plays it, and checks that no page of it had an error.
+ * @param browser - The running full Chromium.
+ * @param server - From `openRealTypesServer`.
+ * @param id - The activity.
+ * @param run - What the learner does, and what the test expects.
  */
-export async function answerVideo(p: XapiPlay, pick: Pick): Promise<void> {
-  const video = p.frame().locator('.h5p-interactive-video').first();
-  p.step('video');
-  await video.getByRole('button', { name: 'Spel av (k)' }).first().click();
-  await video.getByRole('button', { name: 'Spørsmål om undervegsvurdering' }).click({ timeout: 30_000 });
-  await video
-    .locator('.h5p-answer:visible')
-    .nth(pick === 'right' ? 0 : 1)
-    .click();
-  await video.locator(CHECK).first().click();
-  await p.until('the video’s question answered', subSent('answered'));
+export async function playActivity(
+  browser: Browser,
+  server: RealTypesServer,
+  id: string,
+  run: (p: XapiPlay) => Promise<void>,
+): Promise<void> {
+  const p = await openXapiPlay(browser, server, id);
+  try {
+    await run(p);
+    expect(p.errors).toEqual([]);
+  } finally {
+    await p.close();
+  }
 }
 
-/**
- * Goes on from the video's answered question to its submit screen at the end, and presses «Send inn svar».
- * @param p - The session, after `answerVideo`.
- */
-export async function submitVideo(p: XapiPlay): Promise<void> {
-  const video = p.frame().locator('.h5p-interactive-video').first();
-  p.step('submit the video');
-  await video.locator('.h5p-question-iv-continue:visible').first().click();
-  await video.getByRole('button', { name: 'Send inn svar' }).click({ timeout: 30_000 });
+/** The words of the list «Ting å sjå på att» (Things to look at again) under the activity, or null when it does not show. */
+export async function listShown(p: XapiPlay): Promise<string | null> {
+  // WHY: the list is drawn as the result is read, in the same turn; a quiet page has drawn what it will draw.
+  await p.quiet();
+  const box = p.frame().locator('.hvl-review');
+  return (await box.count()) > 0 && (await box.isVisible()) ? box.innerText() : null;
 }
 
+/** The task beside the video, in a Kolonne and in a presentation. */
+const TASK = '.h5p-column-content.h5p-multichoice, .h5p-slide:first-child .h5p-multichoice';
+
 /**
- * Answers the MultiChoice that stands at the bottom of the Kolonne, and checks.
+ * Answers the MultiChoice that stands at the bottom of the Kolonne or alone on the presentation's first slide, and checks.
  * @param p - The session.
  * @param pick - The option.
  */
 export async function answerTask(p: XapiPlay, pick: Pick): Promise<void> {
-  const task = p.frame().locator('.h5p-column-content.h5p-multichoice');
+  const task = p.frame().locator(TASK);
   p.step('task');
   await task
     .locator('.h5p-answer')
@@ -66,13 +74,14 @@ export async function answerTask(p: XapiPlay, pick: Pick): Promise<void> {
 /**
  * Answers the video in the book's first chapter, goes to the summary page and presses «Send inn rapport».
  * @param p - The session, on the book's cover.
+ * @param answer - How the video is answered: its MultiChoice right by default.
  */
-export async function sendInBook(p: XapiPlay): Promise<void> {
+export async function sendInBook(p: XapiPlay, answer = answerVideo): Promise<void> {
   const f = p.frame();
   p.step('cover');
   await f.getByRole('button', { name: 'Les' }).click();
   await p.until('the book opened', rootSent(p, 'attempted'));
-  await answerVideo(p, 'right');
+  await answer(p, 'right');
   await f.getByRole('button', { name: 'Neste' }).filter({ visible: true }).first().click();
   await f.locator('.h5p-advanced-text').filter({ visible: true }).first().waitFor();
   // UPSTREAM: https://github.com/h5p/h5p-interactive-book/blob/90efced9d1fab953e289ac4bc6f751cdd93e0e9c/src/scripts/app.js
@@ -93,9 +102,13 @@ export async function sendInBook(p: XapiPlay): Promise<void> {
 /**
  * Answers the video on the presentation's second slide and goes on until the summary slide is reached.
  * @param p - The session, on the first slide; the presentation is the activity or the first piece of a Kolonne.
+ * @param answer - How the video is answered: its MultiChoice right by default; null leaves the video out.
  * @returns How many summary slides the presentation has.
  */
-export async function finishPresentation(p: XapiPlay): Promise<number> {
+export async function finishPresentation(
+  p: XapiPlay,
+  answer: typeof answerVideo | null = answerVideo,
+): Promise<number> {
   type Slides = { getCurrentSlideIndex(): number };
   type Main = { H5P: { instances: (Slides | { getInstances(): Slides[] })[] } };
   const f = p.frame();
@@ -109,10 +122,13 @@ export async function finishPresentation(p: XapiPlay): Promise<number> {
     }, index);
   };
   await goTo(1);
-  await answerVideo(p, 'right');
-  p.step('summary');
+  if (answer) await answer(p, 'right');
   const slides = await f.locator('.h5p-slide').count();
-  for (let index = 2; index < slides; index += 1) await goTo(index);
+  for (let index = 2; index < slides; index += 1) {
+    // WHY: the step starts at the last move, so a test that waits for a score does not accept one sent before it.
+    if (index === slides - 1) p.step('summary');
+    await goTo(index);
+  }
   return f.locator('.h5p-summary-slide').count();
 }
 
