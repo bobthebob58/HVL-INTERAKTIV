@@ -22,7 +22,7 @@ import { recordFlow, redactTokens } from '../test/support/flowRecorder.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { openLanding } from '../test/support/openLanding.js';
 import { pressEditorSave } from './support/editorSave.js';
-import { holdLaunchForDriver } from './support/launchHop.js';
+import { openCourse } from './support/launchHop.js';
 
 /** The ltik H5P's AJAX URL carries on the tool's player page (the address bar no longer has it). */
 async function ltikOf(frame: Frame): Promise<string> {
@@ -63,7 +63,6 @@ describeWithServices('[LTI-006] the H5P editor in the Canvas iframe with third-p
       const page = await context.newPage();
       // WHY: the record sees the Set-Cookie headers the blocked browser drops; the jar alone cannot show them.
       const flow = await recordFlow(page, tb.toolUrl, { serverLogs: tb.logs });
-      await holdLaunchForDriver(page, tb.toolUrl);
       const problems: string[] = [];
       const spec: LaunchSpec = {
         user: CANVAS_USERS.teacher,
@@ -75,7 +74,7 @@ describeWithServices('[LTI-006] the H5P editor in the Canvas iframe with third-p
       const { frame, response } = await flow.run(
         async () => {
           flow.step = 'launch';
-          await page.goto(tb.mock.canvas.coursePageUrl(spec));
+          await openCourse(page, tb.mock.canvas, spec);
           await page
             .frameLocator('#tool_content')
             .locator('#h5p-integration')

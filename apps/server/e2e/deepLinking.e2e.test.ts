@@ -13,6 +13,7 @@ import { openAppTestbed, type AppTestbed } from '../test/support/appTestbed.js';
 import { launchFromCanvas } from '../test/support/ltiLaunchDriver.js';
 import { describeWithServices } from '../test/support/services.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
   let tb: AppTestbed;
@@ -47,7 +48,7 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
     // Arrange
     const startedAt = new Date();
     const page = await browser.newPage();
-    await page.goto(tb.mock.canvas.coursePageUrl({ messageType: 'LtiDeepLinkingRequest', user: teacher }));
+    await openCourse(page, tb.mock.canvas, { messageType: 'LtiDeepLinkingRequest', user: teacher });
     const picker = page.frameLocator('#tool_content');
     const notice = picker.locator('#formative-notice');
     await notice.waitFor({ timeout: 30_000 });
@@ -69,13 +70,11 @@ describeWithServices('[LTI-005] Deep Linking round trip in a browser', () => {
   it('[LTI-005] the teacher picks an activity and Canvas accepts the signed answer with a line item', async () => {
     // Arrange
     const page = await browser.newPage();
-    await page.goto(
-      tb.mock.canvas.coursePageUrl({
-        messageType: 'LtiDeepLinkingRequest',
-        user: teacher,
-        placement: 'assignment_selection',
-      }),
-    );
+    await openCourse(page, tb.mock.canvas, {
+      messageType: 'LtiDeepLinkingRequest',
+      user: teacher,
+      placement: 'assignment_selection',
+    });
     const picker = page.frameLocator('#tool_content');
     await picker.locator('#deep-link-form').waitFor({ timeout: 30_000 });
     const pickerUrl = await scriptHasRun(page);

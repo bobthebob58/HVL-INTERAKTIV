@@ -35,6 +35,7 @@ import {
   recordBridgePosts,
   startedPlayer,
 } from './support/gradeBridgeFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithRealWebApp(
   '[LTI-005] a teacher places a portal activity in Canvas as an assignment and gets grades (J1)',
@@ -62,7 +63,7 @@ describeWithRealWebApp(
       const feideId = app.tb.mock.feide.users.get('author')?.feideId ?? '';
       const teacher = { sub: teacherSub, roles: CANVAS_USERS.teacher.roles, loginId: feideId };
       const page = await (await browser.newContext()).newPage();
-      const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
+      const canvasOrigin = app.tb.mock.canvas.origin;
       const flow = await recordFlow(page, app.base, {
         ignoreConsole: (m) =>
           m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
@@ -80,16 +81,14 @@ describeWithRealWebApp(
       const seen = await flow.run(async () => {
         // Act: Add item → External tool → HVL Interaktiv, as an assignment
         flow.step = 'picker';
-        await page.goto(
-          app.tb.mock.canvas.coursePageUrl({
-            messageType: 'LtiDeepLinkingRequest',
-            user: teacher,
-            course,
-            placement: 'assignment_selection',
-            custom: { feide_login: '$Canvas.user.loginId', hvl_placement: 'assignment_selection' },
-            platformStorage: true,
-          }),
-        );
+        await openCourse(page, app.tb.mock.canvas, {
+          messageType: 'LtiDeepLinkingRequest',
+          user: teacher,
+          course,
+          placement: 'assignment_selection',
+          custom: { feide_login: '$Canvas.user.loginId', hvl_placement: 'assignment_selection' },
+          platformStorage: true,
+        });
         const picker = page.frameLocator('#tool_content');
         await picker.locator('#deep-link-form').waitFor({ timeout: 30_000 });
         // WHY: the picker's scripts run in the head, before the form is parsed, so a submit works from the moment
@@ -125,7 +124,7 @@ describeWithRealWebApp(
         const student = await browser.newContext();
         const studentPage = await student.newPage();
         const posts = recordBridgePosts(studentPage);
-        await studentPage.goto(app.tb.mock.canvas.coursePageUrl(placed(CANVAS_USERS.student)));
+        await openCourse(studentPage, app.tb.mock.canvas, placed(CANVAS_USERS.student));
         await answerMultiChoiceRight(app, await startedPlayer(studentPage, '/lti/play'), contentId);
         await expect
           .poll(() => posts.some((post) => post.verbs.includes('answered') && post.status === 202), {
@@ -139,7 +138,7 @@ describeWithRealWebApp(
         const outcome = await gradeWorkerOf(app, [(await placement())?.id ?? '']).runOnce(new Date());
         // Act: the teacher opens the placed link
         flow.step = 'teacher';
-        await page.goto(app.tb.mock.canvas.coursePageUrl(placed(teacher)));
+        await openCourse(page, app.tb.mock.canvas, placed(teacher));
         const tool = page.frameLocator('#tool_content');
         await tool.getByRole('tab', { name: webText('gradeSync.tab') }).click();
         const sent = tool

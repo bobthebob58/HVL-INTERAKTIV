@@ -22,6 +22,7 @@ import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { webText } from '../test/support/webAppTexts.js';
 import { recordBridgePosts, startedPlayer } from './support/gradeBridgeFlow.js';
 import { insightAsLaunch } from './support/insightFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 const LEARNERS = 5;
 const shown = (value: number) => ({ suppressed: false, value });
@@ -54,7 +55,7 @@ describeWithRealWebApp('[INS-004] the decisions of a Branching Scenario in the t
       const context = await browser.newContext();
       const page = await context.newPage();
       const posts = recordBridgePosts(page);
-      await page.goto(app.tb.mock.canvas.coursePageUrl(launchAs(newCanvasLearner())));
+      await openCourse(page, app.tb.mock.canvas, launchAs(newCanvasLearner()));
       const player = await startedPlayer(page, '/lti/play');
       const steps = scenarioSteps({ frame: () => player });
       await steps.start();

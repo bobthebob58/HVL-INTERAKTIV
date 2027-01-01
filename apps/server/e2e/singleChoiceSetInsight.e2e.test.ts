@@ -24,6 +24,7 @@ import { testActor } from '../test/support/testActors.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { recordBridgePosts, startedPlayer } from './support/gradeBridgeFlow.js';
 import { insightAsLaunch } from './support/insightFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 const LEARNERS = 5;
 /** The set's two questions; the first stored alternative is the right one (SingleChoiceSet's rule). */
@@ -115,7 +116,7 @@ describeWithRealWebApp('[INS-002] the questions of a Single Choice Set in the te
       const context = await browser.newContext();
       const page = await context.newPage();
       const posts = recordBridgePosts(page);
-      await page.goto(app.tb.mock.canvas.coursePageUrl(launchAs(newCanvasLearner())));
+      await openCourse(page, app.tb.mock.canvas, launchAs(newCanvasLearner()));
       const player = await startedPlayer(page, '/lti/play');
       await choose(player, FIRST.question, FIRST.answers[0] ?? '');
       await choose(player, SECOND.question, SECOND.answers[1] ?? '');

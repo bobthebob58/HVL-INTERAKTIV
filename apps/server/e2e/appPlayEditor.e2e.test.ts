@@ -25,6 +25,7 @@ import { testActor } from '../test/support/testActors.js';
 import { startCookieCanary } from '../test/support/thirdPartyCookieCanary.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { pressEditorSave } from './support/editorSave.js';
+import { openCourse } from './support/launchHop.js';
 
 /** The path of a frame's current address (`about:blank` has none of ours). */
 const pathOf = (url: string): string => (url.startsWith('http') ? new URL(url).pathname : url);
@@ -109,8 +110,7 @@ describeWithRealWebApp('[LTI-006] the Canvas page with Spel and Rediger, frame s
       resourceLinkId: 'e2e-app-play-editor',
       platformStorage: true,
     };
-    const coursePage = app.tb.mock.canvas.coursePageUrl(spec);
-    const canvasOrigin = new URL(coursePage).origin;
+    const canvasOrigin = app.tb.mock.canvas.origin;
     const flow = await recordFlow(page, app.base, {
       // WHY: the mock Canvas page is not under test (its favicon is a 404), and its frame does not delegate
       // fullscreen, as Canvas's own `allow` list does.
@@ -136,7 +136,7 @@ describeWithRealWebApp('[LTI-006] the Canvas page with Spel and Rediger, frame s
     const seen = await flow.run(async () => {
       // Act: launch from the course page, as Canvas does
       flow.step = 'launch';
-      await page.goto(coursePage);
+      await openCourse(page, app.tb.mock.canvas, spec);
       const tool = page.frameLocator('#tool_content');
       await tool.getByRole('heading', { level: 1, name: title }).waitFor({ timeout: 30_000 });
       const toolFrame = page.frame({ name: 'tool_content' });

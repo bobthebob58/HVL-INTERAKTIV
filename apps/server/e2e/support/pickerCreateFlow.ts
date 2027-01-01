@@ -27,6 +27,7 @@ import { t } from '../../src/i18n/translate.js';
 import type { RealWebApp } from '../../test/support/realWebApp.js';
 import { AUTHOR_KEY } from '../../test/support/runFeideAuthor.js';
 import { webText, webTextPattern } from '../../test/support/webAppTexts.js';
+import { openCourse } from './launchHop.js';
 
 /** The reason given for each placeholder left at publishing. */
 const REASON = 'Teksten blir skriven ferdig saman med emneansvarleg før semesterstart.';
@@ -73,15 +74,13 @@ export function addNewcomer(app: RealWebApp, key: string): string {
  * @returns The picker's frame, with its link and buttons ready to use.
  */
 export async function openPicker(page: Page, app: RealWebApp, teacher: CanvasTeacher): Promise<FrameLocator> {
-  await page.goto(
-    app.tb.mock.canvas.coursePageUrl({
-      messageType: 'LtiDeepLinkingRequest',
-      user: teacher,
-      placement: 'assignment_selection',
-      custom: { feide_login: '$Canvas.user.loginId', hvl_placement: 'assignment_selection' },
-      platformStorage: true,
-    }),
-  );
+  await openCourse(page, app.tb.mock.canvas, {
+    messageType: 'LtiDeepLinkingRequest',
+    user: teacher,
+    placement: 'assignment_selection',
+    custom: { feide_login: '$Canvas.user.loginId', hvl_placement: 'assignment_selection' },
+    platformStorage: true,
+  });
   const picker = page.frameLocator('#tool_content');
   // WHY: an empty list has no form; the list region is always there.
   await picker.locator('#deep-link-list').waitFor({ timeout: 30_000 });

@@ -24,6 +24,7 @@ import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { frameAt } from './support/portalFrames.js';
 import { consoleOf, requestsTo, servedWithout, type SentRequest } from './support/filesOriginPages.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithRealWebApp('[SEC-004] the player’s files from the files origin, in Chromium', () => {
   let browser: Browser;
@@ -44,15 +45,13 @@ describeWithRealWebApp('[SEC-004] the player’s files from the files origin, in
 
   /** Opens the activity from a mock Canvas course page as a student and returns the player's frame. */
   const playInCanvas = async (page: Page, contentId: string): Promise<Frame> => {
-    await page.goto(
-      app.tb.mock.canvas.coursePageUrl({
-        user: CANVAS_USERS.student,
-        custom: { contentId },
-        resourceLinkId: `e2e-files-origin-${contentId}`,
-        // WHY: this Chromium blocks frame storage too, so the launch keeps its state through Platform Storage (D-065).
-        platformStorage: true,
-      }),
-    );
+    await openCourse(page, app.tb.mock.canvas, {
+      user: CANVAS_USERS.student,
+      custom: { contentId },
+      resourceLinkId: `e2e-files-origin-${contentId}`,
+      // WHY: this Chromium blocks frame storage too, so the launch keeps its state through Platform Storage (D-065).
+      platformStorage: true,
+    });
     const player = await frameAt(page, '/lti/play');
     await player.waitForFunction(
       () => (window as unknown as { H5P?: { instances?: unknown[] } }).H5P?.instances?.length,

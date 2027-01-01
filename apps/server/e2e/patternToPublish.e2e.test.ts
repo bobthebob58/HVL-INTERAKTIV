@@ -118,7 +118,9 @@ describeWithRealWebApp('[PROD-001] from a pattern to a published activity in the
       const saved = await pressEditorSave(page, editor, contentId);
       await page.getByRole('status').getByText(webText('activity.saved'), { exact: true }).waitFor();
       await tab('activity.tabCheck').click();
-      await expect.poll(() => errorsRegion.getByRole('listitem').count()).toBe(errorsBefore.length - 1);
+      // WHY: the tab shows the findings it has until the server has answered for the version just saved (D-213).
+      const errorsLeft = () => errorsRegion.getByRole('listitem').count();
+      await expect.poll(errorsLeft, { timeout: 15_000 }).toBe(errorsBefore.length - 1);
       // Act: the learning design: another phase and an outcome
       flow.step = 'learning design';
       await tab('learningDesign.tab').click();
