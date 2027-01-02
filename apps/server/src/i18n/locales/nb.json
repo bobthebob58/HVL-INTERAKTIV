@@ -27,6 +27,7 @@
     "acknowledgementInvalid": "En begrunnelse gjelder en feil som ikke finnes lenger. Last inn siden på nytt og prøv igjen.",
     "editNotAllowed": "Du har ikke tillatelse til å endre denne aktiviteten.",
     "contentChanged": "Aktiviteten ble endret i mellomtiden. Last inn siden på nytt og sjekk den igjen.",
+    "contentOutdated": "Noen har lagret aktiviteten etter at du åpnet den. Ingenting er lagret nå, og det du har skrevet, står fortsatt her.",
     "publishBlocked": "Aktiviteten har feil som må rettes eller begrunnes før den kan publiseres.",
     "publishedSaveBlocked": "Aktiviteten er publisert, og noen feil har ingen begrunnelse som gjelder, så endringene er ikke lagret. Rett feilene og lagre på nytt. En feil som også er i den publiserte versjonen (en begrunnelse gjelder i 14 dager), kan du begrunne med «Begrunn på nytt» under «Sjekk og publiser» på siden for aktiviteten i HVL Interaktiv. En feil som er ny i endringen, kan du bare begrunne når du publiserer: gjør aktiviteten om til utkast med «Gjør om til utkast» der, lagre, og publiser den så med en begrunnelse."
   },
@@ -130,6 +131,7 @@
       "saving": "Lagrer …",
       "saved": "Lagret.",
       "saveFailed": "Kunne ikke lagre. Prøv igjen.",
+      "saveBusy": "Ikke lagret ennå: aktiviteten er opptatt med en annen lagring eller publisering. Det du har skrevet, står fortsatt her. Vent litt, og velg «Lagre» igjen.",
       "blockedErrors": "Feil som må rettes eller begrunnes: {{count}}.",
       "blockedSave": "Aktiviteten er publisert, og noen feil har ingen begrunnelse som gjelder, så endringene er ikke lagret. Rett feilene som er listet under, og lagre på nytt. En feil som også er i den publiserte versjonen (en begrunnelse gjelder i 14 dager), kan du begrunne med «Begrunn på nytt» under «Sjekk og publiser». En feil som er ny i endringen, kan du bare begrunne når du publiserer: gjør aktiviteten om til utkast med «Gjør om til utkast» under «Sjekk og publiser», lagre, og publiser den så med en begrunnelse.",
       "blockedSaveCanvas": "Aktiviteten er publisert, og noen feil har ingen begrunnelse som gjelder, så endringene er ikke lagret. Rett feilene som er listet under, og lagre på nytt. En feil som også er i den publiserte versjonen (en begrunnelse gjelder i 14 dager), kan du begrunne med «Begrunn på nytt» under «Sjekk og publiser» på siden for aktiviteten i HVL Interaktiv. En feil som er ny i endringen, må du rette så lenge aktiviteten er publisert.",
@@ -223,6 +225,14 @@
       "saveAsCopy": "Lagre som ny versjon",
       "saveAsCopyHint": "Den nye versjonen blir et privat utkast. Originalen og fremgangen til studentene blir ikke endret. Ligger aktiviteten i Canvas, åpner lenken der fortsatt originalen. Vil du bruke den nye versjonen i Canvas, må du publisere den og legge den inn der.",
       "canvasPointer": "I Canvas kan du bare nullstille fremgangen eller avbryte. Vil du heller lagre endringen som en ny versjon, åpner du aktiviteten i HVL Interaktiv-portalen og lagrer den der."
+    },
+    "outdated": {
+      "title": "Noen har lagret aktiviteten etter at du åpnet den",
+      "body": "Det kan være en medforfatter, du selv i en annen fane, eller en tidligere lagring herfra som ikke ble bekreftet. Ingenting er lagret nå, og det du har skrevet, står fortsatt her. Velger du «Lagre likevel», erstatter versjonen din den som er lagret, og endringene i den blir borte.",
+      "saveAnyway": "Lagre likevel",
+      "saveAsCopyHint": "Velger du «Lagre som ny versjon», får du et eget, privat utkast. Den lagrede aktiviteten blir ikke endret. Ligger aktiviteten i Canvas, åpner lenken der fortsatt den lagrede aktiviteten. Vil du bruke den nye versjonen i Canvas, må du publisere den og legge den inn der.",
+      "canvasPointer": "Vil du se den lagrede versjonen først, velg «Avbryt» og åpne aktiviteten i en ny fane.",
+      "savedAnyway": "Lagret. Versjonen din har erstattet den som var lagret."
     },
     "outcome": {
       "resetAndSaved": "Endringen er lagret, og fremgangen til studentene er nullstilt.",

@@ -7,9 +7,8 @@
  *      "something went wrong" with status 500.
  * Spec: PROD-012, H5P-002, SEC-003, H5P-006, PROD-003, SEC-006, SEC-005
  * Invariants:
- *   - The body is H5P's AJAX error shape `{ success: false, errorCode, httpStatusCode, message }`; a blocked publish
- *     or save (PublishBlockedError, 409) adds the server's own `findings` (PROD-003), and a new version whose files are
- *     gone (FilesGoneError, 409) the pieces as `lostFiles` (PROD-007).
+ *   - The body is H5P's AJAX error shape `{ success: false, errorCode, httpStatusCode, message }`; some
+ *     refusals add what the author needs to go on (./refusalDetails.ts).
  *   - `message` always comes from the locale files; `errorCode` is a stable machine code, never free text.
  *   - Errors with a numeric 4xx `status`/`statusCode` (body parsers, express.static, storage guards) keep it.
  *   - A refused piece (`hvl:sub-content-not-allowed`) is named by the caller's lookup, in the message only (D-204).
@@ -19,38 +18,30 @@
  *     browser, a failed duplicate) and the insight gate's 503 (../insight/InsightViewGate.ts, D-134), which keep
  *     their status and message.
  * Collaborators: ./h5pErrorHandler.ts, ./HttpError.ts, ./authErrors.ts, ./learningDesignErrors.ts,
- *   ./missingPackageLibraries.ts, ../i18n/translate.ts, ../content/PublishBlockedError.ts,
- *   ../learningDesign/collaboration/FilesGoneError.ts, ../h5p/lostFileMessages.ts.
+ *   ./missingPackageLibraries.ts, ./refusalDetails.ts, ../i18n/translate.ts.
  * Tests: apps/server/test/http/h5pErrorResponse.test.ts, apps/server/test/http/lumiErrorAnswers.test.ts,
  *   apps/server/test/http/missingPackageLibraries.test.ts, apps/server/test/http/api/publishRoutes.int.test.ts,
  *   apps/server/test/http/learningDesignErrors.test.ts
  */
-import type { CoveredFinding } from '../content/acknowledgementCoverage.js';
-import { PublishBlockedError } from '../content/PublishBlockedError.js';
-import { goneFileErrors, type LostFileMessage } from '../h5p/lostFileMessages.js';
 import type { PieceTitle } from '../h5p/pieceTitle.js';
 import { MAX_FILE_SIZE } from '../h5p/H5pConfigFactory.js';
 import { t, type Locale, type MessageKey } from '../i18n/translate.js';
 import { INSIGHT_BUSY_CODE } from '../insight/InsightViewGate.js';
-import { FilesGoneError } from '../learningDesign/collaboration/FilesGoneError.js';
 import { SERVICE_UNAVAILABLE_CODES } from './authErrors.js';
 import { isDeliberateLearningDesignFault } from './learningDesignErrors.js';
 import { missingPackageLibraries } from './missingPackageLibraries.js';
+import { refusalDetails, type RefusalDetails } from './refusalDetails.js';
 
 const MB = 1024 * 1024;
 /** Lumi's message for metadata that its save schema refuses (an author error, not a server fault). */
 const LUMI_INVALID_METADATA = 'Metadata does not conform to schema.';
 
 /** The JSON body of an error response (H5P's AjaxErrorResponse shape). */
-export interface ErrorBody {
+export interface ErrorBody extends RefusalDetails {
   success: false;
   errorCode: string;
   httpStatusCode: number;
   message: string;
-  /** Only on a blocked publish or save: every current finding with its acknowledgement (PROD-003). */
-  findings?: readonly CoveredFinding[];
-  /** Only when a new version was not made because files are gone: the pieces without a file (PROD-007). */
-  lostFiles?: readonly LostFileMessage[];
 }
 
 type Params = Record<string, string | number>;
@@ -177,8 +168,6 @@ export function toErrorResponse(
   const { status, code, key, params } = serverFault
     ? { status: 500, code: 'internal', key: 'error.generic' as MessageKey, params: {} }
     : described;
-  const findings = !serverFault && error instanceof PublishBlockedError ? { findings: error.findings } : {};
-  const gone = error instanceof FilesGoneError ? goneFileErrors(error.lost, locale, pieceTitle) : undefined;
   return {
     status,
     body: {
@@ -186,8 +175,7 @@ export function toErrorResponse(
       errorCode: code,
       httpStatusCode: status,
       message: t(key, params, locale),
-      ...findings,
-      ...(gone ? { lostFiles: gone } : {}),
+      ...refusalDetails(error, locale, pieceTitle),
     },
   };
 }

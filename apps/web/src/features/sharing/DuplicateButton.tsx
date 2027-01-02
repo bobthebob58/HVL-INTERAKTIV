@@ -13,19 +13,24 @@
  *     otherwise hold as many empty status regions, which some screen readers list or read out of turn.
  *   - A11Y: `accessibleName` names the activity when several buttons share a page (the bank: «Lag ein kopi av …»,
  *     WCAG 2.4.6).
+ *   - The button can be used again when the page is still there after the copy should have opened: the browser asks an
+ *     author with unsaved work first (D-248), and they may choose to stay.
  *   - A refusal shows the server's own message, else a plain one, with the ✗ icon (never colour alone, UD-003).
  * Collaborators: ../../api/collaborationApi.ts (`duplicateContent`), ../../api/ApiAuthContext.tsx,
- *   ../../config/paths.ts (`activityPath`), ./SharingFeedback.tsx, ./SharingPanel.tsx, ../bank/BankEntryCard.tsx.
- * Tests: apps/web/test/features/SharingPanel.test.tsx, apps/web/test/features/BankView.test.tsx
+ *   ../../config/paths.ts (`activityPath`), ../activity/openNextPage.ts, ./SharingFeedback.tsx, ./SharingPanel.tsx, ../bank/BankEntryCard.tsx.
+ * Tests: apps/web/test/features/SharingPanel.test.tsx, apps/web/test/features/BankView.test.tsx,
+ *   apps/web/test/features/openNextPage.test.tsx
  */
 'use client';
 
 import { useState } from 'react';
 import { useApiAuth } from '../../api/ApiAuthContext';
 import { duplicateContent } from '../../api/collaborationApi';
+import type { Announce } from '../../components/useAnnouncement';
 import { activityPath } from '../../config/paths';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
+import { openNextPage } from '../activity/openNextPage';
 import { EDIT_TAB_ID } from '../activity/tabs/EditTab';
 import { SharingProblem } from './SharingFeedback';
 
@@ -36,7 +41,7 @@ export interface DuplicateButtonProps {
   /** The button's accessible name when the visible «Lag ein kopi» is not enough, e.g. «Lag ein kopi av Celler». */
   readonly accessibleName?: string;
   /** Says something in the page's polite status region. */
-  readonly announce: (message: string) => void;
+  readonly announce: Announce;
   /** Opens a page; the browser's own navigation by default. */
   readonly navigate?: (path: string) => void;
 }
@@ -66,8 +71,11 @@ export function DuplicateButton({
       return;
     }
     setState('done');
-    announce(t('sharing.duplicated', locale));
-    navigate(activityPath(result.data.contentId, EDIT_TAB_ID));
+    const takeBack = announce(t('sharing.duplicated', locale));
+    openNextPage(activityPath(result.data.contentId, EDIT_TAB_ID), navigate, () => {
+      setState('idle');
+      takeBack();
+    });
   };
   const busy = state === 'busy' || state === 'done';
   const status =

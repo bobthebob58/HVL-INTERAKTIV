@@ -9,9 +9,13 @@
  * Spec: UD-006, PROD-003
  * Invariants:
  *   - The visible and spoken words are the message; only an invisible trailing no-break space alternates.
+ *   - A text that is no longer true can be taken back, and only as long as it is the last one said: what has been
+ *     announced after it stays.
  *   - The region itself stays mounted (a region added with its text is often not announced at all).
- * Collaborators: ../features/activity/ActivityView.tsx, ../features/activity/CheckPanel.tsx.
- * Tests: apps/web/test/components/useAnnouncement.test.tsx, apps/web/test/features/ActivityView.test.tsx
+ * Collaborators: ../features/activity/ActivityView.tsx, ../features/activity/CheckPanel.tsx,
+ *   ../features/activity/openNextPage.ts (takes back that a page is being opened).
+ * Tests: apps/web/test/components/useAnnouncement.test.tsx, apps/web/test/features/ActivityView.test.tsx,
+ *   apps/web/test/features/openNextPage.test.tsx
  */
 'use client';
 
@@ -21,16 +25,24 @@ import { useCallback, useRef, useState } from 'react';
 export const NO_BREAK_SPACE = '\u00a0';
 
 /**
+ * Says a message in a status region; the function it returns takes the message back, unless another one has come since.
+ */
+export type Announce = (message: string) => () => void;
+
+/**
  * The text of a status region and the function that announces a message in it.
  * @returns The current text, and `announce(message)`.
  */
-export function useAnnouncement(): readonly [string, (message: string) => void] {
+export function useAnnouncement(): readonly [string, Announce] {
   const [text, setText] = useState('');
   const count = useRef(0);
   const announce = useCallback((message: string) => {
-    count.current += 1;
+    const mine = (count.current += 1);
     // A11Y: WCAG 4.1.3: a different string each time, so the region changes and is read again.
-    setText(count.current % 2 === 0 ? `${message}${NO_BREAK_SPACE}` : message);
+    setText(mine % 2 === 0 ? `${message}${NO_BREAK_SPACE}` : message);
+    return () => {
+      if (count.current === mine) setText('');
+    };
   }, []);
   return [text, announce] as const;
 }

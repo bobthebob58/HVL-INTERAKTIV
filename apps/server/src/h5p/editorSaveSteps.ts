@@ -7,10 +7,11 @@
  * Spec: H5P-002, H5P-006, SEC-008, PROD-007, PROD-013
  * Invariants:
  *   - Before Lumi's write, in this order: permission and main library (./saveAdmission.ts) → sub-content policy, which
- *     ends by fitting the parameters to their semantics (D-039, D-123) → saved-file-path guard (D-092) → the limit for
- *     one activity's files (D-139), which counts a file once under either name → the activity's own files written as
- *     their own names (./ownFileNames.ts) → learner-state check (D-093), which sees them under the names the stored
- *     version has for them. A refusal here changes neither the parameters, nor the files, nor the state.
+ *     ends by fitting the parameters to their semantics (D-039, D-123) → saved-file-path guard (D-092), which starts by
+ *     leaving only the innermost activity in the path of a paste of a paste (D-248) → the limit for one activity's files
+ *     (D-139), which counts a file once under either name → the activity's own files written as their own names
+ *     (./ownFileNames.ts) → learner-state check (D-093), which sees them under the names the stored version has for them.
+ *     A refusal here changes neither the stored parameters, nor the files, nor the state.
  *   - An unconfirmed structural edit is asked about once more inside `write`, just before the parameters are written; a
  *     refusal then removes the files that were copied.
  *   - Lumi's write runs through `write`, which stores the activity with all its files or changes nothing

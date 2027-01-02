@@ -13,11 +13,13 @@
  *     plan (./pasteSourceRewrite.ts) copies it like every other file of the source.
  *   - Only an answer that a file is not there makes it gone. An upload that cannot be looked for counts as there, and
  *     the save then meets the fault; any other fault ends the copy.
+ *   - A piece that was pasted, copied in the same open form and pasted again is looked for in the innermost activity its
+ *     path names, as an ordinary save stores it (`nameInnermostSources`).
  *   - A form with a path the editor's guard refuses (../../h5p/savedFilePathGuard.ts) is not looked through. The save
  *     that follows refuses it before it stores anything, so the copy answers as an ordinary save does.
  *   - A form with more uploads and pasted files than one activity may hold is refused before one of them is looked for,
- *     and each name is looked for once. The paths are counted as the form writes them, so one file under two paths counts
- *     twice here and once in the save that follows.
+ *     and each name is looked for once. The paths are counted before the source's own files get their own names, so one
+ *     file under two paths counts twice here and once in the save that follows.
  *   - SECURITY: whether another activity has a file is told only to a person who may copy that activity. Every other
  *     paste is left for the guard to refuse.
  *   - The unedited original of a cropped picture is left out without a word, as at an ordinary save: the picture itself
@@ -27,6 +29,7 @@
  *   ./duplicateRules.ts, ../../h5p/pasteSourcePaths.ts.
  * Tests: apps/server/test/learningDesign/collaboration/copyFormFiles.test.ts,
  *   apps/server/test/learningDesign/collaboration/copyOfLostFile.int.test.ts,
+ *   apps/server/test/learningDesign/collaboration/copyOfPasteOfPaste.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/copyOfEndedUpload.int.test.ts
  */
 import type { ContentFileScanner, ContentParameters } from '@lumieducation/h5p-server';
@@ -37,7 +40,7 @@ import { findLostFiles, isUneditedOriginal } from '../../h5p/lostFiles.js';
 import { askedOnce, nameOwnFiles } from '../../h5p/ownFileNames.js';
 import { parsePasteSourcePath } from '../../h5p/pasteSourcePaths.js';
 import type { ContentAccessRepository } from '../../h5p/permissions/ContentAccessRepository.js';
-import { isAllowedFilePath } from '../../h5p/savedFilePathGuard.js';
+import { isAllowedFilePath, nameInnermostSources } from '../../h5p/savedFilePathGuard.js';
 import { mayDuplicate } from './duplicateRules.js';
 import { FilesGoneError } from './FilesGoneError.js';
 import type { CopySource } from './pasteSourceRewrite.js';
@@ -55,8 +58,8 @@ export interface FormFileTools {
  * @param tools - Lumi's scanner and managers, and the activity facts.
  * @param form - The form's parameters, its library, and the source activity with its files.
  * @param user - The person saving, in the account view.
- * @returns A clone of the parameters that names the source's files by their own names; unchanged when the editor's
- *   guard will refuse one of its paths.
+ * @returns A clone of the parameters that names the source's files by their own names. When the editor's guard
+ *   will refuse one of its paths, only a paste of a paste is rewritten.
  * @throws FilesGoneError (409 `hvl:copy-files-gone`) with the places whose file is gone everywhere; H5pError 413
  *   `hvl:activity-files-over-limit` when the form names more uploads and pasted files than one activity may hold.
  * @spec PROD-007
@@ -67,7 +70,7 @@ export async function copyFormFiles(
   user: HvlH5pUser,
 ): Promise<ContentParameters> {
   const params = structuredClone(given) as ContentParameters;
-  const references = await scanner.scanForFiles(params, library);
+  const references = nameInnermostSources(await scanner.scanForFiles(params, library));
   if (!references.every(isAllowedFilePath)) return params;
   const toLookFor = references.filter((one) => one.temporary || parsePasteSourcePath(one.filePath));
   if (new Set(toLookFor.map((one) => one.filePath)).size > ACTIVITY_FILE_LIMITS.files)

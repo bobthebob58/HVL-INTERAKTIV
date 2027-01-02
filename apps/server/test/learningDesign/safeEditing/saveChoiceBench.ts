@@ -15,11 +15,13 @@
  *     retried, a sent one never.
  *   - Every page has its own browser context, closed by `close`; the bench sends no request of its own.
  * Collaborators: ./safeEditingBench.ts (the app and the state rows), ../../support/runFeideAuthor.ts (the sign-in),
- *   ./editorSaveDialogBench.ts (`eventually`), ../../../src/h5p/render/client/editorSaveChoice.js.
+ *   ./editorSaveDialogBench.ts (`eventually`), ../../../src/h5p/render/client/editorDialog.js.
  * Tests: ./saveChoiceRoundTrip.browser.int.test.ts, ./saveChoiceKeyboard.browser.int.test.ts,
  *   ./saveChoiceCanvas.browser.int.test.ts, apps/server/a11y/axeSaveChoice.a11y.test.ts (`addOption`),
  *   ./saveAsCopyLostFile.browser.int.test.ts, ./saveChoiceLostFiles.browser.int.test.ts,
- *   apps/server/e2e/safeEditReset.e2e.test.ts (`addOption`)
+ *   ./outdatedRoundTrip.browser.int.test.ts, ./outdatedCanvas.browser.int.test.ts,
+ *   apps/server/test/h5p/editorUnsavedCanvas.browser.int.test.ts,
+ *   apps/server/test/h5p/editorUnsaved.browser.int.test.ts and apps/server/e2e/safeEditReset.e2e.test.ts (`addOption`)
  */
 import type { Browser, Frame, Page } from 'playwright-core';
 import { arriveInFrame, frameFirstAddress } from '../../support/openLanding.js';

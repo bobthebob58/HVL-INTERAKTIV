@@ -340,7 +340,9 @@ Both CLIs are the server's own scripts: run them from `apps/server`, with the se
      Cropping a picture is not enough: H5P's editor keeps the whole picture beside the cropped one. Remove it, and upload
      a picture that was cropped outside H5P.
   3. See that nobody else has the activity open in the editor. A form that was opened before still names the file, and
-     when it is saved, the file is back, also for learners, without a message. Ask co-authors to close it without saving.
+     when it is saved, the file is back, also for learners. The author of such a form is asked first, because somebody
+     has saved since, but the question does not name the file, and «Lagre likevel» (Save anyway) brings it back. Ask
+     co-authors to choose «Avbryt» (Cancel) and close the form.
   4. Look again the next day, 26 hours after the save or later. The activity must still be without the file. By then the
      hourly clean-up has deleted it, and the query in point 1 gives no row for it. A row with a time in `removedAt` means
      that it is not deleted yet (section 7, «The clean-up of removed files»). If the service has gone back to an older

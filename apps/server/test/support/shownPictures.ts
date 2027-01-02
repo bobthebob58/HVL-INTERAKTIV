@@ -8,6 +8,7 @@
  * Collaborators: ./saveFaultBench.ts.
  * Tests: used by apps/server/test/http/removedFile*.int.test.ts, apps/server/test/http/saveWaitsForDatabase.int.test.ts,
  *   apps/server/test/http/saveLostAnswer.int.test.ts,
+ *   apps/server/test/h5p/pasteOfPaste.int.test.ts,
  *   apps/server/test/h5p/storage/removedFile*.int.test.ts, through ./storedPictureSet.ts too,
  *   apps/server/test/h5p/jobs/removedFileCleanup*.int.test.ts and
  *   apps/server/test/learningDesign/collaboration/copyOfRemovedFile.int.test.ts

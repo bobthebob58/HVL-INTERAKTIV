@@ -13,7 +13,7 @@
  *   - A test check names IDs (all must open a title, e.g. `[UD-021][V-IMG-ALT]`) and is never a suite file; `path`
  *     and `contains` narrow it to files and titles that hold those texts.
  *   - `contains` is one text or a list of texts, of which a title must hold one.
- * Collaborators: ./evidencePerceivable.mjs, ./evidenceOperable.mjs, ./evidenceUnderstandableRobust.mjs,
+ * Collaborators: ./evidencePerceivable.mjs, ./evidenceOperable.mjs, ./evidenceUnderstandable.mjs,
  *   ./testIndex.mjs, ./renderCriterion.mjs.
  * Tests: tools/a11y-report/test/a11yReport.test.mjs
  */

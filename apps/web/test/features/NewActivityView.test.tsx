@@ -1,15 +1,16 @@
 /**
  * Tests for the new-activity page: authors get the editor frame with the formative notice and a link to the help
- * page's section on choosing a type (D-198); after the first save the page goes to the new activity; learners and
- * signed-out visitors get an explanation instead.
+ * page's section on choosing a type (D-198); after the first save the page goes to the new activity; while the editor
+ * asks about a save the page around it is inert, and a new version is opened (D-248); learners and signed-out visitors
+ * get an explanation instead.
  *
- * Spec: H5P-002, PROD-011, PROD-003, PROD-018
+ * Spec: H5P-002, PROD-011, PROD-003, PROD-013, PROD-018, UD-006
  */
 // @vitest-environment jsdom
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { NewActivityView } from '../../src/features/activity/NewActivityView';
-import { CONTENT_SAVED } from '../../src/messaging/frameMessages';
+import { CONTENT_COPIED, CONTENT_SAVED, MODAL_CLOSED, MODAL_OPEN } from '../../src/messaging/frameMessages';
 import { errorBody, fakeFetch } from '../support/fakeFetch';
 
 const ID = '7d3c1a8e-5b2f-4c1d-9e8f-0a1b2c3d4e5f';
@@ -41,6 +42,35 @@ describe('[H5P-002] the new-activity page', () => {
     expect(frame.getAttribute('src')).toBe('/h5p/new');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith(`/aktivitet/${ID}`));
     expect(screen.getByText('Opnar aktiviteten …')).toBeTruthy();
+  });
+
+  it('[PROD-013] while the editor asks about a save the page is out of reach; then the new version is opened', async () => {
+    // Arrange: an author who stayed here after the first save can meet the question at the next one
+    fakeFetch({ 'GET /auth/session': session(['author']), 'GET /api/me': ME });
+    const navigate = vi.fn();
+    render(<NewActivityView navigate={navigate} />);
+    const frame = (await screen.findByTitle('Lag ny aktivitet')) as HTMLIFrameElement;
+    await screen.findByRole('region', { name: /Til undervegsvurdering/ });
+    const post = (data: object) =>
+      act(() => {
+        const { origin } = window.location;
+        window.dispatchEvent(new MessageEvent('message', { data, origin, source: frame.contentWindow }));
+      });
+    const inert = () =>
+      [screen.getByRole('heading', { level: 1 }), frame].map(
+        (element) => element.closest('[inert]') !== null,
+      );
+    // Act
+    post({ type: MODAL_OPEN });
+    const during = inert();
+    post({ type: MODAL_CLOSED });
+    post({ type: CONTENT_COPIED, contentId: ID });
+    // Assert
+    expect([during, inert()]).toEqual([
+      [true, false],
+      [false, false],
+    ]);
+    expect(navigate).toHaveBeenCalledWith(`/aktivitet/${ID}?fane=edit`);
   });
 
   it('[PROD-018] links to the help page’s section on choosing a type, in a new tab', async () => {

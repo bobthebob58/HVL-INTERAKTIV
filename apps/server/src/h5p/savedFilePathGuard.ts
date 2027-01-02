@@ -11,7 +11,10 @@
  * Spec: PROD-007, SEC-008, H5P-006
  * Invariants:
  *   - It finds file references with Lumi's own ContentFileScanner, so it sees exactly the paths Lumi will copy,
- *     nested sub-content included. It never changes the parameters.
+ *     nested sub-content included.
+ *   - It changes the parameters in one way: the path of a piece that was pasted, copied in the same open form and pasted
+ *     again, `../<id>/../<other id>/<file>`, becomes `../<other id>/<file>` before anything is checked (D-248). Lumi
+ *     copies from that innermost activity, and the right to copy is asked of the same one.
  *   - A paste-source path (not `#tmp`) needs a UUID source and a storable file name, else 400; and the saver must be
  *     allowed to duplicate the source (`duplicateRules`), else 403. Unknown, invisible and non-duplicable sources
  *     get the same 403, so the answer reveals nothing. The duplicator's own paths pass by construction.
@@ -21,10 +24,12 @@
  *     plays it as a web address and Lumi never stores it, so it is left to ./semantics/rightsOfUse.ts. Lumi's scanner
  *     passes over such an address, so this guard seldom sees one. A `#tmp` path the scanner reports is always checked.
  * Collaborators: ./editorSaveSteps.ts (builds it and calls `enforce` in HvlH5PEditor's save), ./ownFileNames.ts
- *   (takes the references), ../learningDesign/collaboration/copyFormFiles.ts (asks `isAllowedFilePath` before it looks
- *   for a form's files), ./pasteSourcePaths.ts, ./storage/s3Objects.ts, ./permissions/ContentAccessRepository.ts,
+ *   (takes the references), ../learningDesign/collaboration/copyFormFiles.ts (rewrites with `nameInnermostSources` and
+ *   asks `isAllowedFilePath` before it looks for a form's files), ./pasteSourcePaths.ts, ./storage/s3Objects.ts,
+ *   ./permissions/ContentAccessRepository.ts,
  *   ../learningDesign/collaboration/duplicateRules.ts, ../http/h5pErrorResponse.ts (translates both codes).
  * Tests: apps/server/test/h5p/savedFilePathGuard.int.test.ts,
+ *   apps/server/test/h5p/pasteOfPaste.int.test.ts, apps/server/test/h5p/pasteOfPaste.browser.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/duplicateFiles.int.test.ts,
  *   apps/server/test/learningDesign/collaboration/copyOfLostFile.int.test.ts
  */
@@ -39,7 +44,7 @@ import { mayDuplicate } from '../learningDesign/collaboration/duplicateRules.js'
 import { isContentUuid } from './contentIds.js';
 import { isHvlH5pUser } from './HvlH5pUser.js';
 import type { ContentAccessRepository } from './permissions/ContentAccessRepository.js';
-import { parsePasteSourcePath } from './pasteSourcePaths.js';
+import { innermostPastePath, parsePasteSourcePath } from './pasteSourcePaths.js';
 import { assertSafeObjectName } from './storage/s3Objects.js';
 
 /** The machine code of a refused file path (400). */
@@ -64,20 +69,36 @@ const isStorableName = (name: string): boolean => {
 };
 
 /**
+ * Writes each path that goes through several activities as the path from the innermost one, in the parameters the
+ * references point into. Every other path, uploads included, is left.
+ * @param references - The file references of the parameters.
+ * @returns New references with the paths the parameters have now; the ones given keep the paths they had.
+ * @example
+ * const references = nameInnermostSources(await scanner.scanForFiles(params, library));
+ * @spec PROD-007, SEC-008
+ */
+export const nameInnermostSources = (references: readonly FileReference[]): FileReference[] =>
+  references.map((reference) => {
+    if (reference.temporary) return reference;
+    const filePath = innermostPastePath(reference.filePath);
+    if (filePath !== reference.filePath) (reference.context.params as { path: string }).path = filePath;
+    return { ...reference, filePath };
+  });
+
+/**
  * Tells whether a file path is one a save may name at all, before anyone asks whether the file is there.
- * @param ref - A file reference, as Lumi's scanner reports it.
+ * @param ref - A file reference, as Lumi's scanner reports it and {@link nameInnermostSources} leaves it.
  * @returns False for a path the guard refuses with `hvl:unsafe-file-name`.
  * @example
- * // `../<id>/images/a.png` is allowed; `../<id>/../<other id>/images/a.png` is not
+ * // `../<id>/images/a.png` is allowed; `../<id>/../images/a.png` is not
  * references.every(isAllowedFilePath);
  * @spec SEC-008
  */
 export function isAllowedFilePath({ filePath, temporary }: FileReference): boolean {
   // WHY: Lumi copies a `#tmp` path from temporary storage, never from a paste source, whatever it looks like.
   const paste = temporary ? undefined : parsePasteSourcePath(filePath);
-  // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. Lumi also reads a
-  // paste of a paste (`../<id>/../<other id>/<file>`) and copies from the innermost activity, while the right to
-  // copy is asked of the first (D-233). Both are refused.
+  // SECURITY: Lumi's pattern allows `..` in either part, which could reach another key prefix. It is refused, and so
+  // is a paste of a paste that was not rewritten: Lumi would copy from another activity than the one asked about.
   if (paste) return isContentUuid(paste.sourceId) && isStorableName(paste.file);
   return isStorableName(filePath) || (!temporary && WEB_ADDRESS.test(filePath));
 }
@@ -99,7 +120,7 @@ export class SavedFilePathGuard {
 
   /**
    * Refuses the save when a file path is unsafe or pastes from an activity the saver may not duplicate.
-   * @param params - The parameters about to be saved (only read).
+   * @param params - The parameters about to be saved; a paste of a paste is rewritten in them.
    * @param mainLibrary - Their main library.
    * @param user - The saver, as the editor received them.
    * @returns The file references it allowed, for ./ownFileNames.ts.
@@ -112,7 +133,7 @@ export class SavedFilePathGuard {
     user: unknown,
   ): Promise<readonly FileReference[]> {
     const sources = new Set<string>();
-    const references = await this.scanner.scanForFiles(params, mainLibrary);
+    const references = nameInnermostSources(await this.scanner.scanForFiles(params, mainLibrary));
     for (const ref of references) {
       if (!isAllowedFilePath(ref)) throw new H5pError(UNSAFE_FILE_NAME, {}, 400);
       const paste = ref.temporary ? undefined : parsePasteSourcePath(ref.filePath);

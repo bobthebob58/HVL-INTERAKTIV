@@ -1,13 +1,13 @@
 /**
- * evidenceUnderstandableRobust — which of our checks and manual protocol steps give evidence for WCAG principles 3
- * (Understandable) and 4 (Robust), criterion by criterion. axe's rules are added from axe-core's own tags
+ * evidenceUnderstandable — which of our checks and manual protocol steps give evidence for WCAG principle 3
+ * (Understandable), criterion by criterion. axe's rules are added from axe-core's own tags
  * (./axeRuleIndex.mjs), and the register's English texts are added to 3.1.2 (./upstreamEntries.mjs).
  *
  * Why: UD-040 maps every criterion to its evidence. Which test speaks to which criterion is a judgement, so it is
  *      written down here, reviewed like code, rather than guessed from test titles.
  * Spec: UD-040, UD-003, UD-006, UD-010, UD-013, UD-021
  * Invariants:
- *   - One key per criterion of principles 3 and 4 in ./wcagCriteria.mjs, even when nothing checks it.
+ *   - One key per criterion of principle 3 in ./wcagCriteria.mjs, even when nothing checks it.
  *   - `protocol` names steps of docs/accessibility/manual-test-protocol.md §6 or checks of its §7; the generator
  *     stops on one the protocol does not have.
  *   - `note` states a fact about scope, never a verdict.
@@ -18,8 +18,8 @@ import { WEB_VIEWS, suiteCheck, testCheck } from './evidenceShapes.mjs';
 
 const EDITOR_AND_PLAYER = 'the player and the editor of each of the ten content types';
 
-/** Evidence for criteria 3.1.1 to 4.1.3. */
-export const UNDERSTANDABLE_ROBUST = {
+/** Evidence for criteria 3.1.1 to 3.3.8. */
+export const UNDERSTANDABLE = {
   '3.1.1': {
     checks: [
       suiteCheck(
@@ -132,6 +132,12 @@ export const UNDERSTANDABLE_ROBUST = {
         'A change that would reset students’ progress opens a dialog first (PROD-013); axe scans it open',
         'an activity page with the dialog open',
       ),
+      suiteCheck(
+        'axeSaveOutdated.a11y.test.ts',
+        ['UD-030'],
+        'A save that would replace another person’s opens a dialog first (PROD-013); axe scans it open',
+        'an activity page and Canvas with the dialog open',
+      ),
     ],
     protocol: ['J1.8', 'J1.13'],
   },
@@ -147,54 +153,5 @@ export const UNDERSTANDABLE_ROBUST = {
     checks: [testCheck(['UD-013'], 'The start page logs in through Feide', { contains: 'logs in' })],
     protocol: [],
     note: 'Sign-in goes through Feide or Canvas only (UD-013); HVL Interaktiv adds no cognitive test of its own.',
-  },
-  '4.1.1': {
-    checks: [],
-    protocol: [],
-    note: 'Obsolete in WCAG 2.2, where it is always satisfied; listed for WCAG 2.1 and EN 301 549.',
-  },
-  '4.1.2': {
-    checks: [
-      testCheck(['UD-006'], 'Tabs follow the WAI-ARIA tabs pattern; dialogs are labelled modals', {
-        contains: ['WAI-ARIA', 'labelled modal', 'names the tab list'],
-      }),
-      testCheck(['UD-003'], 'Right and wrong answers carry their state in the accessibility tree', {
-        contains: 'accessibility tree',
-      }),
-    ],
-    protocol: ['J1.2', 'J1.5', 'J1.6', 'J2.2'],
-  },
-  '4.1.3': {
-    checks: [
-      suiteCheck(
-        'keyboardJourneys.a11y.test.ts',
-        ['UD-006'],
-        'A student answers a MultiChoice question in Canvas and hears the verdict',
-        'H5P.MultiChoice in Canvas',
-        'hears the verdict',
-      ),
-      suiteCheck(
-        'axeGradeSync.a11y.test.ts',
-        ['UD-006'],
-        'The outcome of a retry on «Poeng til Canvas» is announced',
-        'an activity page in the portal',
-      ),
-      suiteCheck(
-        'axeInsight.a11y.test.ts',
-        ['UD-006'],
-        'Adding a question to «Ta opp i samlinga» is said',
-        'an activity page in the portal',
-      ),
-      testCheck(['UD-006'], 'Status messages are heard every time', { contains: ['status', 'announce'] }),
-      testCheck(
-        ['UD-013'],
-        'A status region says each new message of H5P’s editor once, not again on a re-check',
-        {
-          path: 'editorErrors',
-          contains: ['status region', 'said once', 'says nothing'],
-        },
-      ),
-    ],
-    protocol: ['J1.9', 'J1.10', 'J2.3', 'J3.3', 'J4.3', 'J4.4'],
   },
 };

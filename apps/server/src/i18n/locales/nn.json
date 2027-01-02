@@ -27,6 +27,7 @@
     "acknowledgementInvalid": "Ei grunngjeving gjeld ein feil som ikkje finst lenger. Last sida på nytt og prøv igjen.",
     "editNotAllowed": "Du har ikkje løyve til å endre denne aktiviteten.",
     "contentChanged": "Aktiviteten vart endra i mellomtida. Last sida på nytt og sjekk han igjen.",
+    "contentOutdated": "Nokon har lagra aktiviteten etter at du opna han. Ingenting er lagra no, og det du har skrive, står framleis her.",
     "publishBlocked": "Aktiviteten har feil som må rettast eller grunngjevast før han kan publiserast.",
     "publishedSaveBlocked": "Aktiviteten er publisert, og nokre feil har inga grunngjeving som gjeld, så endringane er ikkje lagra. Rett feila og lagre på nytt. Ein feil som òg er i den publiserte versjonen (ei grunngjeving gjeld i 14 dagar), kan du grunngje med «Grunngje på nytt» under «Sjekk og publiser» på sida for aktiviteten i HVL Interaktiv. Ein feil som er ny i endringa, kan du berre grunngje når du publiserer: gjer aktiviteten om til utkast med «Gjer om til utkast» der, lagre, og publiser han så med ei grunngjeving."
   },
@@ -130,6 +131,7 @@
       "saving": "Lagrar …",
       "saved": "Lagra.",
       "saveFailed": "Klarte ikkje å lagre. Prøv igjen.",
+      "saveBusy": "Ikkje lagra enno: aktiviteten er oppteken av ei anna lagring eller publisering. Det du har skrive, står framleis her. Vent litt, og vel «Lagre» igjen.",
       "blockedErrors": "Feil som må rettast eller grunngjevast: {{count}}.",
       "blockedSave": "Aktiviteten er publisert, og nokre feil har inga grunngjeving som gjeld, så endringane er ikkje lagra. Rett feila som er lista under, og lagre på nytt. Ein feil som òg er i den publiserte versjonen (ei grunngjeving gjeld i 14 dagar), kan du grunngje med «Grunngje på nytt» under «Sjekk og publiser». Ein feil som er ny i endringa, kan du berre grunngje når du publiserer: gjer aktiviteten om til utkast med «Gjer om til utkast» under «Sjekk og publiser», lagre, og publiser han så med ei grunngjeving.",
       "blockedSaveCanvas": "Aktiviteten er publisert, og nokre feil har inga grunngjeving som gjeld, så endringane er ikkje lagra. Rett feila som er lista under, og lagre på nytt. Ein feil som òg er i den publiserte versjonen (ei grunngjeving gjeld i 14 dagar), kan du grunngje med «Grunngje på nytt» under «Sjekk og publiser» på sida for aktiviteten i HVL Interaktiv. Ein feil som er ny i endringa, må du rette så lenge aktiviteten er publisert.",
@@ -223,6 +225,14 @@
       "saveAsCopy": "Lagre som ny versjon",
       "saveAsCopyHint": "Den nye versjonen blir eit privat utkast. Originalen og framgangen til studentane blir ikkje endra. Ligg aktiviteten i Canvas, opnar lenkja der framleis originalen. Vil du bruke den nye versjonen i Canvas, må du publisere han og leggje han inn der.",
       "canvasPointer": "I Canvas kan du berre nullstille framgangen eller avbryte. Vil du heller lagre endringa som ein ny versjon, opnar du aktiviteten i HVL Interaktiv-portalen og lagrar ho der."
+    },
+    "outdated": {
+      "title": "Nokon har lagra aktiviteten etter at du opna han",
+      "body": "Det kan vere ein medforfattar, du sjølv i ei anna fane, eller ei tidlegare lagring herifrå som ikkje vart stadfesta. Ingenting er lagra no, og det du har skrive, står framleis her. Vel du «Lagre likevel», erstattar versjonen din den som er lagra, og endringane i den blir borte.",
+      "saveAnyway": "Lagre likevel",
+      "saveAsCopyHint": "Vel du «Lagre som ny versjon», får du eit eige, privat utkast. Den lagra aktiviteten blir ikkje endra. Ligg aktiviteten i Canvas, opnar lenkja der framleis den lagra aktiviteten. Vil du bruke den nye versjonen i Canvas, må du publisere han og leggje han inn der.",
+      "canvasPointer": "Vil du sjå den lagra versjonen først, vel «Avbryt» og opne aktiviteten i ei ny fane.",
+      "savedAnyway": "Lagra. Versjonen din har erstatta den som var lagra."
     },
     "outcome": {
       "resetAndSaved": "Endringa er lagra, og framgangen til studentane er nullstilt.",

@@ -11,7 +11,7 @@
  *   - The ltik is never written to storage, a cookie or a log; it is read from the address bar exactly once.
  *   - Without an ltik the page says to open the activity again from Canvas.
  *   - After a save in the editor the player reloads, so the author sees the change.
- *   - While the editor's save choice is open, the page's own controls are inert (PROD-013, D-093); Canvas offers no
+ *   - While the editor asks about a save, the page's own controls are inert (PROD-013, D-093); Canvas offers no
  *     copy, so no copy is opened here (D-098).
  *   - The title carries the activity's own language when it differs from the page's (WCAG 3.1.2, UD-010); so do the
  *     activity's texts on the Innsikt tab.

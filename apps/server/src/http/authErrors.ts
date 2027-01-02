@@ -39,6 +39,7 @@ export const AUTH_ERRORS = {
   'hvl:deep-link-draft': [409, 'error.deepLinkDraft'],
   'hvl:sharing-changed': [409, 'error.sharingChanged'],
   'hvl:content-changed': [409, 'error.contentChanged'],
+  'hvl:content-outdated': [409, 'error.contentOutdated'],
   'hvl:publish-blocked': [409, 'error.publishBlocked'],
   'hvl:published-save-blocked': [409, 'error.publishedSaveBlocked'],
   'hvl:feide-groups-unavailable': [503, 'error.feideGroupsUnavailable'],

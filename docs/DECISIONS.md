@@ -1354,6 +1354,8 @@ loading of one spec per session are kept.
   the control that had focus goes away (**Grunngje på nytt** behind its dialog, **Sjekk på nytt** after a retry that
   worked), focus moves to the main action instead of `body` (`apps/web/src/features/activity/CheckPanel.tsx`,
   `apps/web/test/features/CheckPanelFocus.test.tsx`).
+- **Amended by D-248 (2027-01-02):** a save from a form that is older than the stored activity is refused inside the write
+  lock, before the publish gate, until the author has chosen; and in the editor a save that lost its turn says that the work is still there.
 
 ### D-075 · Notice dismissals are stored per user
 - **Context:** `PROD-011` remembers the formative-use notice's dismissal per user; `User` has no preference fields and
@@ -2307,6 +2309,8 @@ loading of one spec per session are kept.
   som ny versjon», the editor page focuses «Lagre» before the busy text is announced, keeping it unavailable with
   `aria-disabled="true"` (a click is ignored) instead of `disabled`, which cannot hold focus. When the request ends,
   «Lagre» is available again and the outcome is announced, as before. The ordinary save keeps its native `disabled`.
+- **Amended by D-248 (2027-01-02):** «Lagre som ny versjon» is also offered when the form is older than the stored activity. The two
+  questions can follow each other in either order, and the page remembers what the author has answered.
 
 ### D-094 · Rendering the pedagogisk mappe
 - **Context:** `MAPPE-002` takes headings from the template and criteria from the criteria files, keyed by criteria
@@ -12119,7 +12123,7 @@ loading of one spec per session are kept.
   for one activity's files and the time a removed file is kept. It is left for a step of its own.
   - *Amended by D-235:* a removed file is kept for a day, and a save that still uses it keeps it.
   - *Amended by D-237:* the author is told when a save finds that a file is gone.
-- **What stays refused.** Lumi now also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from
+- **What stays refused** *(ended by D-248: the path is shortened to the innermost activity before it is checked)*. Lumi now also reads a paste of a paste, `../<activity>/../<activity>/<file>`, and copies from
   the innermost activity. This service refuses such a path as before (400 `hvl:unsafe-file-name`, D-092): the right to
   copy is checked on the activity the path names first, and Lumi would copy from another one. An author meets it,
   for example, when a piece that was pasted from another activity is copied once more in the same open form and pasted:
@@ -12328,7 +12332,8 @@ loading of one spec per session are kept.
   - *A second table for removed files.* An older server would not see them, which makes the way back simpler. But a file
     that is uploaded again shares its bytes with the removed one, and a failed save would need care in two tables.
   - *Refusing a save from a form that is out of date.* It does not help a copied piece, and it is a new question to the
-    author.
+    author. *Amended by D-248:* the author is asked after all, for another reason: without the question, the other
+    person's work disappears and both read that all is well.
   - *Marking inside each step of the save, by an async context.* The write of the parameters knows all it needs, and one
     place is easier to check.
 
@@ -12995,3 +13000,79 @@ loading of one spec per session are kept.
   a run.
 - **Test:** `tools/doc-lint/test/ciGateParts.test.mjs` (the seven parts, how the tests are divided, the two reports, and that no part is left out and no failure passed over) and
   `tools/doc-lint/test/ciPackageSources.test.mjs`, which runs the step's own command on a folder made for the test.
+
+### D-248 · Step 121: no work is overwritten or left behind without asking (PROD-013, PROD-003, PROD-007, H5P-006, SEC-008, UD-006; amends D-074, D-093, D-233 and D-235)
+- **Context:** tried in a real browser, authors could lose work, or be stopped from saving, in four ways:
+  - Two authors had the same activity open and both saved. Both read «Lagra.» (Saved), and the first one's change was gone. The write lock
+    (D-074, D-179) lets one save run at a time; it does not know that the second form is older than what is stored.
+  - Closing the page, reloading it or following a link with unsaved work asked nothing, in the portal and in Canvas.
+  - A save that waited longer than the lock allows was answered «Last sida på nytt» (Reload the page). Doing that throws the work away.
+  - A piece pasted from another activity and copied once more in the same open form stopped every later save (D-233).
+- **Decision — a form that is older than the stored activity stores nothing until the author has chosen.**
+  - *How it is known.* The editor page is given a fingerprint (SHA-256) of the stored content type, title, parameters and metadata when it loads
+    the activity, and sends it back with the save. The server compares inside the write lock, before the publish gate. When they differ
+    it answers 409 `hvl:content-outdated` with the new fingerprint and stores nothing. Each stored save answers with the fingerprint of what
+    it stored, read while the lock is held; for a new activity it is read just after it is stored.
+  - *The choices.* «Lagre som ny versjon» (Save as a new version; portal only), «Lagre likevel» (Save anyway) and «Avbryt» (Cancel), which has
+    the focus. The first says, as in the other save dialog, that a link in Canvas still opens the original (D-244). «Lagre likevel» sends the fingerprint of the 409, so it replaces only the version the author was asked about: when
+    a third save came in between, the author is asked again. In Canvas the dialog says how to see the stored version in a new tab.
+  - D-235 rejected a refusal of outdated saves, because it did not repair lost files and was a new question to the author. The reason is now
+    another one: the alternative to the question is that somebody's work disappears and both read that all is well.
+  - *The question is in view when it opens.* A browser puts a modal dialog in the middle of its frame and does not scroll the page around the frame to it, so the heading, or
+    all of it, could be out of sight. The page now scrolls the whole editor into the window first. The other save question (D-093) opens in the same way.
+- **Decision — the browser asks before the page is left with unsaved work,** in the portal and in Canvas, also by Back and Forward, and with its own words, since no
+  browser lets a page write them.
+  - *What is unsaved.* Work is unsaved when the person has typed since the last stored save, or when H5P's values differ from a picture of them taken at the person's
+    first click or key press in the form. What H5P fills in by itself before that is not counted. Values that are empty are left out of the comparison, because H5P
+    adds empty texts when a piece is only opened. So is what H5P writes in a piece's metadata when its content type has loaded: the type's name in the
+    editor's language, and an extra title equal to the title. A formatted text that the editor writes its own way when the author clicks in it (`<strong>` for `<b>`, no line breaks
+    between paragraphs) counts as the same text. Only a save the server has stored replaces the picture, so leaving while a save runs asks.
+  - *On a slow line* H5P goes on filling in values after that first act. Until it has everything, four things count: what the person types, pastes, cuts or drops; what a click or a
+    key changes at once; what has changed between the press of the pointer and its release, as when a row is dragged; and an uploaded file, which is known by the ending of its address. That
+    ends also when a request for what is missing has failed, or when nothing has arrived for ten seconds. From then on every change counts, also a late one of H5P's: a
+    question too many is better than work that is lost without one.
+  - *When the author stays,* the page takes back its text that it is opening the next page, after ten seconds, unless it has said something else since: no browser tells a page what the person
+    answered. «Lag ein kopi» (Make a copy) can then be used again.
+  - *In the portal* the editor is a frame in our page, and a link that swaps the page's contents would take the frame away without a question. So on a page with an
+    editor every link loads the next page in full, and the two links that open a new activity do the same: otherwise Back would lose the work.
+- **Decision — a save that lost its turn says that the work is still there** and asks the author to wait and save again. The page for publishing
+  keeps its text, because nothing is unsaved there.
+- **Decision — a pasted piece can be copied again.** A path that goes through several activities, `../<activity>/../<activity>/<file>`, is rewritten to
+  the innermost one before the paths are checked, when every part is an activity's ID and the file's name is allowed. Lumi copies from that one, and the right
+  to copy is asked of the same one. Every other path with `..` in it is refused as before.
+- **Rejected:**
+  - *No «Lagre likevel».* It would protect the other author fully, but an author in Canvas would have no way to save.
+  - *A time in place of a fingerprint.* The stored time also changes when somebody publishes, hands over or changes who can see the activity, and the author would
+    be asked for nothing.
+  - *Saying who saved, or showing both versions.* Nothing stored says who saved last, and a comparison of two activities is a feature of its
+    own. «Lagre som ny versjon» keeps both.
+  - *Keeping a draft in the browser's storage.* It leaves content behind on shared computers, and a frame in Canvas may have no storage.
+- **Consequences:**
+  - An author whose own save was stored, but whose answer was lost on the network, is asked at the next save. The dialog says that it can be the
+    author's own, earlier save. The same happens when the server cannot read the fingerprint with certainty after a save: it then leaves it out.
+  - A new activity has no fingerprint before its first save is answered. When that answer is lost, the next save makes a second activity without a question, and the
+    author deletes one of them.
+  - «Lagre likevel» replaces the other version for good: no earlier version is kept.
+  - A change that is typed and then undone still asks before leaving. Browsers ask only after the person has clicked or typed in the page, and
+    phones often do not ask at all.
+  - An empty row that is added and left alone is not work.
+  - For as long as H5P still waits for a content type, at most ten seconds after the last thing arrived, a change that H5P carries out later than the click that made it does not
+    count, unless it is an uploaded file. It stays uncounted afterwards. Another value that H5P fills in while the person holds the pointer down counts as theirs, such as the title
+    and licence of a piece that was stored without them: a question too many.
+  - Links on a page with an editor are a little slower. A later link to the editor's pages that swaps the contents would bring the silent loss by Back again, and no
+    check finds it.
+  - When the page fetches the activity's details again and cannot get them, an error takes the editor's place, and unsaved work in the form is gone without a question. It does so
+    after a save, after publishing or withdrawing, after a change of who can see the activity, and after a save of the learning design. It was so before.
+  - On the page for a new activity, content that comes from an uploaded package is not counted as work before the author clicks or types in the form. The author still has the file.
+  - The scripts read how H5P's editor remembers what it is still fetching, and know which two values it writes in a piece's metadata. Both are inner matters of H5P's. Whoever moves the
+    editor's pinned commit reads them again.
+  - A save without a fingerprint, from a program or from a page opened before this rule, is stored as before.
+- **Test:** in `apps/server/test`: `content/outdatedSave.int.test.ts`, `outdatedSaveOthers.int.test.ts`, `publishedSaveIdentity.int.test.ts` and
+  `contentFingerprint.test.ts` (each in `content`); `outdatedRoundTrip`, `outdatedThenReset` and `outdatedCanvas` (`.browser.int.test.ts` in
+  `learningDesign/safeEditing`); `editorOutdatedScript`, `editorSaveAnswersScript`, `editorUnsavedScript`, `editorUnsavedSlowly`, `editorUnsavedSigns` and `editorScriptNames` (`.test.ts` in
+  `h5p/render`); `editorUnsaved`, `editorUnsavedNewPage`, `editorUnsavedCanvas` and `editorUnsavedTypes`, which opens all ten content types (`.browser.int.test.ts` in `h5p`);
+  `editorFormValuesScript.test.ts` (in `h5p/render`), `editorUnsavedTexts`, `editorUnsavedWhileBuilding` and `editorUnsavedFailedFetch` (`.browser.int.test.ts` in `h5p`);
+  `pasteSourcePaths.test.ts`, `pasteOfPaste.int.test.ts`, `pasteOfPaste.browser.int.test.ts` and `savedFilePathGuard.int.test.ts` (each in `h5p`), and
+  `learningDesign/collaboration/copyOfPasteOfPaste.int.test.ts`. Also `apps/server/e2e/unsavedWork.e2e.test.ts`, `apps/server/a11y/axeSaveOutdated.a11y.test.ts` and
+  `useFullPageLinks.test.tsx`, `openNextPage.test.tsx` and `NewActivityView.test.tsx` in `apps/web/test/features`, and `useAnnouncement.test.tsx` in
+  `apps/web/test/components`.

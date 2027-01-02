@@ -91,7 +91,8 @@ shown in `monospace`: code keeps Norwegian domain terms in their Norwegian form 
 | *Gå til feltet* | "Go to the field": the link from a finding to the field in the editor (`UD-021`) |
 | *Eigar* / *Medforfattar* (nb: *Eier* / *Medforfatter*) | Owner / Co-author of an activity. A co-author may edit, publish and share it (`ContentCollaborator`, role `coauthor`). On the **Deling** tab the owner adds co-authors by name or Feide ID from HVL staff authors only, at most 20, and a co-author may remove themselves (`PROD-007`, D-090) |
 | *Læringsdesign* / *Deling* | The activity page's **Learning design** and **Sharing** tabs (D-089): see the studio section below; *Deling* holds visibility, co-authors, the content bank listing and «Lag ein kopi» |
-| *Lagre som ny versjon* | "Save as new version": in the editor's save choice, when a structural change would reset other people's saved progress, the change is saved as a private copy and the original and its learner state stay untouched (portal only; `PROD-013`, D-093). The other choices are «Nullstill framgangen og lagre» (nb: «Nullstill fremgangen og lagre») and «Avbryt» |
+| *Lagre som ny versjon* | "Save as new version": in the editor's save choice, when a structural change would reset other people's saved progress, the change is saved as a private copy and the original and its learner state stay untouched (portal only; `PROD-013`, D-093). The other choices are «Nullstill framgangen og lagre» (nb: «Nullstill fremgangen og lagre») and «Avbryt». It is also the first choice when somebody has saved the activity since the form was opened (D-248) |
+| *Lagre likevel* (nb: *Lagre likevel*) | "Save anyway": in the editor, when somebody has saved the activity since the form was opened, this stores the form all the same and replaces the other version for good (`PROD-013`, D-248) |
 
 ## The læringsdesign studio and the pedagogisk mappe
 

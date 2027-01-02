@@ -12,7 +12,8 @@
  *   - "Another learner's" state is a row with a fresh pseudonym (./safeEditingBench.ts `addOtherLearnersState`).
  * Collaborators: ./saveChoiceBench.ts, ./safeEditingBench.ts, ../../support/runFeideAuthor.ts.
  * Tests: ./saveChoiceRoundTrip.browser.int.test.ts, ./saveChoiceKeyboard.browser.int.test.ts,
- *   ./saveAsCopyLostFile.browser.int.test.ts, ./saveChoiceLostFiles.browser.int.test.ts
+ *   ./saveAsCopyLostFile.browser.int.test.ts, ./saveChoiceLostFiles.browser.int.test.ts,
+ *   ./outdatedRoundTrip.browser.int.test.ts, ./outdatedThenReset.browser.int.test.ts
  */
 import type { Browser } from 'playwright-core';
 import { signInRunAuthor, type BrowserStorage } from '../../support/runFeideAuthor.js';
@@ -32,8 +33,30 @@ export interface AskedSave {
 const signedIn = new WeakMap<SafeEditingBench, BrowserStorage>();
 
 /**
+ * Frames an activity's editor in a page of ours as the run author (signed in once per bench through the real Feide
+ * redirects).
+ * @param browser - The running Chromium.
+ * @param bench - The safe-editing bench.
+ * @param contentId - The activity.
+ * @returns The framed editor, with its form built; each call is another open form.
+ */
+export async function portalEditor(
+  browser: Browser,
+  bench: SafeEditingBench,
+  contentId: string,
+): Promise<FramedEditor> {
+  const storageState = signedIn.get(bench) ?? (await signInRunAuthor(browser, bench.tb));
+  signedIn.set(bench, storageState);
+  return openFramedEditor(browser, {
+    url: `${bench.tb.toolUrl}/w5b-activity-page`,
+    editorUrl: `${bench.tb.toolUrl}/h5p/edit/${contentId}`,
+    storageState,
+  });
+}
+
+/**
  * Imports a draft MultiChoice another learner has state in, frames its editor in a page of ours as the run author
- * (signed in once per bench through the real Feide redirects), adds an option and presses «Lagre» until the dialog
+ * ({@link portalEditor}), adds an option and presses «Lagre» until the dialog
  * is open.
  * @param browser - The running Chromium.
  * @param bench - The safe-editing bench.
@@ -47,16 +70,10 @@ export async function askedSave(
   by: 'mouse' | 'keyboard' = 'mouse',
   prepare: (activity: BenchActivity) => Promise<void> = () => Promise.resolve(),
 ): Promise<AskedSave> {
-  const storageState = signedIn.get(bench) ?? (await signInRunAuthor(browser, bench.tb));
-  signedIn.set(bench, storageState);
   const mc = await bench.importExample('H5P.MultiChoice');
   await prepare(mc);
   const other = await bench.addOtherLearnersState(mc);
-  const editor = await openFramedEditor(browser, {
-    url: `${bench.tb.toolUrl}/w5b-activity-page`,
-    editorUrl: `${bench.tb.toolUrl}/h5p/edit/${mc.id}`,
-    storageState,
-  });
+  const editor = await portalEditor(browser, bench, mc.id);
   const options = await addOption(editor.form);
   await pressSave(editor, by);
   await editor.tool.locator('dialog[open]').waitFor({ timeout: 20_000 });

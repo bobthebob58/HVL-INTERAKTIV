@@ -19,7 +19,6 @@
  * Tests: apps/web/test/features/PatternCatalogue.test.tsx, apps/web/test/features/CatalogueArrival.test.tsx
  */
 import type { StudioOverview } from '@hvl-interaktiv/api-contract';
-import Link from 'next/link';
 import { useRef, type MouseEvent } from 'react';
 import { CATALOGUE_ID, NEW_ACTIVITY_PATH, type StudioFilters } from '../../../config/paths';
 import { t, type Locale } from '../../../i18n/translate';
@@ -99,9 +98,10 @@ export function PatternCatalogue({ overview, filters, onFiltersChange, locale }:
         </ul>
       )}
       <p className="mt-4">
-        <Link href={NEW_ACTIVITY_PATH} className="link-target">
+        {/* WHY: a plain link, so that Back from the editor leaves the document and the browser asks (useFullPageLinks.ts). */}
+        <a href={NEW_ACTIVITY_PATH} className="link-target">
           {t('studio.blankActivity', locale)}
-        </Link>
+        </a>
       </p>
     </section>
   );

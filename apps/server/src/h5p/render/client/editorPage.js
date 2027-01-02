@@ -1,11 +1,11 @@
 /**
- * editorPage — boots H5P's editor on our editor page, loads and saves the activity, answers a structural save with
- * the save choice, and focuses a finding's field.
+ * editorPage — boots H5P's editor on our editor page, loads and saves the activity, lets the author answer what a
+ * refused save asks, and focuses a finding's field.
  *
  * Why: the page has no inline script (D-070); a refused load or save says why in the server's words (UD-013) and, for a
  *      published activity, lists the errors to fix with "Gå til feltet" (Go to the field; D-074), since the
- *      Check tab sees only the stored version; a structural save while others have saved progress is refused
- *      with 409 `hvl:learner-state-reset-needed` and answered by the author's choice (PROD-013, D-093); and
+ *      Check tab sees only the stored version; a save that would reset others' progress or replace a newer
+ *      stored version asks the author first (./editorSaveAnswers.js, PROD-013); and
  *      "Gå til feltet" (PROD-003) posts `hvli:go-to-field` with a path for this page. «Lagre» (Save) waits
  *      for H5P's editor (./editorStart.js): a click before it can save would otherwise leave the button
  *      disabled for good.
@@ -14,13 +14,15 @@
  *   head (D-140); `hvli:content-saved` and `hvli:content-copied` go to, and
  *   `hvli:go-to-field` is taken from, the parent on our own origin only; server text is written as text, never as
  *   markup; «Lagre» is disabled while H5P's editor cannot save, and meanwhile the status says the activity is
- *   opening (not while a new activity waits for its content type); the save choice replaces the failure text of its
- *   409; while a chosen reset or copy runs «Lagre» holds focus with `aria-disabled` (a click is ignored), and after it
- *   «Lagre» is enabled and focused before the outcome is announced; «Avbryt» (Cancel) saves nothing;
- *   Canvas never sends a copy request (D-098).
+ *   opening (not while a new activity waits for its content type); a question replaces the failure text of its
+ *   409; each save of a stored activity carries the fingerprint of the version the form builds on, or an empty
+ *   text when the server gave none, so that the save asks (D-248); while a chosen save or copy runs «Lagre» holds
+ *   focus with `aria-disabled` (a click is ignored), and is enabled and focused before the outcome is announced;
+ *   «Avbryt» (Cancel) saves nothing; Canvas never sends a copy request (D-098).
  * Collaborators: ../editorPage.ts, ./editorStart.js (H5P's editor and when it can save), ./editorFields.js and
- *   ./editorFieldReveal.js (a finding's path), ./editorSaveRequests.js (the requests) and ./editorSaveChoice.js (the
- *   dialog), ./editorLostFiles.js (files that are gone), all loaded first;
+ *   ./editorFieldReveal.js (a finding's path), ./editorSaveRequests.js (the requests), ./editorDialog.js
+ *   (elements), ./editorSaveAnswers.js (the questions), ./editorLostFiles.js (files that are gone),
+ *   ./editorUnsaved.js (the browser's question before the page is left), all loaded first;
  *   ../../../http/routes/contentRoutes.ts, apps/web/src/messaging/frameMessages.ts.
  * Tests: apps/server/test/h5p/editorPage.browser.int.test.ts, apps/server/test/h5p/render/editorPageScript.test.ts,
  *   apps/server/test/h5p/editorReadiness.browser.int.test.ts,
@@ -34,9 +36,11 @@
 'use strict';
 /* global hvliGoToField -- from ./editorFields.js, loaded before this file */
 /* global hvliLoadContent, hvliSaveContent -- from ./editorSaveRequests.js, loaded before this file */
-/* global hvliAnswerResetNeeded, hvliChoiceElement -- from ./editorSaveChoice.js, loaded before this file */
+/* global hvliChoiceElement -- from ./editorDialog.js, loaded before this file */
+/* global hvliAnswerRefusal, hvliAsksAuthor -- from ./editorSaveAnswers.js, loaded before this file */
 /* global hvliReportSaved, hvliUnsayStored -- from ./editorLostFiles.js, loaded before this file */
 /* global hvliConfigureEditor, hvliStartEditor -- from ./editorStart.js, loaded before this file */
+/* global hvliFollowUnsaved -- from ./editorUnsaved.js, loaded before this file */
 
 (function startEditor() {
   var block = document.getElementById('hvl-editor-config');
@@ -55,7 +59,10 @@
   var lostBox = document.getElementById('hvl-editor-lost');
   var lostText = '';
   var contentId = config.contentId;
+  /** The fingerprint of the stored version the form builds on. */
+  var basedOn;
   var editor;
+  var unsaved = hvliFollowUnsaved(() => editor);
   var held = false;
   var ready = false;
   hvliConfigureEditor(ns, window.H5PIntegration.editor, contentId);
@@ -70,6 +77,7 @@
     saveButton.disabled = !canSave;
     if (!canSave) announce(config.messages.loading);
     else if (status.textContent === config.messages.loading) announce('');
+    if (canSave) unsaved.watch();
   }
   function start(library, params) {
     var container = document.querySelector('.h5p-editor');
@@ -99,7 +107,9 @@
   }
 
   function saved(result) {
+    unsaved.stored();
     contentId = result.contentId;
+    basedOn = result.stored || '';
     var page = { box: lostBox, texts: config.lostFiles, isNew: !config.contentId, goToField, saveButton };
     lostText = hvliReportSaved(result, page);
   }
@@ -128,9 +138,10 @@
     hvliUnsayStored(lostBox);
     announce(config.messages.saving);
     var done = () => void (saveButton.disabled = !ready);
+    unsaved.sent();
     editor.getContent(
       function (content) {
-        hvliSaveContent(content, contentId, config)
+        hvliSaveContent(content, contentId, config, { basedOn: basedOn })
           .then(function (result) {
             // A11Y: WCAG 2.4.3: «Lagre» is enabled first, so that it can take the focus from the emptied notice.
             done();
@@ -138,13 +149,10 @@
             announce(config.messages.saved + lostText);
           })
           .catch(function (error) {
-            // PROD-013: the dialog answers this 409 instead of the failure text (D-093).
-            if (error.resetNeeded && contentId && config.saveChoice) {
-              // WHY: "saving" is not true while the author chooses; the outcome replaces the empty text afterwards.
-              announce('');
-              var page = { config: config, contentId: contentId, saved: saved, settle: settle };
-              Object.assign(page, { announce: announce, holdSave: holdSave });
-              return hvliAnswerResetNeeded(content, page);
+            // PROD-013: the author answers this 409 in a dialog, which stands in for the failure text.
+            if (hvliAsksAuthor(error)) {
+              var page = { config, contentId, saved, settle, announce, holdSave, copied: unsaved.stored };
+              return hvliAnswerRefusal(error, content, page, { basedOn: basedOn });
             }
             announce(error.statusText || config.messages.failed);
             showErrors(error.openErrors || []);
@@ -183,6 +191,7 @@
   announce(config.messages.loading);
   hvliLoadContent(contentId, config)
     .then(function (result) {
+      basedOn = result.stored || '';
       start(result.library, JSON.stringify(result.params));
     })
     .catch(function (error) {

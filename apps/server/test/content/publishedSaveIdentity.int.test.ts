@@ -81,7 +81,7 @@ describeWithServices('[PROD-003] the save gate and the spelling of an activity I
     // Act
     const saved = await gateWith(held).save(id.toUpperCase(), submitted as never, async () => id);
     // Assert
-    expect(saved).toBe(id);
+    expect(saved.contentId).toBe(id);
     expect(held).toEqual([id]);
   });
 

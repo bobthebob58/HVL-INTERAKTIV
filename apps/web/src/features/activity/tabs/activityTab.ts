@@ -17,6 +17,7 @@
  */
 import type { ContentDetail } from '@hvl-interaktiv/api-contract';
 import type { ComponentType, RefObject } from 'react';
+import type { Announce } from '../../../components/useAnnouncement';
 import type { MessageKey } from '../../../i18n/translate';
 
 /** The H5P frames the page keeps hold of: the player reloads after a save, the editor is asked to focus a field. */
@@ -42,7 +43,7 @@ export interface ActivityTabProps {
   /** Selects another tab by its `id`; an `id` that is not shown to this person is ignored. */
   readonly selectTab: (id: string) => void;
   /** Says something in the page's polite status region (WCAG 4.1.3), also the same words twice. */
-  readonly announce: (message: string) => void;
+  readonly announce: Announce;
   /** The H5P frames, for the tabs that show them. */
   readonly frames: ActivityFrames;
 }

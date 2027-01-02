@@ -14,12 +14,15 @@ import {
   fitsLumiFilePattern,
   parsePasteSourcePath,
   pasteSourcePath,
+  type PasteSource,
 } from '../../src/h5p/pasteSourcePaths.js';
 import type { ContentAccessRepository } from '../../src/h5p/permissions/ContentAccessRepository.js';
 import {
+  nameInnermostSources,
   PASTE_SOURCE_NOT_ALLOWED,
   SavedFilePathGuard,
   UNSAFE_FILE_NAME,
+  type FileReference,
 } from '../../src/h5p/savedFilePathGuard.js';
 import { testActor } from '../support/testActors.js';
 
@@ -27,16 +30,18 @@ const ID = '0192f0c4-0000-7000-8000-00000000c001';
 const INNER = '0192f0c4-0000-7000-8000-00000000c002';
 const lumiDir = dirname(createRequire(import.meta.url).resolve('@lumieducation/h5p-server'));
 
-/** The activity Lumi's own save looks for the file of a pasted path in; undefined when it looks in none. */
-async function sourceLumiReads(path: string): Promise<string | undefined> {
+/** The activity and the file Lumi's own save looks for when it meets a pasted path; undefined when it looks for none. */
+async function sourceLumiReads(path: string): Promise<PasteSource | undefined> {
   // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
   // (copyFilesFromPasteSource) is private; the class is loaded from the installed file, and the save goes no further
   // than its first question, which is answered with «not there».
   const { default: ContentStorer } = createRequire(import.meta.url)(join(lumiDir, 'ContentStorer.js')) as {
     default: { prototype: { copyFilesFromPasteSource(...args: unknown[]): Promise<boolean> } };
   };
-  let asked: string | undefined;
-  const contentManager = { contentFileExists: async (id: string) => ((asked = id), false) };
+  let asked: PasteSource | undefined;
+  const contentManager = {
+    contentFileExists: async (sourceId: string, file: string) => ((asked = { sourceId, file }), false),
+  };
   const storer = Object.assign(Object.create(ContentStorer.prototype) as typeof ContentStorer.prototype, {
     contentManager,
     isUrl: () => false,
@@ -46,13 +51,18 @@ async function sourceLumiReads(path: string): Promise<string | undefined> {
   return asked;
 }
 
-/** The activity whose right to copy the editor's guard asks about; undefined when it refuses the path itself (400). */
-async function sourceWeAsk(path: string): Promise<string | undefined> {
+/**
+ * The activity whose right to copy the editor's guard asks about, and the path it leaves for Lumi; undefined when it
+ * refuses the path itself (400).
+ */
+async function sourceWeAsk(path: string): Promise<{ sourceId: string; left: string } | undefined> {
   let asked: string | undefined;
   const facts = { factsFor: async (id: string) => void (asked = id) };
   const guard = new SavedFilePathGuard({} as LibraryManager, facts as unknown as ContentAccessRepository);
   // WHY: the scan needs installed libraries; here the one reference of the save is given.
-  Object.assign(guard, { scanner: { scanForFiles: async () => [{ filePath: path, temporary: false }] } });
+  const params = { path };
+  const reference = { filePath: path, temporary: false, context: { params } };
+  Object.assign(guard, { scanner: { scanForFiles: async () => [reference] } });
   const refusal: unknown = await guard
     .enforce(
       {},
@@ -61,7 +71,7 @@ async function sourceWeAsk(path: string): Promise<string | undefined> {
     )
     .catch((error: unknown) => error);
   expect(refusal).toMatchObject({ errorId: asked ? PASTE_SOURCE_NOT_ALLOWED : UNSAFE_FILE_NAME });
-  return asked;
+  return asked === undefined ? undefined : { sourceId: asked, left: params.path };
 }
 
 describe('[PROD-007] paste-source paths', () => {
@@ -120,35 +130,44 @@ describe('[PROD-007] paste-source paths', () => {
   });
 
   it.each([
-    [`../${ID}/../${INNER}/images/a.png`],
-    [`../${ID}/../content/${INNER}/images/a.png`],
-    [`../content/${ID}/../${ID}/../${INNER}/images/a.png`],
-  ])(
-    '[SEC-008] a paste of a paste, %s, is refused, because Lumi would copy from the innermost activity',
-    async (path) => {
-      expect([await sourceLumiReads(path), await sourceWeAsk(path)]).toEqual([INNER, undefined]);
-    },
-  );
+    [`../${ID}/../${INNER}/images/a.png`, `../${INNER}/images/a.png`],
+    [`../${ID}/../content/${INNER}/images/a.png`, `../content/${INNER}/images/a.png`],
+    [`../content/${ID}/../${ID}/../${INNER}/images/a.png`, `../${INNER}/images/a.png`],
+    [`../${ID}/images/a.png`, `../${ID}/images/a.png`],
+  ])('[SEC-008] %s is left to Lumi as %s, and both read the same activity', async (path, left) => {
+    // Act
+    const [lumis, ours] = [await sourceLumiReads(path), await sourceWeAsk(path)];
+    // Assert
+    expect(ours).toEqual({ sourceId: lumis?.sourceId, left });
+    expect(await sourceLumiReads(left)).toEqual(lumis);
+  });
+
+  it('[SEC-008] an upload is never rewritten, because Lumi takes it from the temporary storage', () => {
+    const filePath = `../${ID}/../${INNER}/images/a.png`;
+    const params = { path: `${filePath}#tmp` };
+    const upload = { filePath, temporary: true, context: { params } } as unknown as FileReference;
+    expect(nameInnermostSources([upload])).toEqual([upload]);
+    expect(params).toEqual({ path: `${filePath}#tmp` });
+  });
 
   it('[SEC-008] a path that is not refused is asked about for the very activity Lumi copies from', async () => {
-    // Arrange: every path of up to four parts after `../<id>/`
+    // Arrange: every path of up to five parts after `../<id>/`, which holds a paste of a paste of a paste
     const parts = ['..', '.', 'content', INNER, 'a.png'];
-    const tails = parts.flatMap((a) =>
-      [a].concat(
-        parts.flatMap((b) =>
-          [`${a}/${b}`].concat(parts.flatMap((c) => [`${a}/${b}/${c}`, `${a}/${b}/${c}/x.png`])),
-        ),
-      ),
-    );
-    const paths = tails.flatMap((tail) => [`../${ID}/${tail}`, `../content/${ID}/${tail}`]);
+    const grown = (tails: string[]) => tails.flatMap((tail) => parts.map((part) => `${tail}/${part}`));
+    const lengths = [parts, grown(parts)];
+    while (lengths.length < 5) lengths.push(grown(lengths.at(-1) ?? []));
+    const paths = lengths.flat().flatMap((tail) => [`../${ID}/${tail}`, `../content/${ID}/${tail}`]);
     // Act
-    const [ours, lumis] = [
-      await Promise.all(paths.map(sourceWeAsk)),
-      await Promise.all(paths.map(sourceLumiReads)),
-    ];
+    const asked = (
+      await Promise.all(paths.map(async (path) => ({ path, ours: await sourceWeAsk(path) })))
+    ).filter(({ ours }) => ours !== undefined);
     // Assert
-    const asked = paths.flatMap((path, at) => (ours[at] ? [{ path, source: ours[at] }] : []));
-    expect(asked.length).toBeGreaterThan(0);
-    expect(asked).toEqual(paths.flatMap((path, at) => (ours[at] ? [{ path, source: lumis[at] }] : [])));
+    const read = async (path: string) => ({ path, source: await sourceLumiReads(path) });
+    const lumis = await Promise.all(asked.map(({ path }) => read(path)));
+    expect(asked.map(({ ours }) => ours?.sourceId)).toEqual(lumis.map(({ source }) => source?.sourceId));
+    expect(await Promise.all(asked.map(({ ours }) => sourceLumiReads(ours?.left ?? '')))).toEqual(
+      lumis.map(({ source }) => source),
+    );
+    expect(asked.map(({ path }) => path)).toContain(`../${ID}/../content/${INNER}/a.png`);
   });
 });

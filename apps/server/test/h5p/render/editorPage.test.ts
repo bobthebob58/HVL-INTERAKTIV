@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { renderEditorPage, type EditorPageInput } from '../../../src/h5p/render/editorPage.js';
 import { LOCALES, t } from '../../../src/i18n/translate.js';
 import { saveChoiceMessages } from '../../../src/learningDesign/safeEditing/saveChoiceMessages.js';
+import { saveOutdatedMessages } from '../../../src/learningDesign/safeEditing/saveOutdatedMessages.js';
 import { inlineScriptTags, integrationFromPage } from '../../support/playerIntegration.js';
 
 /** The messages the page hands its script. */
@@ -74,17 +75,24 @@ describe('[SEC-008] editor page template', () => {
     );
   });
 
-  it('[PROD-013] hands the script the save choice of where it runs: the portal’s with a copy, Canvas’s with the pointer', () => {
+  it('[PROD-013] hands the script the two questions at a save for where it runs: the portal’s with a copy, Canvas’s with the pointer', () => {
     // Arrange
-    type Config = { inCanvas: boolean; saveChoice: Record<string, string> };
+    type Config = Record<'saveChoice' | 'saveOutdated', Record<string, string>>;
+    const textsOf = (inCanvas: boolean) => ({
+      inCanvas,
+      saveChoice: saveChoiceMessages('nb', inCanvas),
+      saveOutdated: saveOutdatedMessages('nb', inCanvas),
+    });
     // Act
     const portal = configOf<Config>(renderEditorPage(input(), 'nb'));
     const canvas = configOf<Config>(renderEditorPage(input({ token: { name: 'ltik', value: 'l' } }), 'nb'));
     // Assert
-    expect(portal).toMatchObject({ inCanvas: false, saveChoice: saveChoiceMessages('nb', false) });
-    expect(canvas).toMatchObject({ inCanvas: true, saveChoice: saveChoiceMessages('nb', true) });
-    expect(Object.keys(canvas.saveChoice)).not.toContain('saveAsCopy');
-    expect(Object.keys(portal.saveChoice)).not.toContain('canvasPointer');
+    expect(portal).toMatchObject(textsOf(false));
+    expect(canvas).toMatchObject(textsOf(true));
+    for (const question of ['saveChoice', 'saveOutdated'] as const) {
+      expect(Object.keys(canvas[question])).not.toContain('saveAsCopy');
+      expect(Object.keys(portal[question])).not.toContain('canvasPointer');
+    }
   });
 
   it.each(LOCALES)(
@@ -151,9 +159,14 @@ describe('[SEC-008] editor page template', () => {
       '/h5p/boot/editorFieldReveal.js',
       '/h5p/boot/editorFields.js',
       '/h5p/boot/editorSaveRequests.js',
+      '/h5p/boot/editorDialog.js',
       '/h5p/boot/editorSaveChoice.js',
+      '/h5p/boot/editorOutdated.js',
+      '/h5p/boot/editorSaveAnswers.js',
       '/h5p/boot/editorLostFiles.js',
       '/h5p/boot/editorStart.js',
+      '/h5p/boot/editorFormValues.js',
+      '/h5p/boot/editorUnsaved.js',
       '/h5p/boot/editorPage.js',
     ];
     const positions = order.map((needle) => html.indexOf(needle));

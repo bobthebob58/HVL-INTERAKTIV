@@ -4,16 +4,17 @@
  * Why: the editor page is server-rendered by Express (D-067) and tells its parent when it saved
  *      (`hvli:content-saved`), so the activity page can refresh its findings and the new-activity page can go to the
  *      saved activity. The findings list asks the editor to focus a field (`hvli:go-to-field`, PROD-003). The
- *      editor's save choice (PROD-013, D-093) says when its dialog opens and closes (`hvli:modal-open`,
+ *      editor asks the author about a save in a dialog (PROD-013: learners' progress would be reset, or somebody
+ *      has saved since the form was opened). It says when a dialog opens and closes (`hvli:modal-open`,
  *      `hvli:modal-closed`), so the page makes its own controls inert meanwhile, and which copy «Lagre som ny
- *      versjon» made (`hvli:content-copied`), so the page opens that copy's editor.
+ *      versjon» (Save as new version) made (`hvli:content-copied`), so the page opens that copy's editor.
  * Spec: PROD-003, H5P-007, PROD-013
  * Invariants:
  *   - A message is accepted only from our own origin and from the frame the page expects (`event.source`).
  *   - Messages are posted with our own origin as the target, never `'*'`.
  *   - A saved or copied activity's ID must look like an activity ID (a UUID) before a page navigates with it.
- * Collaborators: apps/server/src/h5p/render/client/editorPage.js and editorSaveChoice.js (the other side),
- *   ./useEditorSaved.ts, ./useEditorSaveChoice.ts, ../features/activity/ActivityView.tsx,
+ * Collaborators: apps/server/src/h5p/render/client/editorDialog.js, editorSaveAnswers.js and editorPage.js (the
+ *   other side), ./useEditorSaved.ts, ./useEditorSaveChoice.ts, ../features/activity/ActivityView.tsx,
  *   ../features/activity/NewActivityView.tsx.
  * Tests: apps/web/test/messaging/frameMessages.test.ts, apps/web/test/features/ActivitySaveChoice.test.tsx
  */
@@ -25,9 +26,9 @@
 export const CONTENT_SAVED = 'hvli:content-saved';
 /** Posted to the editor page to focus the field a finding points at. */
 export const GO_TO_FIELD = 'hvli:go-to-field';
-/** Posted by the editor page when its save choice dialog opens (PROD-013). */
+/** Posted by the editor page when one of its questions about a save opens (PROD-013). */
 export const MODAL_OPEN = 'hvli:modal-open';
-/** Posted by the editor page when its save choice dialog has closed. */
+/** Posted by the editor page when that question has closed. */
 export const MODAL_CLOSED = 'hvli:modal-closed';
 /** Posted by the editor page after «Lagre som ny versjon» saved the edit as a new activity. */
 export const CONTENT_COPIED = 'hvli:content-copied';
@@ -68,7 +69,7 @@ export function copiedContentId(event: MessageEvent, frame: HTMLIFrameElement | 
 }
 
 /**
- * Whether the frame's save choice dialog opened or closed.
+ * Whether one of the frame's questions about a save opened or closed.
  * @param event - The message event.
  * @param frame - The editor frame.
  * @returns `open` or `closed` for `hvli:modal-open` / `hvli:modal-closed` from the frame, else undefined.

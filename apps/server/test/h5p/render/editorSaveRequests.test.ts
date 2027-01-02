@@ -17,6 +17,8 @@ interface Refusal {
   readonly status: number;
   readonly errorCode?: string;
   readonly resetNeeded: boolean;
+  readonly outdated: boolean;
+  readonly stored?: string;
   readonly statusText: string;
   readonly openErrors?: unknown[];
 }
@@ -27,7 +29,7 @@ interface RequestScript {
     content: object,
     contentId: string | null,
     config: object,
-    confirm?: boolean,
+    answers?: object,
   ): Promise<unknown>;
   hvliSaveAsCopy(content: object, contentId: string, config: object): Promise<unknown>;
   hvliSaveFailureText(status: number, body: unknown, messages: { failed: string }): string;
@@ -81,23 +83,31 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
     expect(refusal).toMatchObject({ status: 409, resetNeeded: false, statusText: message });
   });
 
-  it('[PROD-013] saves the open activity with PUT, and adds the confirmation only when the author gave it', async () => {
+  it('[PROD-013] saves the open activity with PUT, and adds the confirmation and what the form builds on only when there is one', async () => {
     // Arrange
     const { sent, run } = script();
     // Act
     await run.hvliSaveContent(CONTENT, 'c1', PORTAL);
-    await run.hvliSaveContent(CONTENT, 'c1', PORTAL, true);
+    await run.hvliSaveContent(CONTENT, 'c1', PORTAL, { confirmLearnerStateReset: true });
     await run.hvliSaveContent(CONTENT, null, PORTAL);
+    await run.hvliSaveContent(CONTENT, 'c1', PORTAL, { basedOn: 'f1', savedAnyway: true });
+    await run.hvliSaveContent(CONTENT, 'c1', PORTAL, { basedOn: '' });
     // Assert
     const bodies = sent.map((s) => JSON.parse(s.init.body) as Record<string, unknown>);
     expect(sent.map((s) => `${s.init.method} ${s.url}`)).toEqual([
       'PUT /h5p/content/c1',
       'PUT /h5p/content/c1',
       'POST /h5p/content',
+      'PUT /h5p/content/c1',
+      'PUT /h5p/content/c1',
     ]);
     expect(bodies[0]).toEqual({ library: CONTENT.library, params: JSON.parse(CONTENT.params) });
     expect(bodies[1]).toEqual({ ...bodies[0], confirmLearnerStateReset: true });
-    expect(bodies[2]).not.toHaveProperty('confirmLearnerStateReset');
+    expect(bodies[2]).toEqual(bodies[0]);
+    expect(bodies.slice(3)).toEqual([
+      { ...bodies[0], basedOn: 'f1' },
+      { ...bodies[0], basedOn: '' },
+    ]);
   });
 
   it('[PROD-013] posts «Lagre som ny versjon» as `{ params, metadata, library }` to the copy route with the CSRF token', async () => {
@@ -117,7 +127,7 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
 
   it('[H5P-007] sends the ltik as Bearer in a header, never in the URL or the body', async () => {
     const { sent, run } = script();
-    await run.hvliSaveContent(CONTENT, 'c1', CANVAS, true);
+    await run.hvliSaveContent(CONTENT, 'c1', CANVAS, { confirmLearnerStateReset: true });
     expect(sent[0]?.init.headers).toMatchObject({ Authorization: 'Bearer ltik-1' });
     expect(`${sent[0]?.url} ${sent[0]?.init.body}`).not.toContain('ltik-1');
   });
@@ -136,6 +146,17 @@ describe('[PROD-013] the editor page’s save and copy requests', () => {
     // Assert
     expect(refusal).toMatchObject({ status: 409, errorCode: resetNeeded.errorCode, resetNeeded: true });
     expect(changed).toMatchObject({ status: 409, errorCode: 'hvl:content-changed', resetNeeded: false });
+  });
+
+  it('[PROD-013] marks a 409 for an outdated form, with the fingerprint of the stored version', async () => {
+    // Arrange
+    const body = { ...resetNeeded, errorCode: 'hvl:content-outdated', stored: 'f2' };
+    // Act
+    const refusal = await script(409, body)
+      .run.hvliSaveContent(CONTENT, 'c1', PORTAL, { basedOn: 'f1' })
+      .catch((e: unknown) => e as Refusal);
+    // Assert
+    expect(refusal).toMatchObject({ outdated: true, stored: 'f2', resetNeeded: false });
   });
 
   it.each([

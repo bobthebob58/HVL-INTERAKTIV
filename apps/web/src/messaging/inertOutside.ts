@@ -2,7 +2,7 @@
  * inertOutside — makes everything on the page `inert` except one element and the elements that hold it, takes focus
  * away from those holders, and undoes exactly that afterwards.
  *
- * Why: the editor's save choice is a native modal dialog inside its frame, and a frame's modal dialog is modal only
+ * Why: the editor asks about a save in a native modal dialog inside its frame, and a frame's modal dialog is modal only
  *      inside the frame: the page around it stays live (probe P7, D-093). While the dialog is open, the activity
  *      page's own controls (header, tabs, notices, links) must be out of reach of pointer, keyboard and screen
  *      reader, and the frame itself must stay live, so no ancestor of the frame may become inert. An ancestor that
