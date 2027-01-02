@@ -303,7 +303,7 @@ Every step is checked on two machines, which differ on purpose. What each has ca
 | | The development container | GitHub (`.github/workflows/`) |
 |---|---|---|
 | **When** | Before a push, by the session that wrote the change | On every pull request and every push to `main`, and on `main` every Monday (`ci.yml`, `docker.yml`); the advisory check once a day (`audit.yml`); the weekly facts and OpenSSF Scorecard every Monday (`factory.yml`, D-185) |
-| **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`, in five parts at the same time, D-161), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
+| **What** | A milestone session's row of the table above; for a security repair step, its full gate or its targeted check, by its risk (§5.2) | Its own full check (the check «Session gate»: `npm test` and the other commands of `ci.yml`, in seven parts at the same time, D-161 and D-247), the image build with the app stack smoke test, and code scanning (CodeQL, D-150) |
 | **Where the result is** | Pasted into `PROGRESS.md` by the session; nobody else saw the run | On the pull request, for anyone with access: each check passed or failed |
 | **What it cannot run** | A few test files that need a privileged database or a kernel sandbox the container lacks; each step's gate output names them | Nothing is left out |
 
@@ -315,7 +315,7 @@ only *when* things happen, never what the code does. That is its use: it exposes
 was right here by lucky timing. A browser test of the picture tool that read a list before the server's answer had
 arrived failed only on GitHub, and so did one run of the test of the line the server logs after its event loop
 stood still (`eventLoopWatch`, D-144), for the same kind of reason. The cost of such a find is time (GitHub's check
-runs in five parallel parts and takes about 25 minutes, the time of its longest part, D-161), not a risk to users.
+runs in seven parallel parts and takes about 20 minutes, the time of its longest part, D-247), not a risk to users.
 
 **The rule that follows.** Before its first push, a new
 or changed browser test (`*.browser.int.test.ts`, `apps/server/e2e/`, `apps/server/a11y/`) is run three ways
@@ -372,7 +372,7 @@ table above. GitHub's «Session gate» runs on every pull request, and the owner
     `npm run test:a11y`, recorded in the conformance report.
   - **On GitHub, on the pull request:** the `server` project whole, `npm run test:e2e` whole, and the Docker smoke
     test. A fault in a test that neither imports the changed code nor names a changed text first shows there: a red
-    run, a fix, and a rerun of about 25 minutes.
+    run, a fix, and a rerun of about 20 minutes.
   - **Two kinds of change still run whole here first:** a change to the test support every server test starts from,
     or to a test configuration, runs the whole `server` project; a change to the image or the deploy files runs the
     Docker smoke test with the sandbox (`HVLI_DOCKER_SANDBOX=1 bash deploy/smoke/dockerSmoke.sh`).
@@ -459,8 +459,8 @@ from the milestone gates' runs of one requirement or a subset of tests, which a 
 either; the ones under full processor load came from a milestone gate's loaded runs, and the slowed and loaded runs
 of new and changed browser tests stay. What the targeted check
 leaves to GitHub is every test that does not import the changed code: the end-to-end and accessibility tests of a
-change outside their own files, and the tests of other areas. A fault there first shows in GitHub's run, about 25
-minutes after the push, the time of its longest part (D-161).
+change outside their own files, and the tests of other areas. A fault there first shows in GitHub's run, about 20
+minutes after the push, the time of its longest part (D-247).
 
 ## 6. Known limitations (stated honestly)
 

@@ -135,9 +135,9 @@ GitHub runs these checks on the code and shows each run on the repository's **Ac
 
 - **CI** (`.github/workflows/ci.yml`) runs the gate on a fresh machine on every pull request and every push to `main`
   (`.github/workflows/ci.yml:11-14`), and on `main` every Monday and when started by hand, so that a build broken from
-  outside (an image or a package that is no longer there) shows within a week. It runs in five parts at the same time:
-  the build and the static checks, the unit and integration tests in two halves, the end-to-end flows, and the
-  accessibility suite.
+  outside (an image or a package that is no longer there) shows within a week. It runs in seven parts at the same time:
+  the build and the static checks, the unit and integration tests in three parts, the end-to-end flows, and the
+  accessibility suite in two halves.
   Its last job, «Session gate», passes only when every part passed, and `main`'s rules let a pull request merge only
   after it has passed ([software-factory.md](../ops/software-factory.md) §3.3). A part that fails turns «Session gate»
   red, and the pull request cannot merge until «Session gate» passes: after a fix, or, when the failure was not caused
