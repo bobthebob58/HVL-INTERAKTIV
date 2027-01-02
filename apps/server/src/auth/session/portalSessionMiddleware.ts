@@ -7,18 +7,22 @@
  * Spec: AUTH-003
  * Invariants:
  *   - Only this file sets the session on `res.locals`; routes read it through `portalSessionOf`.
- *   - A cookie that names no live session (unknown, idle 2 h, older than 12 h, malformed) counts as no session. A
- *     well-formed one is cleared by the response, unless a cache may keep that response (./staleCookieClearing.ts).
+ *   - A cookie that names no live session (unknown, idle 2 h, older than 12 h, malformed) counts as no session.
+ *     The browser keeps the cookie until it signs in again or closes: the ID opens nothing, and costs at most one
+ *     look-up in Redis for each request, less than a live one.
+ *   - Only `startPortalSession`, which replaces the cookie, and `endPortalSession` set the session cookie (D-249).
  *   - `startPortalSession` destroys any session the request carried before it creates the new one, so login always
  *     changes the session ID (session fixation), and marks the response `no-store`.
  *   - `endPortalSession` clears the cookie of the session it ended, and returns Feide's ID token once. Without a
  *     live session it changes no cookie: a logout request another site made the browser send carries no session
- *     cookie (`SameSite=Lax`), and must not log the person out (D-142).
+ *     cookie (`SameSite=Lax`), and must not log the person out (D-142). One rare case is left: when a whole new
+ *     sign-in in another tab finishes before the logout's answer arrives, that answer deletes the new cookie (D-249).
  *   - CSRF is not checked here: ../requestPrincipal.ts checks it with ./csrfToken.ts once it knows the request is
  *     a portal request.
- * Collaborators: ./SessionStore.ts, ./sessionCookies.ts, ./staleCookieClearing.ts, ./csrfToken.ts,
- *   ../requestPrincipal.ts, ../feide/feideLoginRoutes.ts.
- * Tests: apps/server/test/auth/session/portalSessionMiddleware.int.test.ts
+ * Collaborators: ./SessionStore.ts, ./sessionCookies.ts, ./csrfToken.ts, ../requestPrincipal.ts,
+ *   ../feide/feideLoginRoutes.ts, ../../http/h5pLocals.ts (`hadStaleSessionCookie`).
+ * Tests: apps/server/test/auth/session/portalSessionMiddleware.int.test.ts,
+ *   apps/server/test/auth/session/lateAnswer.int.test.ts, apps/server/test/web/webAppDeadCookie.int.test.ts
  */
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { NewPortalSession, PortalSession, SessionStore } from './SessionStore.js';
@@ -29,7 +33,6 @@ import {
   sessionCookie,
   setCookie,
 } from './sessionCookies.js';
-import { clearSessionCookieOnUncachedAnswer } from './staleCookieClearing.js';
 
 /** A live session together with its ID (the ID is needed only to end it). */
 export interface ActivePortalSession {
@@ -71,10 +74,9 @@ export function portalSessionMiddleware(store: SessionStore): RequestHandler {
       if (session) {
         res.locals[ACTIVE] = { sid, session } satisfies ActivePortalSession;
       } else {
-        // WHY: the browser would otherwise send a dead ID on every request until it closes.
+        // WHY: the browser is not told to delete the cookie. Such an order names the cookie, not the ID it was meant
+        // for, so in an answer that arrives after a new sign-in it would delete the new session's cookie (D-249).
         res.locals[STALE] = true;
-        // SECURITY: decided when the headers are written; a file a cache may keep never carries the order (D-142).
-        clearSessionCookieOnUncachedAnswer(res);
       }
     }
     next();

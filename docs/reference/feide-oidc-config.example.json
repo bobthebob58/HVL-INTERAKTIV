@@ -30,12 +30,12 @@
   ],
   "_redirectNotes": "redirectUris are registered in the Customer Portal field 'Redirect URI after login'; postLogoutRedirectUris in 'Redirect URI for logout' (several URIs may be registered). postLogoutRedirectUris values are a PROPOSAL of this assembly (the server's logged-out page, /auth/logged-out), not taken from any source; the server sends <PUBLIC_BASE_URL>/auth/logged-out, so register exactly that. Feide permits plain-HTTP redirect URIs only for development; production must use HTTPS.",
 
-  "scopes": ["openid", "profile", "email", "userid-feide", "groups-org", "groups-edu"],
+  "scopes": ["openid", "profile", "userid-feide", "groups-org", "groups-edu"],
   "scopeDetails": {
     "openid": "Required for OIDC (and for login_hint). With openid alone the token covers ALL attribute groups configured for the client; listing scopes explicitly narrows the token. 'openid' and 'userid' are authorised automatically when an OIDC configuration is added.",
     "userid": "Auto-authorised; not requested explicitly here. The OIDC 'sub' claim is always present.",
     "profile": "Standard scope. Releases 'name' only if attribute group userinfo-name is authorised, and 'picture' only if userinfo-photo is authorised. Recommendation: authorise userinfo-name only, never userinfo-photo.",
-    "email": "Releases 'email' (attribute group 'email'). 'email_verified' is always false because Feide does not verify addresses; never use e-mail as an identifier.",
+    "email": "NOT requested, and not to be authorised: the service uses no e-mail address (AUTH-001). Would release 'email' (attribute group 'email'); 'email_verified' is always false because Feide does not verify addresses.",
     "userid-feide": "Releases the Feide ID (eduPersonPrincipalName) as claim https://n.feide.no/claims/eduPersonPrincipalName and a 'feide:'-prefixed entry in https://n.feide.no/claims/userid_sec. Needed for every login: the Feide ID is the server's Feide subject, and a login without one is refused (D-054); also used for ADMIN_FEIDE_IDS.",
     "groups-org": "Groups API: organisation group (type fc:org, id fc:org:<realm>) with membership.affiliation and membership.primaryAffiliation; org units (fc:orgunit). Needed for AUTH-002.",
     "groups-edu": "Groups API: FS groups in higher education (course fc:fs:emne, programme of study fc:fs:prg, etc.) when the institution has the FS integration. Needed for AUTHOR_COURSE_GROUPS.",
@@ -48,8 +48,6 @@
     "namespacedUserIds": "https://n.feide.no/claims/userid_sec",
     "namespacedUserIdsDeprecated": "dataporten-userid_sec",
     "displayName": "name",
-    "email": "email",
-    "emailVerified": "email_verified",
     "picture": "picture",
     "nationalIdNeverUse": "https://n.feide.no/claims/nin"
   },
@@ -84,7 +82,7 @@
     "Client type (confidential per AUTH-001; the portal also offers 'Public', which requires PKCE)",
     "Redirect URI after login",
     "Redirect URI for logout",
-    "Authorised attribute groups (userinfo-name, email, userid-feide, groups-org, groups-edu; NOT userinfo-photo, NOT userid-nin)",
+    "Authorised attribute groups (userinfo-name, userid-feide, groups-org, groups-edu; NOT email, NOT userinfo-photo, NOT userid-nin)",
     "Login providers (Feide; disable Feide test users before production)",
     "Restrict login to selected organizations (leave off if 'anyone with Feide' sharing is required by AUTH-002)",
     "Always require user interaction (uncheck only if loginHint is used)"

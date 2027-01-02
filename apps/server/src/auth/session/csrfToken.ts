@@ -16,6 +16,7 @@
  *     non-string value there is a refusal, never a fall-through to the next source.
  *   - The comparison hashes both sides and uses `timingSafeEqual`, so neither the content nor the length of the
  *     expected token leaks through timing. Any refusal is `hvl:csrf-invalid` (401).
+ *   - A refusal of `/h5p/ajax` never advises to load the page again: H5P's editor shows it beside a form that holds work.
  * Collaborators: ./SessionStore.ts (makes the token), ../requestPrincipal.ts (calls `assertCsrfWhenRequired`),
  *   ../../h5p/HvlUrlGenerator.ts (puts the token in H5P URLs).
  * Tests: apps/server/test/auth/session/csrfToken.test.ts
@@ -23,6 +24,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Request } from 'express';
 import { authError } from '../../http/authErrors.js';
+import { HttpError } from '../../http/HttpError.js';
 
 /** The request header our pages send the token in. */
 export const CSRF_HEADER = 'x-csrf-token';
@@ -93,6 +95,15 @@ export function presentedCsrfToken(req: Request): string | undefined {
   return undefined;
 }
 
+/** H5P's own requests from the editor page. */
+const EDITOR_REQUEST = /^\/h5p\/ajax(?:\?|$)/i;
+/** The refusal of a token, in words that are right where the person reads them. */
+const refusal = (target: string): HttpError =>
+  // WHY: pressing «Lagre» (Save) gives the editor page the new token, and a reload would throw the work away (D-249).
+  EDITOR_REQUEST.test(target)
+    ? new HttpError(401, 'error.csrfInvalidInEditor', {}, 'hvl:csrf-invalid')
+    : authError('hvl:csrf-invalid');
+
 const digest = (value: string): Buffer => createHash('sha256').update(value, 'utf8').digest();
 
 /**
@@ -107,7 +118,7 @@ export function assertCsrf(req: Request, session: { readonly csrfToken: string }
   const expected = session.csrfToken;
   // SECURITY: comparing SHA-256 digests keeps the comparison constant-time even when the lengths differ.
   if (presented === undefined || expected === '' || !timingSafeEqual(digest(presented), digest(expected))) {
-    throw authError('hvl:csrf-invalid');
+    throw refusal(req.originalUrl);
   }
 }
 

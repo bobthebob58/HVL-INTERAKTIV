@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { assertCsrfWhenRequired, csrfRequired } from '../../../src/auth/session/csrfToken.js';
 import { newOpaqueId } from '../../../src/auth/session/opaqueIds.js';
 import { h5pErrorHandler } from '../../../src/http/h5pErrorHandler.js';
+import { LOCALES, t } from '../../../src/i18n/translate.js';
 import { createLogger } from '../../../src/logging/logger.js';
 
 const silent = createLogger({ level: 'silent' });
@@ -107,6 +108,27 @@ describe('[AUTH-003] where the token is read from', () => {
 
 describe('[AUTH-003] refusals', () => {
   const app = csrfApp();
+  it('[UD-013] advises to save, not to load the page again, when H5P’s editor is refused', async () => {
+    // Act
+    const upload = await request(app).post('/h5p/ajax?csrf=old&action=files');
+    const others = [
+      await request(app).post('/api/x'),
+      await request(app).get('/h5p/contentUserData/1/state/0'),
+    ];
+    // Assert
+    expect(upload.body).toMatchObject({
+      errorCode: 'hvl:csrf-invalid',
+      message: 'Økta di kunne ikkje stadfestast. Vel «Lagre», og prøv så igjen.',
+    });
+    expect(others.map(({ body }) => body.message)).toEqual([t('error.csrfInvalid'), t('error.csrfInvalid')]);
+  });
+
+  it.each(LOCALES)('[UD-013] that advice names the button as the page does (%s)', (locale) => {
+    const text = t('error.csrfInvalidInEditor', {}, locale);
+    expect(text).toContain(t('page.editor.save', {}, locale));
+    expect(text).not.toMatch(/last (inn )?sid|reload/i);
+  });
+
   const refused = async (test: request.Test): Promise<void> => {
     const res = await test;
     expect(res.status).toBe(401);

@@ -9,7 +9,7 @@
  * Spec: PROD-016, H5P-006, DATA-007, DOC-012
  * Auth: portal — a signed-in author (Feide session), with the CSRF token on the POSTs (checked by the authentication
  *   middleware). An ltik is 401 and a portal learner 403 (`requirePortalAuthor`); an LTI launch never grants admin.
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`, `hvl:csrf-invalid`; 403
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`, `hvl:csrf-invalid`; 403
  *   `error.forbidden` (a learner) and `hvl:owner-only` (a co-author, or a colleague who may view it); 404
  *   `hvl:activity-unavailable` (unknown, not viewable, or already in the other state, D-066); 409
  *   `hvl:content-changed` (a save or a publish still runs after 30 s, or the lease was lost).

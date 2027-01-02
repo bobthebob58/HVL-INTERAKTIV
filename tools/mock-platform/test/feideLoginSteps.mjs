@@ -12,7 +12,7 @@
 import * as client from 'openid-client';
 
 /** The scopes of AUTH-001. */
-export const FEIDE_SCOPE = 'openid profile email userid-feide groups-org groups-edu';
+export const FEIDE_SCOPE = 'openid profile userid-feide groups-org groups-edu';
 /** A callback URL; the mock does not check redirect URIs. */
 export const REDIRECT_URI = 'http://localhost:3999/auth/feide/callback';
 

@@ -6,7 +6,7 @@
  *      logout and an LTI launch has none.
  * Spec: PROD-011, DATA-002, DOC-012
  * Auth: either — a portal session (the CSRF token on PUT) or an ltik as `Authorization: Bearer`.
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
  *   PUT also 403 `error.forbidden` (learners), 404 `error.notFound` (a notice ID outside the allowlist) and
  *   400 `error.badRequest` (a body that does not match the schema, or a version newer than the notice's current one).
  * Invariants:

@@ -568,6 +568,15 @@ Tick every line before the first learner, and again after a change of hosting:
       T-43).
 - [ ] `CANVAS_ORIGINS` names HVL's Canvas hosts; `LTI_PLATFORMS` matches the Canvas developer key.
 - [ ] `ALLOWED_FEIDE_ORGS` and `ADMIN_FEIDE_IDS` are set; an LTI launch never makes an administrator.
+- [ ] Feide's proof of login (the ID token) holds the name and the Feide ID, as the privacy page says, and no e-mail
+      address. In Feide's customer portal the attribute group `email` is not authorised for the service. At the first
+      real login, the person who logged in checks their own token: open the browser's developer tools on the network
+      view with the log kept between pages, choose «Logg ut» (Log out), and find the request to Feide's logout address.
+      Its `id_token_hint` is the token. Decode the middle of its three parts (base64url) on that computer, never on a
+      website. It must have `name` and `https://n.feide.no/claims/eduPersonPrincipalName` (the Feide ID, which looks
+      like an e-mail address and is not one), and no field called `email`. Do not save or send the token. The
+      service's own log never shows it. If there is a field called `email`, do not open the service until Feide's
+      registration has been corrected (`AUTH-004`, D-249).
 - [ ] The files origin (`SEC-004`): a DNS name and a TLS certificate for `files.<host>` (or `FILES_BASE_URL`, a
       separate registrable domain if HVL prefers, Q5); the proxy sends both host names to the same server and passes
       `Host` on, and behind `TRUST_PROXY` it sets `X-Forwarded-Host` itself rather than forwarding the client's;

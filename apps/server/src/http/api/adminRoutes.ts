@@ -7,7 +7,7 @@
  * Spec: PROD-017, DOC-012
  * Auth: admin — a portal session with the admin role from a Feide login, with the CSRF token on the POST (checked by
  *   the authentication middleware). An ltik is 401, anyone else 403 (../../admin/adminPrincipal.ts).
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:csrf-invalid`; 403 `error.forbidden`; 400
+ * Errors: 401 `hvl:unauthenticated`, `hvl:csrf-invalid`; 403 `error.forbidden`; 400
  *   `error.badRequest` and `hvl:owner-not-eligible`; 404 `hvl:activity-unavailable`; 409 `hvl:content-changed`;
  *   429 `hvl:rate-limited` with `Retry-After` (the people search's per-person limit).
  * Invariants:

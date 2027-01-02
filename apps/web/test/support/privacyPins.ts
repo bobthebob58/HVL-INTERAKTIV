@@ -28,9 +28,9 @@ export const PINS: readonly Pin[] = [
     category: /learner PII \(encrypted\)/,
     retention: /^Logout, 2 h idle or 12 h absolute$/,
     says: {
-      nn: ['kryptert', '2 timar', '12 timar', 'namnet', 'e-postadressa', 'Feide-ID-en', 'loggar ut'],
-      nb: ['kryptert', '2 timer', '12 timer', 'navnet', 'e-postadressen', 'Feide-ID-en', 'logger ut'],
-      en: ['encrypted', '2 hours', '12 hours', 'name', 'e-mail address', 'Feide ID', 'log out'],
+      nn: ['kryptert', '2 timar', '12 timar', 'namnet ditt og Feide-ID-en din', 'loggar ut'],
+      nb: ['kryptert', '2 timer', '12 timer', 'navnet ditt og Feide-ID-en din', 'logger ut'],
+      en: ['encrypted', '2 hours', '12 hours', 'your name and your Feide ID', 'log out'],
     },
   },
   {

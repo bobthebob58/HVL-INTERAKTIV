@@ -4,7 +4,7 @@
  *
  * Why: AUTH-001 to AUTH-004 meet here. The ID token is validated (state, nonce, PKCE, issuer, audience, expiry,
  *      signature); the Feide ID is the subject (D-054); roles come from the Groups API (AUTH-002) and are fixed for
- *      the session (D-057); only staff keep a name and e-mail (AUTH-004); learners are pseudonyms (DATA-002).
+ *      the session (D-057); only staff keep a name (AUTH-004); learners are pseudonyms (DATA-002).
  * Spec: AUTH-001, AUTH-002, AUTH-003, AUTH-004, DATA-002, DATA-012
  * Invariants:
  *   - A login without a Feide ID is refused (403 page, D-054); a Groups API failure fails closed (503).

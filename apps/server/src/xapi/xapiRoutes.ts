@@ -6,7 +6,7 @@
  * Spec: LTI-011, DATA-012, DOC-012
  * Auth: either — the portal session with `X-CSRF-Token` (D-057) or the ltik as `Authorization: Bearer` (LTI-003);
  *   `requestPrincipal` checks both before this router, and an ltik in the query is refused there (D-058, D-069).
- * Errors: 401 `hvl:unauthenticated`, `hvl:csrf-invalid`, `hvl:session-expired`, `hvl:ltik-invalid`; 413 `too-large`
+ * Errors: 401 `hvl:unauthenticated`, `hvl:csrf-invalid`, `hvl:ltik-invalid`; 413 `too-large`
  *   (`error.tooLarge`, a body over 64 KiB); 400 `error.badRequest` (not an envelope, no items or over 50, or a version
  *   above the current one); 403 `error.forbidden`; 429 `hvl:rate-limited` with `Retry-After`.
  * Invariants:

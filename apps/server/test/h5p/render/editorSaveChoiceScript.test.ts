@@ -91,14 +91,14 @@ describe('[PROD-013] the save choice dialog', () => {
     const cancelled = await answer('cancel', false);
     const canvasCopy = await answer('copy', true);
     // Assert
-    expect([cancelled.requests, cancelled.settled]).toEqual([[], [[PORTAL.cancelled]]]);
-    expect([canvasCopy.requests, canvasCopy.settled]).toEqual([[], [[CANVAS.cancelled]]]);
+    expect([cancelled.requests, cancelled.settled]).toEqual([[], [[PORTAL.cancelled, {}]]]);
+    expect([canvasCopy.requests, canvasCopy.settled]).toEqual([[], [[CANVAS.cancelled, {}]]]);
     expect([cancelled.announced, canvasCopy.announced]).toEqual([[['', 0]], [['', 0]]]);
   });
 
   it('[UD-013] a refused retry settles with the server’s reason and the errors to list', async () => {
     const refusal = { statusText: 'Aktiviteten er publisert.', openErrors: [{ message: 'x' }] };
     const { settled } = await answer('reset', false, [refusal]);
-    expect(settled).toEqual([[refusal.statusText, refusal.openErrors]]);
+    expect(settled).toEqual([[refusal.statusText, refusal]]);
   });
 });

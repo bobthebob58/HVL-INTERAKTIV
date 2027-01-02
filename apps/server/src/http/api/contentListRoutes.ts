@@ -7,7 +7,7 @@
  *      H5P-006 matrix, so the API and the H5P routes never disagree.
  * Spec: PROD-003, PROD-004, PROD-006, H5P-006, DOC-012
  * Auth: either — a portal session or an ltik as `Authorization: Bearer` (both GET, so no CSRF token).
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`; the detail also 404
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`; the detail also 404
  *   `hvl:activity-unavailable` (unknown, or not viewable: the same answer, D-066).
  * Invariants:
  *   - The list holds only activities the account owns or co-authors; learners get an empty list.

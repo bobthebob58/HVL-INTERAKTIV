@@ -10,7 +10,7 @@
  *   since a Canvas launch is not a signed-in HVL member (D-098). From Canvas a teacher reaches these routes
  *   through «Lag ny aktivitet» (Create a new activity), which opens the portal in a new tab (D-201). Every
  *   route starts with `requirePortalAuthor` (./studioPrincipal.ts).
- * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:session-expired`, `hvl:ltik-invalid`,
+ * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:ltik-invalid`,
  *   `hvl:csrf-invalid`; 403 `error.forbidden` (a portal learner); 400 `error.badRequest` (the body) and
  *   `hvl:pattern-choice-invalid` (a phase or content type the pattern does not offer); 404 `error.notFound` (no such
  *   pattern); 409 `hvl:pattern-unavailable` (a library the skeleton needs is not installed); 429

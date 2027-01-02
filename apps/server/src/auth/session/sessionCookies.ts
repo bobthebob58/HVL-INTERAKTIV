@@ -142,6 +142,6 @@ export function setCookie(res: Response, cookie: string): void {
   const prefix = cookie.slice(0, equals + 1);
   const existing = res.getHeader('Set-Cookie');
   const earlier = existing === undefined ? [] : Array.isArray(existing) ? existing : [String(existing)];
-  // WHY: a response that first clears a stale cookie and then starts a session must not carry both values.
+  // WHY: a browser obeys every Set-Cookie in turn, so one value per cookie leaves no doubt about what it keeps.
   res.setHeader('Set-Cookie', [...earlier.filter((value) => !value.startsWith(prefix)), cookie]);
 }

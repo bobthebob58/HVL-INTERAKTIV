@@ -69,10 +69,10 @@ describe('[AUTH-001] mock Feide OpenID Connect provider', () => {
       aud: feide.clientId,
       sub: feide.users.get('student').sub,
       name: 'Siri Student',
-      email: 'student@stud.hvl.no',
       [FEIDE_ID_CLAIM]: 'student@hvl.no',
       [USERID_SEC_CLAIM]: ['feide:student@hvl.no'],
     });
+    expect(tokens.claims()).not.toHaveProperty('email');
     expect(tokens.claims().sub).toMatch(/^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[\da-f]{4}-[\da-f]{12}$/);
     expect(tokens.scope).toBe(SCOPE);
   });

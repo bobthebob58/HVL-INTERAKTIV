@@ -8,7 +8,7 @@
  * Spec: MAPPE-001, MAPPE-002, MAPPE-003, MAPPE-004
  * Auth: portal — a signed-in author (Feide session), with the CSRF token on the two POSTs. Every route starts with
  *   `requirePortalAuthor` (./studioPrincipal.ts).
- * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:session-expired`, `hvl:ltik-invalid`,
+ * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:ltik-invalid`,
  *   `hvl:csrf-invalid`; 403 `error.forbidden` (a portal learner); 400 `error.badRequest` (body or query),
  *   `hvl:mappe-too-many` (more than 50 activities) and `hvl:criteria-set-unknown`; 404 `hvl:activity-unavailable`
  *   (an activity that is not the author's own or co-authored, D-066); 409 `hvl:mappe-not-ready` (no mappe files in

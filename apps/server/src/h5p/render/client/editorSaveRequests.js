@@ -6,8 +6,9 @@
  *      a published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. Two
  *      refusals ask the author something, which ./editorSaveAnswers.js does: a structural save that would reset other
  *      people's progress (409 `hvl:learner-state-reset-needed`, D-093) and a form that is older than the stored activity
- *      (409 `hvl:content-outdated`, D-248).
- * Spec: H5P-002, H5P-006, H5P-007, UD-013, PROD-003, PROD-013
+ *      (409 `hvl:content-outdated`, D-248). After a new login the page's token is the ended session's, so a request that is
+ *      refused for it is sent again with the new one, for the same person only (./editorSession.js, D-249).
+ * Spec: H5P-002, H5P-006, H5P-007, UD-013, PROD-003, PROD-013, AUTH-003
  * Invariants:
  *   - The token goes only into a header of a same-origin request, never into a URL, a message or storage.
  *   - The generic failure text is used only when the answer gives no reason (network error, an undeliberate 5xx,
@@ -15,15 +16,21 @@
  *   - A save that lost its turn to another save or a publish (409 `hvl:content-changed`) has this page's own text: the work
  *     is still in the form. The server's text, written for the page that publishes, says to reload, which would throw
  *     the work away (D-248).
+ *   - SECURITY: a request is sent again only when it was refused for its token (`hvl:csrf-invalid`, before anything is
+ *     stored) and the server has said that the session is still this page's person's; once, with the same content.
+ *   - A save or a copy refused because access is over has this page's own text too; a refused load keeps the server's,
+ *     since nothing is written yet.
  *   - A refusal carries its status and machine code, so the page branches on the code, never on the text.
  *   - The top-level `hvli*` functions touch only what they are given.
- * Collaborators: ./editorPage.js (calls them; loaded after this file), ./editorSaveAnswers.js,
+ * Collaborators: ./editorPage.js (calls them; loaded after this file), ./editorSaveAnswers.js, ./editorSession.js,
  *   ../../../http/routes/contentRoutes.ts (the routes), ../../../http/h5pErrorResponse.ts (the error shape).
  * Tests: apps/server/test/h5p/render/editorPageScript.test.ts, apps/server/test/h5p/render/editorSaveRequests.test.ts,
+ *   apps/server/test/h5p/render/editorSessionScript.test.ts,
  *   apps/server/test/h5p/editorBlockedSave.browser.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/saveChoiceRoundTrip.browser.int.test.ts
  */
 'use strict';
+/* global hvliSignInRefusal -- from ./editorSession.js, loaded before this file */
 /* exported hvliOpenErrors, hvliSaveFailureText, hvliRequestHeaders, hvliLoadContent, hvliSaveContent, hvliSaveAsCopy */
 
 /** The machine code of the refusal that asks the author to choose (D-093). */
@@ -32,6 +39,8 @@ var HVLI_RESET_NEEDED = 'hvl:learner-state-reset-needed';
 var HVLI_OUTDATED = 'hvl:content-outdated';
 /** The machine code of a save that lost its turn to another save or a publish. */
 var HVLI_LOST_TURN = 'hvl:content-changed';
+/** The machine code of a request whose token is not the session's. */
+var HVLI_TOKEN_REFUSED = 'hvl:csrf-invalid';
 /** A copy's deliberate 5xx: nothing was saved, and the server says so in its own words. */
 var HVLI_COPY_FAILED = 'hvl:duplicate-failed';
 /** The refusal of a new version whose form names files that no longer exist; its answer lists the pieces. */
@@ -69,8 +78,8 @@ function hvliRequestHeaders(token, json) {
   return result;
 }
 
-/** Sends one JSON request; resolves with the answer, or rejects with its status, code, text and open errors. */
-function hvliSendJson(url, method, payload, config) {
+/** Sends one JSON request once; resolves with the answer, or rejects with its status, code, text and open errors. */
+function hvliSendOnce(url, method, payload, config) {
   var init = {
     method: method,
     headers: hvliRequestHeaders(config.token, payload !== undefined),
@@ -94,6 +103,29 @@ function hvliSendJson(url, method, payload, config) {
   });
 }
 
+/**
+ * Sends one JSON request as `hvliSendOnce` does, and once more when it was refused for its token and the same person has a
+ * newer one. Otherwise the refusal carries what the page heard about its session (`error.session`).
+ */
+function hvliSendJson(url, method, payload, config) {
+  var sent = config.token;
+  return hvliSendOnce(url, method, payload, config).catch(function (error) {
+    if (error.errorCode !== HVLI_TOKEN_REFUSED || !config.askSession) throw error;
+    return config.askSession().then(function (session) {
+      if (session === 'same' && config.token !== sent) return hvliSendOnce(url, method, payload, config);
+      error.session = session;
+      throw error;
+    });
+  });
+}
+
+/** Sends a save or a copy; a refusal because access is over says that nothing is saved and what to do. */
+function hvliSendSave(url, method, payload, config) {
+  return hvliSendJson(url, method, payload, config).catch(function (error) {
+    throw Object.assign(error, hvliSignInRefusal(error, config));
+  });
+}
+
 /** Loads the open activity for the form; a refusal carries the server's reason, as a save's does (UD-013). */
 function hvliLoadContent(contentId, config) {
   return hvliSendJson('/h5p/params/' + encodeURIComponent(contentId), 'GET', undefined, config);
@@ -108,8 +140,8 @@ function hvliSaveContent(content, contentId, config, answers) {
   var body = { library: content.library, params: JSON.parse(content.params) };
   if (answers && typeof answers.basedOn === 'string') body.basedOn = answers.basedOn;
   if (answers && answers.confirmLearnerStateReset === true) body.confirmLearnerStateReset = true;
-  if (!contentId) return hvliSendJson('/h5p/content', 'POST', body, config);
-  return hvliSendJson('/h5p/content/' + encodeURIComponent(contentId), 'PUT', body, config);
+  if (!contentId) return hvliSendSave('/h5p/content', 'POST', body, config);
+  return hvliSendSave('/h5p/content/' + encodeURIComponent(contentId), 'PUT', body, config);
 }
 
 /**
@@ -123,5 +155,5 @@ function hvliSaveAsCopy(content, contentId, config) {
   // stored with the library version its parameters fit (D-093).
   var body = JSON.parse(content.params);
   body.library = content.library;
-  return hvliSendJson(url, 'POST', body, config);
+  return hvliSendSave(url, 'POST', body, config);
 }

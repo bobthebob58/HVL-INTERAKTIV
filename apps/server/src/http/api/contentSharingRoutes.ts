@@ -6,7 +6,7 @@
  *      (DATA-007) with the old and new value.
  * Spec: PROD-006, PROD-004, DATA-007, DOC-012
  * Auth: either — a portal session (the CSRF token on PATCH) or an ltik as `Authorization: Bearer`.
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
  *   400 `error.badRequest` (body); 403 `hvl:sharing-not-allowed` (a student author beyond private);
  *   404 `hvl:activity-unavailable` (unknown, or the person may not edit it); 409 `hvl:sharing-changed`.
  * Invariants:

@@ -16,6 +16,8 @@
  *     author confirmed and their own save, the server keeps the progress although the outcome says it was reset.
  *   - While a request runs, «Lagre» holds focus (`page.holdSave`) and then the status region says so (`page.announce`),
  *     once the dialog is gone; the region is emptied before the next question. Each way ends with `page.settle`.
+ *   - A save that is refused or fails is settled with the refusal, so the page lists its errors, shows the link to sign in
+ *     when nobody is signed in, and keeps the reason on the page until the next save.
  *   - SECURITY: Canvas never sends a copy request (D-098); the copy route refuses an ltik as well.
  *   - After a copy the framing page is asked to open its editor (`hvli:content-copied`).
  * Collaborators: ./editorPage.js (calls it on a refused save), ./editorDialog.js, ./editorSaveChoice.js and
@@ -82,7 +84,7 @@ function hvliSaveAgain(content, page, answers) {
 function hvliAnswerRefusal(error, content, page, answers) {
   var config = page.config;
   var inCanvas = config.inCanvas === true;
-  var failed = (why) => page.settle(why.statusText || config.messages.failed, why.openErrors);
+  var failed = (why) => page.settle(why.statusText || config.messages.failed, why);
   if (!hvliAsksAuthor(error)) return Promise.resolve(failed(error));
   var texts = error.outdated ? config.saveOutdated : config.saveChoice;
   var view = error.outdated ? hvliOutdatedView(texts, inCanvas) : hvliSaveChoiceView(texts, inCanvas);
@@ -99,7 +101,8 @@ function hvliAnswerRefusal(error, content, page, answers) {
           page,
           Object.assign({}, answers, { basedOn: error.stored, savedAnyway: true }),
         );
-      return page.settle(texts.cancelled);
+      // WHY: nothing is stored now either, so the page keeps this text as it keeps a refusal's.
+      return page.settle(texts.cancelled, {});
     })
     .catch(failed);
 }

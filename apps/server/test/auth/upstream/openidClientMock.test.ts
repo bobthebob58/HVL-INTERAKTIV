@@ -8,7 +8,7 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { Events, OAuth2Server, type Header, type MutableResponse, type Payload } from 'oauth2-mock-server';
 import * as client from 'openid-client';
 
-const SCOPE = 'openid profile email userid-feide groups-org groups-edu';
+const SCOPE = 'openid profile userid-feide groups-org groups-edu';
 const FEIDE_ID_CLAIM = 'https://n.feide.no/claims/eduPersonPrincipalName';
 const REDIRECT_URI = 'http://127.0.0.1:1/auth/feide/callback';
 const FOREIGN_KEY = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;

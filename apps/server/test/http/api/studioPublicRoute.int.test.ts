@@ -60,13 +60,13 @@ describeWithServices('[DOC-012] studio routes through the app', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
-  it('[DOC-012] a public route answers a request with a dead session cookie, and clears the cookie', async () => {
+  it('[DOC-012] a public route answers a request with a dead session cookie, and leaves the cookie alone', async () => {
     // Act
     const res = await request(tb.app).get(PUBLIC).set('Cookie', `${SESSION_COOKIE}=no-such-session`);
     // Assert
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ signedIn: null });
-    expect(String(res.headers['set-cookie'])).toContain(`${SESSION_COOKIE}=;`);
+    expect(res.headers['set-cookie']).toBeUndefined();
   });
 
   it('[AUTH-003] a public route sees a signed-in author, who needs no CSRF token to read', async () => {

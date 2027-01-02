@@ -8,7 +8,7 @@
  * Spec: PROD-003, UD-022, DATA-007, DOC-012
  * Auth: either — a portal session (the CSRF token on POST) or an ltik as `Authorization: Bearer`; only those who
  *   may edit the activity (H5P-006 Edit).
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`, `hvl:csrf-invalid`;
  *   404 `hvl:activity-unavailable` (unknown or not viewable); 403 `hvl:edit-not-allowed` (viewable, not editable);
  *   400 `error.badRequest` (body) and `hvl:acknowledgement-invalid` (a reason for no current error);
  *   409 `hvl:publish-blocked` (with `findings`) and `hvl:content-changed` (`updatedAt` differs or a racing save).

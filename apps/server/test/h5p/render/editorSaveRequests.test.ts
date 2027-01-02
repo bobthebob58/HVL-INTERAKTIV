@@ -50,7 +50,10 @@ const script = (status = 200, answer: unknown = { contentId: 'c2' }) => {
     sent.push({ url, init });
     return Promise.resolve({ ok: status < 300, status, json: () => Promise.resolve(answer) });
   };
-  return { sent, run: runClientScripts<RequestScript>(['editorSaveRequests.js'], { fetch }) };
+  return {
+    sent,
+    run: runClientScripts<RequestScript>(['editorSession.js', 'editorSaveRequests.js'], { fetch }),
+  };
 };
 
 const resetNeeded = {

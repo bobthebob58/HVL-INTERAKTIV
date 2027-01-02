@@ -79,12 +79,22 @@ describeWithServices('Authentication on the H5P routes', () => {
       );
     });
 
-    it('[AUTH-003] an expired session gets 401 `session-expired` on an API call and clears the cookie', async () => {
+    it('[AUTH-003] an expired session gets 401 `session-expired` on an API call, every time', async () => {
       const res = await request(tb.app).get(state()).set('Cookie', `${SESSION_COOKIE}=gone-session-id`);
       expect(res.status).toBe(401);
       expect(res.body.errorCode).toBe('hvl:session-expired');
-      expect(String(res.headers['set-cookie'])).toContain(`${SESSION_COOKIE}=;`);
+      expect(res.headers['set-cookie']).toBeUndefined();
     });
+
+    it.each(['play/:id', 'edit/:id', 'new'])(
+      '[AUTH-003] /h5p/%s with the cookie of an expired session goes to Feide login, as without a cookie',
+      async (page) => {
+        const path = `/h5p/${page.replace(':id', published)}`;
+        const res = await request(tb.app).get(path).set('Cookie', `${SESSION_COOKIE}=gone-session-id`);
+        expect(res.status).toBe(302);
+        expect(res.headers.location).toBe(`/auth/feide/login?returnTo=${encodeURIComponent(path)}`);
+      },
+    );
 
     it('[AUTH-003] after logout the old cookie no longer works', async () => {
       // Arrange: a second session, so the shared one stays usable

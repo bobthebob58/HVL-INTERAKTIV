@@ -24,6 +24,7 @@ import type { Logger } from 'pino';
 import type { ContentFileGrants } from '../h5p/contentFileGrants.js';
 import type { HvlH5PEditor } from '../h5p/HvlH5PEditor.js';
 import type { HvlH5pUser } from '../h5p/HvlH5pUser.js';
+import type { IdentityHasher } from '../security/keys/IdentityHasher.js';
 import type { EditorTexts, ProgramTexts } from '../learningDesign/content/editorTextsContent.js';
 import type { H5pPageCspSettings } from './h5pPageCsp.js';
 import type { H5pRouteLimits } from './h5pRouteLimits.js';
@@ -63,6 +64,8 @@ export interface H5pRouteDeps {
   readonly logger: Logger;
   /** Names a refused piece as the editor's list does, in the person's language (D-204). */
   readonly pieceTitle?: PieceTitle;
+  /** Makes the portal editor page's same-person proof (D-249); absent in tests of single routes: no proof. */
+  readonly hasher?: Pick<IdentityHasher, 'hash'>;
   /** The per-person limits (D-120); absent in tests of single routes, where nothing is limited. */
   readonly limits?: H5pRouteLimits;
 }

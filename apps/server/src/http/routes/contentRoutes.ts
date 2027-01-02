@@ -158,6 +158,8 @@ export function contentRoutes(deps: ContentRouteDeps): Router {
   // SECURITY: «Lagre som ny versjon» is a portal action; in Canvas the dialog offers reset or cancel (D-098). The
   // check runs before the body is read; the CSRF token was checked by the authentication middleware.
   const portalAuthorsOnly: RequestHandler = (_req, res, next) => {
+    // WHY: first, so that a login that has run out is named here as it is for «Lagre» (AUTH-003).
+    requireActor(res);
     requirePortalAuthor(res);
     next();
   };
