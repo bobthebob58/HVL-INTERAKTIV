@@ -1,8 +1,8 @@
 {
   "format": 2,
   "command": "npm run test:a11y",
-  "date": "2027-01-01",
-  "commit": "0896366f866d8e7251e3f1ccb2ca2be4a541f756",
+  "date": "2027-01-02",
+  "commit": "6f14f2cdf9eea20d712c0df7f04f1d94d496e6ea",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
@@ -1118,7 +1118,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":2088,"scans":210},
+      {"rule":"color-contrast","impact":"serious","elements":2084,"scans":209},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":6,"scans":6}
     ]
