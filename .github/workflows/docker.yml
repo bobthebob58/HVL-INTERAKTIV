@@ -68,6 +68,11 @@ jobs:
         run: >-
           env -i PATH="$PATH" HOME="$HOME" H5P_LIBRARIES_CACHE="$HOME/.cache/hvl-interaktiv/h5p-libraries-scrubbed"
           node tools/h5p-libraries/fetchLibraries.mjs
+      # WHY: the runner comes with Microsoft's package source, which nothing here installs from. When that server
+      # refuses, apt-get update fails and the run is red without a fault in the repository (D-247). The files are found
+      # by what they name, so the step passes when there is none.
+      - name: Leave out Microsoft's package source, which nothing here installs from (NFR-004)
+        run: '{ grep -rlZF packages.microsoft.com /etc/apt/sources.list.d || true; } | sudo xargs -0r rm -f --'
       - name: Install poppler-utils for the PDF checks (pdftotext, pdffonts, pdfinfo)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       # WHY: Ubuntu 24.04's AppArmor restricts the unprivileged user namespaces Chromium's sandbox needs, also inside

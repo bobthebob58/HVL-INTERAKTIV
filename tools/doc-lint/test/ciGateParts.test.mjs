@@ -1,11 +1,12 @@
 /**
- * Tests that GitHub's check runs in parallel parts and still decides as one (D-161): five parts of one matrix job run
- * side by side and all to the end, the unit and integration tests are split into halves that together cover every
- * test, each long suite runs in its own part, every step's condition names a real part and every command runs in
- * one, every job has a time limit, the end-to-end part keeps its record when it fails, and the job named «Session
- * gate», which `main`'s ruleset requires, runs whatever happened and passes only when every part passed. The checks
- * part also compares the committed package list (SBOM) with the installed packages (D-216). The commands CI runs
- * are tested in ./ciWorkflow.test.mjs.
+ * Tests that GitHub's check runs in parallel parts and still decides as one (D-161): seven parts of one matrix job
+ * run side by side and all to the end, the unit and integration tests are split into thirds and the accessibility
+ * suite into halves that together cover every test (D-247), each long suite runs in parts of its own, every step's
+ * condition names a real part and every command runs in one, every job has a time limit, the end-to-end part keeps
+ * its record when it fails, each accessibility half keeps its report under a name of its own, and the job named
+ * «Session gate», which `main`'s ruleset requires, runs whatever happened and passes only when every part passed. No
+ * part can be left out and no failure passed over. The checks part also compares the committed package list (SBOM)
+ * with the installed packages (D-216). The commands CI runs are tested in ./ciWorkflow.test.mjs.
  *
  * Spec: NFR-004, SEC-007
  */
@@ -18,7 +19,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const workflow = parse(readFileSync(`${root}.github/workflows/ci.yml`, 'utf8'));
 const jobs = workflow.jobs ?? {};
 const parts = jobs.parts ?? {};
-const PARTS = ['checks', 'tests-1', 'tests-2', 'e2e', 'a11y'];
+const PARTS = ['checks', 'tests-1', 'tests-2', 'tests-3', 'e2e', 'a11y-1', 'a11y-2'];
 
 /**
  * The parts a step of the parts job runs in, read from its `if:`: every part without one, else the parts its
@@ -41,6 +42,12 @@ function partsOf(step) {
 /** The `if:` of the parts job's step that runs a command, or undefined when no step runs it. */
 const conditionOf = (command) =>
   (parts.steps ?? []).find((step) => String(step.run ?? '').includes(command))?.if;
+
+/** Every step that runs a suite's command, in shards or whole. */
+const runsOf = (command) => (parts.steps ?? []).filter((step) => String(step.run ?? '').includes(command));
+
+/** What those steps run and where: `npm test -- --shard=1/3` with `matrix.part == 'tests-1'`. */
+const shardsOf = (command) => runsOf(command).map((step) => [step.run, step.if]);
 
 const E2E_RECORD = 'apps/server/var/e2e-artifacts';
 
@@ -66,29 +73,46 @@ function e2eRecordProblems(steps) {
 }
 
 describe('[NFR-004] GitHub runs its check in parallel parts and decides as one (D-161)', () => {
-  it('[NFR-004] runs the five parts side by side, and every part to the end when another fails', () => {
+  it('[NFR-004] runs the seven parts side by side, and every part to the end when another fails', () => {
     // Assert
-    expect(parts.strategy?.matrix?.part).toEqual(PARTS);
+    expect(parts.strategy?.matrix).toEqual({ part: PARTS });
     expect(parts.strategy?.['fail-fast']).toBe(false);
   });
 
-  it('[NFR-004] splits the unit and integration tests into halves that together cover every test', () => {
-    // Act
-    const shards = (parts.steps ?? [])
-      .map((step) => /^npm test -- --shard=(\d+)\/(\d+)$/.exec(String(step.run ?? '')))
-      .filter(Boolean)
-      .map((m) => `${m[1]}/${m[2]}`);
-    // Assert
-    expect(shards).toEqual(['1/2', '2/2']);
-    expect(conditionOf('--shard=1/2')).toBe("matrix.part == 'tests-1'");
-    expect(conditionOf('--shard=2/2')).toBe("matrix.part == 'tests-2'");
+  it('[NFR-004] leaves no part out and passes over no failure', () => {
+    // Assert: GitHub counts a skipped job, and a failure a job may continue after, as a success
+    expect(parts.if).toBeUndefined();
+    expect(JSON.stringify(jobs)).not.toContain('continue-on-error');
   });
 
-  it('[NFR-004] runs each long suite in a part of its own', () => {
+  it('[NFR-004] splits the unit and integration tests into thirds that together cover every test', () => {
+    expect(shardsOf('npm test')).toEqual([
+      ['npm test -- --shard=1/3', "matrix.part == 'tests-1'"],
+      ['npm test -- --shard=2/3', "matrix.part == 'tests-2'"],
+      ['npm test -- --shard=3/3', "matrix.part == 'tests-3'"],
+    ]);
+  });
+
+  it('[UD-030] splits the accessibility suite into halves, and keeps each half’s report under its own name', () => {
+    // Act
+    const reports = (parts.steps ?? []).filter((step) => step.with?.path === 'a11y-report');
+    // Assert: two parts of one run may not store under one name
+    expect(shardsOf('npm run test:a11y')).toEqual([
+      ['npm run test:a11y -- --shard=1/2', "matrix.part == 'a11y-1'"],
+      ['npm run test:a11y -- --shard=2/2', "matrix.part == 'a11y-2'"],
+    ]);
+    for (const step of runsOf('npm run test:a11y'))
+      expect(step.env, step.name).toEqual({ A11Y_REPORT_DIR: 'a11y-report' });
+    expect(reports.map((step) => [step.with.name, step.if])).toEqual([
+      ['a11y-report-1', "always() && matrix.part == 'a11y-1'"],
+      ['a11y-report-2', "always() && matrix.part == 'a11y-2'"],
+    ]);
+  });
+
+  it('[NFR-004] runs the end-to-end flows in a part of their own, and the quick checks in another', () => {
     // Assert
     expect(conditionOf('npm run test:e2e')).toBe("matrix.part == 'e2e'");
     expect(conditionOf('npm run test:live')).toBe("matrix.part == 'e2e'");
-    expect(conditionOf('npm run test:a11y')).toBe("matrix.part == 'a11y'");
     expect(conditionOf('npm run typecheck')).toBe("matrix.part == 'checks'");
   });
 
@@ -100,7 +124,7 @@ describe('[NFR-004] GitHub runs its check in parallel parts and decides as one (
     expect(runs.indexOf('npm run sbom -- --check')).toBeGreaterThan(runs.indexOf('npm ci'));
   });
 
-  it('[NFR-004] every condition names one of the five parts, and every command runs in at least one part', () => {
+  it('[NFR-004] every condition names one of the seven parts, and every command runs in at least one part', () => {
     // Act
     const steps = (parts.steps ?? []).map((step) => ({ name: step.name ?? step.uses, ...partsOf(step) }));
     // Assert: a misspelt part would leave its step running nowhere while the run stays green
