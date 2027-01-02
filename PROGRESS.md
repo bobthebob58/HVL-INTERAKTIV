@@ -11757,7 +11757,7 @@ Append one entry per session: date, session, what was done, gate output, and any
 - **2027-01-02 · Step 122 (D-249; AUTH-003, AUTH-004, H5P-007, PROD-013, UD-013): saving works again after a new login, and a new login stays.**
   - **GitHub's result for step 121's pull request:** on `df5eea61` all required checks passed on the first run: «Session gate» in CI run 53319742980, the image build and app-stack
     smoke test in Docker run 53319742975, and CodeQL in run 53319740862. The run took 29 minutes, and its longest part was the first third of the tests. It ran the whole server suite and the small
-    projects (1298 files, 33010 tests passed, 2 skipped), the end-to-end suite (37 files, 59 tests) and the accessibility suite (34 files, 743 tests). It was merged on 2027-01-02.
+    projects (1298 files, 33010 tests passed, 2 skipped), the end-to-end suite (37 files, 59 tests) and the accessibility suite (34 files, 743 tests). It was merged on 2027-01-02, and `main` was green after it.
   - **The need.** A login ends two hours after the last request, and writing in the editor sends none. When it had ended, «Lagre» (Save), uploads and new pieces failed until the page
     was loaded again, which throws the work away; signing in again in another tab did not help. A new sign-in could also be undone by a late answer to an older tab, and every
     login asked Feide for an e-mail address that nothing used.
@@ -11778,5 +11778,38 @@ Append one entry per session: date, session, what was done, gate output, and any
     - Small: when the page asks whose session it is was said too narrowly in three places; two consequences were missing in D-249; and the headers of the routes under `/api` and the API
       contract named an error that only routes under `/h5p` give. All corrected.
     - Left as it is: when a new activity's own content type is refused, the text mentions «Lagre» before that button can be used. No work exists yet, and the form opens by itself after the login.
+  - **The browser tests' three runs** The new ones, 6 files with 29 tests, the end-to-end tests of the new login and of the sign-in an older tab undid (4), and the accessibility tests of the signed-out
+    page (2) passed as written, with every answer 1.5 s late, and with every processor busy.
   - **Documents.** D-249 with notes on D-057, D-090, D-142 and D-177; spec 02; row 15 of the comparison with H5P; the DPIA input, the brief for the data protection officer, the threat
     model, the runbook and the list for HVL's IT; Feide's values for the registration; the README of the server; the accessibility matrix.
+  - **The check: the full gate.**
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    138 requirements, traceability up to date.
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       426 files passed; 4001 tests passed
+  $ npx vitest run <every server test that needs no browser>
+                                                       764 files passed, 2 skipped; 28665 tests passed, 6 skipped (the six need a virus scanner; the
+                                                       test of the server's start runs here with WEB_APP=off)
+  $ npx vitest run <the browser tests that open the editor>
+                                                       67 files passed; 250 tests passed
+  $ npm run test:a11y                                  35 files passed; 745 tests passed (recorded in the report)
+  ```

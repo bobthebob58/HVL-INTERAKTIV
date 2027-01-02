@@ -2,13 +2,13 @@
   "format": 2,
   "command": "npm run test:a11y",
   "date": "2027-01-02",
-  "commit": "855ad143ba96f2bc35275bd25b6e0ca16db5e991",
+  "commit": "2842c5aeff84ab43bd42a07b9746f0c39623908d",
   "worktree": "clean",
   "axeCore": "4.14.1",
   "totals": {
-    "files": 34,
+    "files": 35,
     "failedFiles": 0,
-    "passed": 743,
+    "passed": 745,
     "failed": 0,
     "skipped": 0
   },
@@ -170,6 +170,10 @@
     "axeSessionChanged.a11y.test.ts": [
       {"group":"[UD-030] axe on the alert that someone else is signed in › forced colours","title":"[UD-030] the start page with the alert has no serious or critical violation","status":"passed"},
       {"group":"[UD-030] axe on the alert that someone else is signed in › light","title":"[UD-030] the start page with the alert has no serious or critical violation","status":"passed"}
+    ],
+    "axeSignedOutSave.a11y.test.ts": [
+      {"group":"[UD-030] axe on a save refused because the person is signed out","title":"[UD-030] has only recorded upstream problems (forced colours)","status":"passed"},
+      {"group":"[UD-030] axe on a save refused because the person is signed out","title":"[UD-030] has only recorded upstream problems (light)","status":"passed"}
     ],
     "axeStudioViews.a11y.test.ts": [
       {"group":"[UD-030] axe on the læringsdesign studio","title":"[UD-030][PED-002] the guide page: every box is a region of its own name, and all content is in landmarks","status":"passed"},
@@ -827,7 +831,7 @@
     ]
   },
   "axe": {
-    "scans": 294,
+    "scans": 296,
     "labels": [
       {"label":"dark, desktop: a learner's Canvas page","scans":1},
       {"label":"dark, desktop: an activity page","scans":1},
@@ -963,6 +967,7 @@
       {"label":"forced colours, the answer to a launch of a draft","scans":1},
       {"label":"forced colours, the dialog about a newer version in Canvas","scans":1},
       {"label":"forced colours, the dialog about a newer version in the portal","scans":1},
+      {"label":"forced colours, the editor after a save refused for a missing login","scans":1},
       {"label":"forced colours, the editor of H5P.Blanks","scans":1},
       {"label":"forced colours, the editor of H5P.BranchingScenario","scans":1},
       {"label":"forced colours, the editor of H5P.Column","scans":1},
@@ -1090,6 +1095,7 @@
       {"label":"light, the answer to a launch of a draft","scans":1},
       {"label":"light, the dialog about a newer version in Canvas","scans":1},
       {"label":"light, the dialog about a newer version in the portal","scans":1},
+      {"label":"light, the editor after a save refused for a missing login","scans":1},
       {"label":"light, the editor of H5P.Blanks","scans":1},
       {"label":"light, the editor of H5P.BranchingScenario","scans":1},
       {"label":"light, the editor of H5P.Column","scans":1},
@@ -1132,7 +1138,7 @@
       {"rule":"aria-allowed-attr","impact":"critical","elements":36,"scans":4},
       {"rule":"aria-prohibited-attr","impact":"serious","elements":12,"scans":4},
       {"rule":"aria-valid-attr-value","impact":"critical","elements":6,"scans":6},
-      {"rule":"color-contrast","impact":"serious","elements":2111,"scans":214},
+      {"rule":"color-contrast","impact":"serious","elements":2137,"scans":216},
       {"rule":"form-field-multiple-labels","impact":"moderate","elements":4,"scans":4},
       {"rule":"video-caption","impact":"critical","elements":6,"scans":6}
     ]
