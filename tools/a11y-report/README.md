@@ -53,7 +53,7 @@ protocol, the register or the results folder changes, or after a full run, as wi
 | `a11yReport.mjs` | The command: flags, recording a run, writing or checking the report |
 | `buildReport.mjs` | Loads the sources and composes the report from them and the committed manual blocks |
 | `wcagCriteria.mjs` | The 56 criteria in WCAG's order |
-| `evidencePerceivable.mjs` (1.1–1.3), `evidenceDistinguishable.mjs` (1.4), `evidenceOperable.mjs` (2.1–2.3), `evidenceNavigable.mjs` (2.4–2.5), `evidenceUnderstandableRobust.mjs` (3, 4) | The reviewed map from each criterion to our checks, protocol steps and scope notes, by WCAG guideline |
+| `evidencePerceivable.mjs` (1.1–1.3), `evidenceDistinguishable.mjs` (1.4), `evidenceOperable.mjs` (2.1–2.3), `evidenceNavigable.mjs` (2.4–2.5), `evidenceUnderstandable.mjs` (3), `evidenceRobust.mjs` (4) | The reviewed map from each criterion to our checks, protocol steps and scope notes, by WCAG guideline |
 | `evidenceShapes.mjs`, `criterionEvidence.mjs` | The two kinds of check, and the joined map with its completeness check |
 | `axeRuleIndex.mjs` | Which axe rules the suite runs for each criterion, read from axe-core |
 | `testIndex.mjs` | Finds the running tests of each check by the IDs that open their titles |

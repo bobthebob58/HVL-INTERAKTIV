@@ -16,7 +16,7 @@
  *   apps/server/test/http/saveWhileLearnersAnswer.int.test.ts, apps/server/test/http/pasteInSameActivity.int.test.ts,
  *   apps/server/test/http/uploadSharedByActivities.int.test.ts, apps/server/test/http/removedFile*.int.test.ts,
  *   apps/server/test/http/saveWaitsForDatabase.int.test.ts, apps/server/test/http/saveLostAnswer.int.test.ts,
- *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts and
+ *   apps/server/test/content/saveLeaseWhileCopying.int.test.ts, apps/server/test/h5p/pasteOfPaste.int.test.ts and
  *   apps/server/test/h5p/storage/newActivityRemoval.int.test.ts
  */
 import { randomBytes, randomUUID } from 'node:crypto';

@@ -42,7 +42,7 @@ what is done, what is verified, and what is blocked.
 | HL | A content type whose installation was cut off stops only the activities that need it (step 111); before, no activity opened for anybody. Such an activity can be neither opened, saved, copied nor downloaded until the library is whole, so that no save damages it, and the author reads which library is missing. «&» with a space after it is shown right in a title inside an activity. Three parts that Lumi 11 seemed to make unnecessary stay, and the papers say why | 01 `H5P-004`, `H5P-006`, `SEC-008`; 00 `NFR-006` | ✅ Done (2026-12-30; D-238; the full gate's half that runs here passed) |
 | CT | Newer releases of seven H5P libraries and a newer commit of Column, all at least 28 days old, and three held back with their reasons (step 112): one takes the spoken feedback away from a screen reader, one has a fault for screen readers, and one would lose a score that Canvas gets today. A test holds that the feedback is spoken. The command that pins the libraries takes no release younger than seven days, the weekly list names what is really new, and a library that was pinned under a wrong name is corrected | 01 `H5P-003`; 00 `NFR-009`; 03 `UD-003` | ✅ Done (2026-12-30; D-239; the full gate's half that runs here passed; merged as #109) |
 | KS | The score of a «Kolonne» (H5P.Column) is what the learner earned (step 113). A «Sett med eittvalsspørsmål» or an «Oppsummering» in it counts when it is finished, not at its first question, so Canvas no longer gets 100 where 67 is right; and the points of the finished tasks are kept with the learner's answers, so that the score comes also when the tasks are done in several visits. An «Oppsummering» keeps all its points when it is opened again, in a «Kolonne», a book and a presentation. Two small scripts of the H5P theme; H5P's own files are unchanged. Then an Interactive Video without a submit screen («Innsendingsbilete») no longer keeps a «Kolonne» from sending the score of its other tasks, and the teacher is told, in the Canvas picker and in «Innsikt», when no score can come from an activity, and what «Innsikt» shows of a group too small to show is the same whatever its learners did (step 114). Then the newer InteractiveVideo, 1.28.38, with which a video whose only questions are «Sett med eittvalsspørsmål» counts as a task: in a book, in a presentation, and in a «Kolonne» when the video has an «Innsendingsbilete» (step 115). Last, two texts about what a «Kolonne» waits for: a line under each video that the student must send in, and a paragraph on the help page for the teacher, which also names the presentation (step 116) | 02 `LTI-012`; 01 `H5P-003`, `H5P-004`, `H5P-005`, `H5P-009`; 05 `INS-001`, `INS-006`; 00 `PROD-018`, `PROD-019`, `PROD-020`, `NFR-009`; 03 `UD-010` | ✅ Done (step 113 on 2026-12-31, D-240; step 114 on 2026-12-31, D-241; step 115 on 2027-01-01, D-242; step 116 on 2027-01-01, D-243; the full gate's half that runs here passed for each) |
-| FD | What would hurt on the first day with real teachers and students, the plan the repository owner approved on 2027-01-01 (steps 117–125, seven pull requests). First the texts that told a teacher something untrue, the advice on personal data that the proposal to accept three risks rests on, and the papers for the meeting with HVL's IT (step 117); five small faults in H5P's editor and player: an empty question in a «Sett med spørsmål» (Question Set), a button that does nothing in the pattern `uv-module`, «Gå til feltet», the keyboard's focus after a row is removed, and the upload tab (step 118); and one helper that holds every test launch through the mock Canvas, with a test of an encrypted connection to Redis (step 119) | 00 `PROD-003`, `PROD-006`, `PROD-009`, `PROD-013`, `PROD-018`, `NFR-004`; 01 `H5P-005`, `H5P-008`, `H5P-009`, `SEC-008`; 02 `LTI-003`, `LTI-005`; 03 `UD-006`; 04 `MAPPE-003`; 05 `DATA-004` | 🟨 In progress (steps 117, 118 and 119 done on 2027-01-01, D-244, D-245 and D-246, #115; step 120 done on 2027-01-02, D-247; steps 121–125 follow) |
+| FD | What would hurt on the first day with real teachers and students, the plan the repository owner approved on 2027-01-01 (steps 117–125, seven pull requests). First the texts that told a teacher something untrue, the advice on personal data that the proposal to accept three risks rests on, and the papers for the meeting with HVL's IT (step 117); five small faults in H5P's editor and player: an empty question in a «Sett med spørsmål» (Question Set), a button that does nothing in the pattern `uv-module`, «Gå til feltet», the keyboard's focus after a row is removed, and the upload tab (step 118); and one helper that holds every test launch through the mock Canvas, with a test of an encrypted connection to Redis (step 119). Then a quicker check on GitHub (step 120), and an editor that asks before work is overwritten or left behind (step 121) | 00 `PROD-003`, `PROD-006`, `PROD-007`, `PROD-009`, `PROD-013`, `PROD-018`, `NFR-004`; 01 `H5P-005`, `H5P-006`, `H5P-008`, `H5P-009`, `SEC-008`; 02 `LTI-003`, `LTI-005`; 03 `UD-006`; 04 `MAPPE-003`; 05 `DATA-004` | 🟨 In progress (steps 117, 118 and 119 done on 2027-01-01, D-244, D-245 and D-246, #115; step 120 done on 2027-01-02, D-247, #116; step 121 done on 2027-01-02, D-248; steps 122–125 follow) |
 
 Legend: ⬜ not started · 🟨 in progress · ✅ done (gate passed, output pasted below) · ⛔ blocked
 
@@ -58,17 +58,16 @@ decision; the owner merges.
 
 The plan the repository owner approved on 2027-01-01: seven pull requests, in this order.
 
-1. **Step 120 (D-247), done in the pull request being made:** a quicker check on GitHub, which also leaves out a package
-   source that gave a false failure. Steps 117–119 came before it.
-2. **Step 121:** no work is overwritten without asking.
-3. **Step 122:** saving works again after a new login, a new login is not undone by a late answer to an older tab, and
+1. **Step 121 (D-248), done in the pull request being made:** no work is overwritten without asking. Steps 117–120 came
+   before it.
+2. **Step 122:** saving works again after a new login, a new login is not undone by a late answer to an older tab, and
    Feide is no longer asked for the e-mail address.
-4. **Step 123:** students are told when answers or points are missing.
-5. **Step 124:** the server notices when something goes silent, and a start or a stop ends or says why. Today a start
+3. **Step 123:** students are told when answers or points are missing.
+4. **Step 124:** the server notices when something goes silent, and a start or a stop ends or says why. Today a start
    while Redis cannot be reached, or with a wrong password, waits and only repeats `redis connection error` (no
    decision); a stop waits without end while Redis is silent (D-221), and with `WEB_APP=dev` it never ends, so
    `main.smoke.test.ts` fails where `.env` sets that.
-6. **Step 125:** a first try of the Canvas journeys in Safari's and Firefox's engines.
+5. **Step 125:** a first try of the Canvas journeys in Safari's and Firefox's engines.
 
 ### Waits for the owner
 
@@ -11686,4 +11685,72 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        424 files passed; 3982 tests passed
   $ npm run test:a11y                                  33 files passed; 735 tests passed (recorded in the report)
   $ npx vitest list --filesOnly --shard=<each part>    1272 test files in thirds and 33 in halves, each file once
+  ```
+
+- **2027-01-02 · Step 121 (D-248; PROD-013, PROD-003, PROD-007, H5P-006, SEC-008, UD-006, UD-013): no work is overwritten or left behind without asking.**
+  - **GitHub's result for step 120's pull request:** on `7097a2d2` all required checks passed on the first run: «Session gate» in CI run 53269625037, the image build and app-stack
+    smoke test in Docker run 53269625004, and CodeQL in run 53269623117. That was the first run in seven parts: 22 minutes, where the three runs before it took 27 to 33 and 18 to 24 were calculated.
+    The longest part was the second third of the tests (21 min 49 s); the last third and the first half of the accessibility suite took 19 min 46 s each. It was merged on 2027-01-02. `main` was
+    green after steps 117–119's merge, and after this one; that second run in seven parts took 27 minutes, so the calculated time is not always kept.
+  - **The need.** Two authors had the same activity open and both saved: both read «Lagra.» (Saved), and the first one's change was gone. Leaving the editor with unsaved work asked
+    nothing. A save that had to wait said to reload the page, which throws the work away. A piece pasted from another activity and copied once more stopped every later save.
+  - **What changed.**
+    - A form carries a fingerprint of the version it was opened with. When somebody has saved since, nothing is stored until the author has chosen «Lagre som ny versjon» (Save as a new
+      version, in the portal), «Lagre likevel» (Save anyway) or «Avbryt» (Cancel).
+    - The browser asks before unsaved work is left: closing, reloading, a link, Back and Forward, in the portal and in Canvas.
+    - A save that lost its turn says that the work is still there.
+    - A paste of a paste is stored with the file of the activity it came from first.
+  - **Tests first.** On the code before: 12 of 15 server tests of a save on top of somebody else's failed, with 5 of 14 unit tests and all 6 browser tests of the dialog; 9 of 10 browser tests and all
+    4 end-to-end tests of unsaved work; and 16 of 45 server tests of a paste of a paste, with its browser test. The ones that passed either way pin what must stay refused. The reviews' corrections
+    had their own: 12 of 17 unit tests failed first, and 3 browser tests. The accessibility test of the dialog and the ten content types' test came after the code; changes made on purpose stand in for them.
+    Some 110 lines that matter were changed in turn, and each change is caught by a test; where one was not at first, the test was made stronger or the line taken out.
+  - **Reviews.** An independent reader for each part, the code review, the security review, and a reader of the corrections. Corrected after them:
+    - one content type that could not be fetched would have left the form «still filling in» for good, and a change made without typing would then have been lost without a question;
+    - a click in a text field with older formatting counted as work;
+    - «Lag ein kopi» (Make a copy) could not be used again when the author was asked about unsaved work and stayed on the page;
+    - the page for a new activity did not answer the editor's question, so «Lagre som ny versjon» opened nothing there, and the page around the question was not out of reach;
+    - the question did not say, as the other save dialog does, that a link in Canvas still opens the stored activity;
+    - the question could open with its heading behind the page's top bar, or wholly out of sight, depending on how far the page was scrolled (seen in the pictures for the
+      repository owner); its second paragraph did not name the button it is about, and its first did not say that the other save can be the author's own earlier one,
+      whose answer was lost;
+    - while H5P still builds the form on a slow line, an uploaded picture and a dragged row were not counted as work, and the author could then leave without a question;
+    - with that repaired, what H5P itself writes in a piece's metadata while the author holds the mouse button down counted as the author's work, so a mere click could bring the question;
+    - ten seconds after «Lag ein kopi» the page cleared its status text whatever it said by then, also «Lagra.»;
+    - comments and papers that were no longer true: the runbook, the DPIA input and the Evaluator Guide said that an open form brings a removed file back without a message.
+    The security review found nothing to change.
+    The last two repairs had a checker of their own. In 80 runs where nothing was changed the question never came; in 24 with an upload, a drag or a changed title it came every time. One rare
+    case is left, and D-248 names it: a piece that was stored without a title and licence can bring one question too many on a slow line.
+  - **Decided on the way:** links on a page with an editor load the next page in full, since the editor is a frame that a swap of the contents would take away without a question.
+  - **The browser tests' three runs** All the new ones, 12 files with 43 tests, the end-to-end tests of unsaved work (4) and the accessibility tests of the dialog (8) passed as written, with every answer 1.5 s late, and with every processor busy.
+  - **Documents.** D-248 with notes on D-074, D-093, D-233 and D-235; specs 00 and 01; rows 16 and 18 of the comparison with H5P; the DPIA input (R31), the runbook and the Evaluator Guide; the hand-off papers; the glossary («Lagre likevel»); the
+    READMEs of the server and the web app; the accessibility evidence, whose principle 4 has a file of its own.
+  - **The check: the full gate.**
+  ```text
+  $ npm run build                                      exit 0
+  $ npm run typecheck                                  exit 0
+  $ npm run lint && npm run format:check && npm run lint:css
+                                                       exit 0 (all matched files use Prettier code style)
+  $ npm run check:filesize && npm run content:check && npm run tokens:check
+                                                       exit 0
+  $ npm run privacy:inventory-check && npm run privacy:dpia-check
+                                                       exit 0
+  $ npm run check:pins && npm run check:lockfile && npm run check:licences && npm run check:workflows
+                                                       exit 0
+  $ npm run check:audit                                0 high/critical advisories
+  $ npm run sbom -- --check                            docs/assurance/sbom.cdx.json is current
+  $ npm run boot-check --workspace apps/server         H5P engine configured (h5pCoreApi 1.28)
+  $ npm run libraries:check                            exit 0
+  $ npm run clamd:check                                «no scanner»: none runs here; GitHub's image job has one
+  $ npm run pointers:check                             every pointer points at its recorded text
+  $ npm run doc:lint                                   12 checks passed
+  $ npm run spec:trace -- --check --done-through=S6    138 requirements, traceability up to date.
+  $ node tools/spec-site/buildSpecSite.mjs --check     up to date (after this entry)
+  $ npm run docs:api                                   exit 0
+  $ npx vitest run --project tools --project web --project api-contract --project design-tokens --project hvl-h5p-theme
+                                                       426 files passed; 4001 tests passed
+  $ npx vitest run <the server tests of content, http, h5p, learningDesign, i18n and web that need no browser>
+                                                       426 files passed; 25464 tests passed
+  $ npx vitest run <the browser tests that open the editor, and the new ones>
+                                                       62 files passed; 224 tests passed
+  $ npm run test:a11y                                  the whole suite passed (recorded in the report)
   ```

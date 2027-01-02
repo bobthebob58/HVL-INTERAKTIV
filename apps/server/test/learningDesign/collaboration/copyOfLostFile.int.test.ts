@@ -102,8 +102,8 @@ describeWithServices('[PROD-007] a new version from a form whose file is gone', 
     });
 
     it.each([
-      ['a paste of a paste', () => `../${column.id}/../${other.id}/${goneName()}`],
-      ['a paste of a paste whose file is there', () => `../${column.id}/../${other.id}/${pictureOf(other)}`],
+      ['a paste of a paste from no activity', () => `../${column.id}/../no-activity/${goneName()}`],
+      ['a paste of a paste through no activity', () => `../no-activity/../${other.id}/${pictureOf(other)}`],
       ['a paste from something that is no activity', () => `../no-activity/${goneName()}`],
       ['a name with «..»', () => `images/../${goneName()}`],
       ['an upload with «..»', () => `images/../${goneName()}#tmp`],
@@ -122,7 +122,7 @@ describeWithServices('[PROD-007] a new version from a form whose file is gone', 
     it('[PROD-007] is refused with the same 400 when another file of the form is gone', async () => {
       // Arrange
       const form = formWith(goneName()) as { content: unknown[] };
-      form.content.push((formWith(`../${column.id}/../${other.id}/${goneName()}`) as typeof form).content[1]);
+      form.content.push((formWith(`../${column.id}/../no-activity/${goneName()}`) as typeof form).content[1]);
       // Act
       const { status, body } = await copyOf(form);
       // Assert

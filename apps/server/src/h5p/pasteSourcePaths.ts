@@ -8,18 +8,21 @@
  * Spec: PROD-007, SEC-008
  * Invariants:
  *   - `parsePasteSourcePath` matches what Lumi matches, `../content/<id>/…` included, and nothing else.
- *   - A paste of a paste, `../<id>/../<other id>/<file>`, is read as the first activity and a file with `..` in its
- *     name, although Lumi copies from the innermost activity. The guard refuses every such name, so the right to copy is
- *     never asked of one activity while Lumi copies from another (D-233).
+ *   - SECURITY: Lumi copies the file of a paste of a paste, `../<id>/../<other id>/<file>`, from the innermost activity.
+ *     `innermostPastePath` leaves only that activity in the path, so the right to copy is asked of the one Lumi copies
+ *     from (D-248). `parsePasteSourcePath` reads such a path as the first activity and a file with `..` in its name,
+ *     and the guard refuses every such name; so a path that was not rewritten is never copied from.
  *   - `fitsLumiFilePattern` is Lumi's own file-name pattern: a stored name outside it (spaces, æøå from an imported
  *     package) is never copied by Lumi, so the duplicator copies it itself (D-092).
- * Collaborators: ./savedFilePathGuard.ts, ../learningDesign/collaboration/pasteSourceRewrite.ts.
+ * Collaborators: ./contentIds.ts, ./savedFilePathGuard.ts, ../learningDesign/collaboration/pasteSourceRewrite.ts.
  * Tests: apps/server/test/h5p/pasteSourcePaths.test.ts
  */
+import { isContentUuid } from './contentIds.js';
 
 // UPSTREAM: https://github.com/Lumieducation/H5P-Nodejs-library/blob/v11.0.40/packages/h5p-server/src/ContentStorer.ts
 // (pastedFilePattern) holds the first pattern, and the second is its last part. They must be the same as Lumi's: the
-// test of this file reads Lumi's pattern and fails when the two differ.
+// test of this file reads Lumi's pattern and fails when the two differ. It also asks Lumi's own save which activity a
+// paste of a paste is copied from (pastedFileSource), and fails when `innermostPastePath` leaves another.
 const LUMI_PASTE_SOURCE = /^\.\.\/(content\/)?([\w\-._]+)\/([\w\-./!()@]+)$/;
 const LUMI_FILE_NAME = /^[\w\-./!()@]+$/;
 
@@ -42,6 +45,28 @@ export function parsePasteSourcePath(path: string): PasteSource | undefined {
   if (!match) return undefined;
   const [, , sourceId = '', file = ''] = match;
   return { sourceId, file };
+}
+
+/**
+ * Takes away the activities in front of the innermost one in the path of a piece that was pasted, copied in the same
+ * open form and pasted again.
+ * @param path - A file reference's path, without a `#tmp` suffix.
+ * @returns The path from the innermost activity on. An activity in front is taken away only when it is an activity's
+ *   ID and another step `../` follows; from the first part that is anything else, the path is left as it is.
+ * @example
+ * innermostPastePath('../<id>/../<other id>/images/a.png'); // '../<other id>/images/a.png'
+ * @spec PROD-007, SEC-008
+ */
+export function innermostPastePath(path: string): string {
+  const parts = path.split('/');
+  let start = 0;
+  // WHY: one walk from left to right, so a very long path costs no more than its length.
+  while (parts[start] === '..') {
+    const id = parts[start + 1] === 'content' ? start + 2 : start + 1;
+    if (!isContentUuid(parts[id]) || parts[id + 1] !== '..') break;
+    start = id + 1;
+  }
+  return parts.slice(start).join('/');
 }
 
 /**

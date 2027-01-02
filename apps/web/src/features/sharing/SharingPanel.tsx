@@ -19,6 +19,7 @@
 
 import type { ContentDetail } from '@hvl-interaktiv/api-contract';
 import { useId } from 'react';
+import type { Announce } from '../../components/useAnnouncement';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
 import { ArchiveSection } from './ArchiveSection';
@@ -31,7 +32,7 @@ import { VisibilityControl } from './VisibilityControl';
 export interface SharingPanelProps {
   readonly detail: ContentDetail;
   /** Says something in the page's polite status region. */
-  readonly announce: (message: string) => void;
+  readonly announce: Announce;
   /** Loads the activity again after its visibility changed. */
   readonly reloadDetail: () => Promise<void>;
   /** Opens a page; the browser's own navigation by default (tests pass their own). */

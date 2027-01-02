@@ -1,9 +1,9 @@
 /**
  * useActivityEditor — the activity page's side of its **Rediger** frame: the frame's ref, «Gå til feltet» once the
- * editor has loaded, the editor's saves, and its save choice (PROD-013).
+ * editor has loaded, the editor's saves, and its questions about a save (PROD-013).
  *
  * Why: the editor reports each save (`hvli:content-saved`), takes «Gå til feltet» (`hvli:go-to-field`, PROD-003),
- *      and, while its save choice is open, needs the page's own controls inert; after «Lagre som ny versjon» it names
+ *      and, while it asks about a save, needs the page's own controls inert; after «Lagre som ny versjon» it names
  *      the copy to open (`hvli:content-copied`, D-093). One hook keeps these frame messages together, so
  *      ../activity/ActivityView.tsx stays about the page.
  * Spec: PROD-003, PROD-013, UD-006

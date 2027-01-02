@@ -9,7 +9,7 @@
  * Spec: H5P-006, SEC-005, PROD-012, PROD-013
  * Invariants:
  *   - A save body is `{ library: string, params: { params: object, metadata: object },
- *     confirmLearnerStateReset?: boolean }`; a copy body is `{ params: object, metadata: object }`. Anything else
+ *     confirmLearnerStateReset?: boolean, basedOn?: string }`; a copy body is `{ params: object, metadata: object }`. Anything else
  *     is 400 `error.badRequest`.
  *   - Parameters or metadata past a limit of ../../h5p/semantics/contentBudget.ts are 400
  *     `hvl:content-too-large`, before anything else reads them.
@@ -37,6 +37,8 @@ export interface SaveRequest extends EditedContent {
   readonly library: string;
   /** The author's answer to the save choice dialog (PROD-013). */
   readonly choice: SaveChoice;
+  /** The fingerprint of the stored version the form builds on; undefined from a client that does not send one. */
+  readonly basedOn: string | undefined;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -62,7 +64,7 @@ export function editedContent(value: unknown): EditedContent {
 /**
  * Reads the body of a save.
  * @param body - `req.body`.
- * @returns The library, the parameters, the metadata and the save choice.
+ * @returns The library, the parameters, the metadata, the save choice and what the form builds on.
  * @throws HttpError 400 `error.badRequest` for another shape; H5pError 400 `hvl:content-too-large` past a limit.
  * @spec H5P-006
  */
@@ -71,7 +73,9 @@ export function saveRequest(body: unknown): SaveRequest {
   const confirm = body.confirmLearnerStateReset;
   if (confirm !== undefined && typeof confirm !== 'boolean') throw new HttpError(400, 'error.badRequest');
   const choice = { confirmLearnerStateReset: confirm === true };
-  return { library: body.library, ...editedContent(body.params), choice };
+  const { basedOn } = body;
+  if (basedOn !== undefined && typeof basedOn !== 'string') throw new HttpError(400, 'error.badRequest');
+  return { library: body.library, ...editedContent(body.params), choice, basedOn };
 }
 
 /**

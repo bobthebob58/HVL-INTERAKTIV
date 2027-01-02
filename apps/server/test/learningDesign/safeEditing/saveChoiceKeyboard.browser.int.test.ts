@@ -3,7 +3,7 @@
  * editor page framed as the Rediger tab frames it; focus starts on «Avbryt», Tab and Shift+Tab stay inside the
  * dialog (natively they would leave the frame for the page around it, probe P7), also after a click on its text, and
  * Escape cancels, saves nothing and gives focus back to «Lagre» before the outcome is announced. When a script in
- * the inert H5P editor iframe takes focus, the production guard (`hvliGuardFrameFocus` in editorSaveChoice.js) gives
+ * the inert H5P editor iframe takes focus, the production guard (`hvliGuardFrameFocus` in editorDialog.js) gives
  * it back to «Avbryt», so Escape still cancels. The mouse round trip: ./saveChoiceRoundTrip.browser.int.test.ts.
  *
  * Spec: PROD-013, UD-006

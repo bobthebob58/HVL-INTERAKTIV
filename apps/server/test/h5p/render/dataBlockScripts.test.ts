@@ -63,8 +63,13 @@ describe('[SEC-008] the editor page’s script reads the page’s own block only
     'editorFieldReveal.js',
     'editorFields.js',
     'editorSaveRequests.js',
+    'editorDialog.js',
     'editorSaveChoice.js',
+    'editorOutdated.js',
+    'editorSaveAnswers.js',
     'editorStart.js',
+    'editorFormValues.js',
+    'editorUnsaved.js',
     'editorPage.js',
   ];
   /** Runs the editor page's scripts and tells whether the page's script went on to read its settings. */

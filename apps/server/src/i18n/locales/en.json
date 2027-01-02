@@ -27,6 +27,7 @@
     "acknowledgementInvalid": "A reason refers to an error that no longer exists. Reload the page and try again.",
     "editNotAllowed": "You are not allowed to change this activity.",
     "contentChanged": "The activity was changed in the meantime. Reload the page and check it again.",
+    "contentOutdated": "Someone has saved the activity since you opened it. Nothing has been saved now, and what you have written is still here.",
     "publishBlocked": "The activity has errors that must be fixed or explained before it can be published.",
     "publishedSaveBlocked": "The activity is published, and some errors have no explanation that holds, so your changes are not saved. Fix the errors and save again. An error that is also in the published version (an explanation holds for 14 days) can be explained with “Explain again” under “Check and publish” on the activity’s page in HVL Interaktiv. An error that is new in your change can only be explained when you publish: return the activity to draft with “Return to draft” there, save, and then publish it with an explanation."
   },
@@ -130,6 +131,7 @@
       "saving": "Saving …",
       "saved": "Saved.",
       "saveFailed": "Could not save. Try again.",
+      "saveBusy": "Not saved yet: the activity is busy with another save or a publish. What you have written is still here. Wait a moment, and choose “Save” again.",
       "blockedErrors": "Errors that must be fixed or explained: {{count}}.",
       "blockedSave": "The activity is published, and some errors have no explanation that holds, so your changes are not saved. Fix the errors listed below and save again. An error that is also in the published version (an explanation holds for 14 days) can be explained with “Explain again” under “Check and publish”. An error that is new in your change can only be explained when you publish: return the activity to draft with “Return to draft” under “Check and publish”, save, and then publish it with an explanation.",
       "blockedSaveCanvas": "The activity is published, and some errors have no explanation that holds, so your changes are not saved. Fix the errors listed below and save again. An error that is also in the published version (an explanation holds for 14 days) can be explained with “Explain again” under “Check and publish” on the activity’s page in HVL Interaktiv. An error that is new in your change must be fixed while the activity is published.",
@@ -223,6 +225,14 @@
       "saveAsCopy": "Save as new version",
       "saveAsCopyHint": "The new version is a private draft. The original and the students’ progress stay unchanged. If the activity is in Canvas, the link there still opens the original. To use the new version in Canvas, publish it and add it there.",
       "canvasPointer": "In Canvas you can only reset the progress or cancel. To save the change as a new version instead, open the activity in the HVL Interaktiv portal and save it there."
+    },
+    "outdated": {
+      "title": "Someone has saved the activity since you opened it",
+      "body": "It may be a co-author, you in another tab, or an earlier save from here that was not confirmed. Nothing has been saved now, and what you have written is still here. If you choose “Save anyway”, your version replaces the stored one and the changes in it are lost.",
+      "saveAnyway": "Save anyway",
+      "saveAsCopyHint": "If you choose “Save as new version”, you get a private draft of your own. The stored activity is not changed. If the activity is in Canvas, the link there still opens the stored activity. To use the new version in Canvas, publish it and add it there.",
+      "canvasPointer": "To see the stored version first, choose “Cancel” and open the activity in a new tab.",
+      "savedAnyway": "Saved. Your version has replaced the one that was stored."
     },
     "outcome": {
       "resetAndSaved": "The change is saved, and the students’ progress is reset.",

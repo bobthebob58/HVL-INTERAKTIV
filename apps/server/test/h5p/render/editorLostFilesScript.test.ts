@@ -32,7 +32,7 @@ const page = (isNew: boolean) => {
   const { document } = new JSDOM('<button id="save">Lagre</button><div id="box"></div>').window;
   const window = { parent: { postMessage: () => undefined } };
   const globals = { document, window, location: { origin: 'https://x.test' } };
-  const run = runClientScripts<LostFilesScript>(['editorSaveChoice.js', 'editorLostFiles.js'], globals);
+  const run = runClientScripts<LostFilesScript>(['editorDialog.js', 'editorLostFiles.js'], globals);
   const box = document.querySelector('#box') as HTMLElement;
   const saveButton = document.querySelector('#save') as HTMLElement;
   const saved = (gone: number) => {

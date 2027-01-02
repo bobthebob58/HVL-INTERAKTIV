@@ -19,6 +19,7 @@
 
 import type { BankEntry } from '@hvl-interaktiv/api-contract';
 import { useId, type ReactNode } from 'react';
+import type { Announce } from '../../components/useAnnouncement';
 import { contentTypeName } from '../../i18n/contentTypeName';
 import { formatDate } from '../../i18n/formatDate';
 import { useLocale } from '../../i18n/LocaleContext';
@@ -32,7 +33,7 @@ export interface BankEntryCardProps {
   /** The label of the entry's phase in the page's language, when the studio content has it. */
   readonly phaseLabel?: string;
   /** Says something in the bank page's one polite status region (../sharing/DuplicateButton.tsx). */
-  readonly announce: (message: string) => void;
+  readonly announce: Announce;
   /** Opens a page; the browser's own navigation by default. */
   readonly navigate?: (path: string) => void;
 }

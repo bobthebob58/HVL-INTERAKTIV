@@ -8,15 +8,19 @@
  *      the save only when the author goes on or a later save has every file, so that its list of them can be read
  *      (apps/server/src/h5p/render/client/editorLostFiles.js). The formative-use notice is shown with the editor
  *      (PROD-011).
+ *      An author can stay on this page after the first save. The next save can then meet the editor's question about a
+ *      newer stored version (D-248), so the page answers the editor's dialog as the activity page does.
  *      The first thing an author does here is to choose a type, so the page links to the help page's section on
  *      which type suits what (PROD-018, D-198).
- * Spec: H5P-002, PROD-003, PROD-011, H5P-006, PROD-018
+ * Spec: H5P-002, PROD-003, PROD-011, PROD-013, H5P-006, PROD-018
  * Invariants:
  *   - Only authors and admins get the editor; the server refuses everyone else again (`requireRole`).
  *   - The page navigates only to an ID that came from its own editor frame and looks like an activity ID.
  *   - The help link opens a new tab and says so: the editor below it holds work that is not saved yet.
- * Collaborators: ../../messaging/useEditorSaved.ts, ../../components/H5pFrame.tsx,
- *   ../../components/FormativeUseNotice.tsx, ../../components/ExternalLink.tsx, ../../api/usePortalSession.ts,
+ * Collaborators: ../../messaging/useEditorSaved.ts, ../../messaging/useEditorSaveChoice.ts,
+ *   ../../components/H5pFrame.tsx, ../../components/FormativeUseNotice.tsx, ../../components/ExternalLink.tsx,
+ *   ../../api/usePortalSession.ts,
+ *   ./useFullPageLinks.ts (leaving asks about unsaved work), ./openNextPage.ts (the author may choose to stay),
  *   ../../app/(portal)/aktivitet/ny/page.tsx.
  * Tests: apps/web/test/features/NewActivityView.test.tsx
  */
@@ -40,14 +44,20 @@ import { LoginPrompt } from '../../components/LoginPrompt';
 import { FormativeUseNotice } from '../../components/FormativeUseNotice';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
+import { useEditorSaveChoice } from '../../messaging/useEditorSaveChoice';
 import { useEditorSaved } from '../../messaging/useEditorSaved';
+import { openNextPage } from './openNextPage';
+import { EDIT_TAB_ID } from './tabs/EditTab';
+import { useFullPageLinks } from './useFullPageLinks';
 
 function Editor({
   session,
   onSaved,
+  onCopied,
 }: {
   readonly session: PortalSession;
   readonly onSaved: (id: string) => void;
+  readonly onCopied: (id: string) => void;
 }) {
   const locale = useLocale();
   const auth = useMemo<ApiAuth>(
@@ -56,6 +66,7 @@ function Editor({
   );
   const frame = useRef<HTMLIFrameElement>(null);
   useEditorSaved(frame, onSaved);
+  useEditorSaveChoice(frame, onCopied);
   return (
     <ApiAuthProvider auth={auth}>
       <FormativeUseNotice />
@@ -76,11 +87,15 @@ export function NewActivityView({
 }) {
   const locale = useLocale();
   const session = usePortalSession();
-  const [opening, setOpening] = useState(false);
-  const onSaved = (contentId: string) => {
-    setOpening(true);
-    navigate(activityPath(contentId));
+  useFullPageLinks();
+  const [opening, setOpening] = useState('');
+  const open = (path: string, text: string) => {
+    setOpening(text);
+    openNextPage(path, navigate, () => setOpening(''));
   };
+  const onSaved = (contentId: string) => open(activityPath(contentId), t('newActivity.opening', locale));
+  const onCopied = (copyId: string) =>
+    open(activityPath(copyId, EDIT_TAB_ID), t('safeEditing.openingCopy', locale));
   return (
     <>
       <h1>{t('newActivity.title', locale)}</h1>
@@ -105,8 +120,8 @@ export function NewActivityView({
               {t('help.typesHeading', locale)}
             </ExternalLink>
           </p>
-          <p role="status">{opening ? t('newActivity.opening', locale) : ''}</p>
-          <Editor session={session.session} onSaved={onSaved} />
+          <p role="status">{opening}</p>
+          <Editor session={session.session} onSaved={onSaved} onCopied={onCopied} />
         </>
       ) : null}
     </>

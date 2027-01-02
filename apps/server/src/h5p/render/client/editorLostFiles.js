@@ -16,15 +16,15 @@
  *     afresh, it moves to the button in the same place or the last one of the list, from the button that goes on to the
  *     new one, and to «Lagre» when every file is there. It never moves from a line to the button that leaves the form.
  *   - The list, with the button that goes on, stays until a save is answered as stored, and is then emptied or built
- *     afresh. A save that fails, is refused or meets the save choice leaves it: the files are still gone, and the page
+ *     afresh. A save that fails, is refused or asks the author something leaves it: the files are still gone, and the page
  *     around may still wait. Only the text that everything else is saved goes when «Lagre» (Save) is pressed.
- *   - The page around leaves the form without asking, so the text at the button that goes on says that changes made since
- *     the save must be saved first.
+ *   - The button that goes on leaves the form, so the text at it says that changes made since the save must be saved
+ *     first. With such changes the browser asks as well (./editorUnsaved.js).
  *   - «Gå til feltet» reaches the field, or on a slide and in a branching scenario perhaps only the nearest part of the
  *     form; the status region then says so (./editorFields.js). The line therefore names the piece by itself.
  *   - A refused «Lagre som ny versjon» (Save as a new version) is an error and is not shown here (./editorPage.js).
- * Collaborators: ./editorPage.js (calls it; loaded after this file), ./editorSaveChoice.js (elements, the message to
- *   the page around), ../../lostFileMessages.ts (the lines), ../editorPage.ts (the box and the texts).
+ * Collaborators: ./editorPage.js (calls it; loaded after this file), ./editorDialog.js (elements, the message to the
+ *   page around), ../../lostFileMessages.ts (the lines), ../editorPage.ts (the box and the texts).
  * Tests: apps/server/test/h5p/render/editorLostFilesScript.test.ts,
  *   apps/server/test/h5p/editorLostFiles.browser.int.test.ts,
  *   apps/server/test/learningDesign/safeEditing/saveChoiceLostFiles.browser.int.test.ts,
@@ -32,7 +32,7 @@
  */
 'use strict';
 /* exported hvliReportSaved, hvliUnsayStored */
-/* global hvliChoiceElement, hvliTellFramer -- from ./editorSaveChoice.js, loaded before this file */
+/* global hvliChoiceElement, hvliTellFramer -- from ./editorDialog.js, loaded before this file */
 
 /** One line of the list, with its «Gå til feltet». */
 function hvliLostFileLine(lost, index, texts, goToField) {

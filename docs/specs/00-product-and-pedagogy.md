@@ -183,6 +183,8 @@ Activities have the states `draft` and `published`. *Publish* runs the universal
 - **Amended (D-230):** a save writes the activity's parameters after its files are copied, so it confirms its lease
   once more just before that write. A lease that is no longer its own then is the same 409: the parameters, the
   version and the learners' progress are as they were.
+- **Amended (D-248):** in the editor, a save that lost its turn says that the work is still in the form and asks the
+  author to wait and save again. It no longer says to reload the page, which would throw the work away.
 - **Amended (D-245):** *Go to field* waits while a piece on the way to the field has a content type whose files the
   editor is still fetching, for at most the twenty seconds it waits in all, before it says that the field could not be
   opened. Test: `apps/server/test/h5p/render/editorFieldsScript.test.ts`.
@@ -271,6 +273,13 @@ changes (adding, removing or reordering questions) reset saved progress. It offe
 - **Amended (D-244):** the dialog says beside «Lagre som ny versjon» (Save as a new version) that a link in Canvas
   still opens the original, and that the new version must be published and added to Canvas to be used there. The editor
   inside Canvas offers no new version, so its dialog does not say it; it points to the portal, whose dialog does.
+- **Amended (D-248):** a form that is older than the stored activity stores nothing until the author has chosen. The form
+  carries a fingerprint of the version it was opened with; when somebody has saved since, the answer is 409
+  `hvl:content-outdated`, and a dialog offers «Lagre som ny versjon» (Save as a new version, in the portal), «Lagre
+  likevel» (Save anyway), which replaces the other version for good, and «Avbryt» (Cancel), which has the focus. Another
+  save in between asks again. A save without a fingerprint is stored as before.
+- **Amended (D-248):** the browser asks before the editor's page is closed, reloaded or left with unsaved work, in the
+  portal and in Canvas. What H5P fills in by itself when the form opens does not count as work. Phones often do not ask.
 
 #### PROD-014 · COULD · S6 · Spaced-retrieval suggestion
 After publishing an *Etterarbeid* activity, the author is shown suggested repetition dates (for

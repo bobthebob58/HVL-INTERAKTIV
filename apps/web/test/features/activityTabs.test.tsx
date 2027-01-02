@@ -166,7 +166,7 @@ function panelProps(detail: ContentDetail, selectTab: (id: string) => void) {
     reloadDetail: async () => undefined,
     goToField: () => undefined,
     selectTab,
-    announce: () => undefined,
+    announce: () => () => undefined,
     frames: { playerRef: { current: null }, editorRef: { current: null }, onEditorLoad: () => undefined },
   };
 }

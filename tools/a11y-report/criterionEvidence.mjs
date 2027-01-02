@@ -9,7 +9,7 @@
  *   - The result has exactly the keys of ./wcagCriteria.mjs CRITERIA, each with `checks` and `protocol` arrays.
  *   - Every check has `how`; a suite check also `suite` and `views`; every check names at least one ID.
  * Collaborators: ./evidencePerceivable.mjs, ./evidenceDistinguishable.mjs, ./evidenceOperable.mjs,
- *   ./evidenceNavigable.mjs, ./evidenceUnderstandableRobust.mjs,
+ *   ./evidenceNavigable.mjs, ./evidenceUnderstandable.mjs, ./evidenceRobust.mjs,
  *   ./wcagCriteria.mjs, ./renderCriterion.mjs.
  * Tests: tools/a11y-report/test/a11yReport.test.mjs
  */
@@ -17,7 +17,8 @@ import { DISTINGUISHABLE } from './evidenceDistinguishable.mjs';
 import { NAVIGABLE } from './evidenceNavigable.mjs';
 import { OPERABLE } from './evidenceOperable.mjs';
 import { PERCEIVABLE } from './evidencePerceivable.mjs';
-import { UNDERSTANDABLE_ROBUST } from './evidenceUnderstandableRobust.mjs';
+import { ROBUST } from './evidenceRobust.mjs';
+import { UNDERSTANDABLE } from './evidenceUnderstandable.mjs';
 import { CRITERIA } from './wcagCriteria.mjs';
 
 /** The checks and protocol steps of every criterion, by its number. */
@@ -26,7 +27,8 @@ export const EVIDENCE = {
   ...DISTINGUISHABLE,
   ...OPERABLE,
   ...NAVIGABLE,
-  ...UNDERSTANDABLE_ROBUST,
+  ...UNDERSTANDABLE,
+  ...ROBUST,
 };
 
 /**

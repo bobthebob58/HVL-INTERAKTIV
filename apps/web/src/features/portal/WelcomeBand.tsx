@@ -55,10 +55,11 @@ export function StartActions() {
   const locale = useLocale();
   return (
     <div className="flex flex-wrap gap-3">
-      <Link href={NEW_ACTIVITY_PATH} className="button-pill button-pill-light">
+      {/* WHY: a plain link, so that Back from the editor leaves the document and the browser asks (useFullPageLinks.ts). */}
+      <a href={NEW_ACTIVITY_PATH} className="button-pill button-pill-light">
         <span aria-hidden="true">+</span>
         {t('home.new', locale)}
-      </Link>
+      </a>
       <Link href={catalogueHref()} className="button-pill button-pill-outline">
         {t('home.findPattern', locale)}
       </Link>

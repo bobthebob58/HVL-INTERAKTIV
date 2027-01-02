@@ -49,7 +49,7 @@ const props = (
   reloadDetail: async () => undefined,
   goToField: () => undefined,
   selectTab,
-  announce: () => undefined,
+  announce: () => () => undefined,
   frames: { playerRef: { current: null }, editorRef: { current: null }, onEditorLoad: () => undefined },
 });
 

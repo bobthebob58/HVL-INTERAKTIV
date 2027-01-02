@@ -1,8 +1,8 @@
 /**
- * useEditorSaveChoice — the page's side of the editor's save choice (PROD-013): keeps the page's own controls inert
- * while the dialog in the editor frame is open, and hands on the copy that «Lagre som ny versjon» made.
+ * useEditorSaveChoice — the page's side of the editor's questions about a save (PROD-013): keeps the page's own
+ * controls inert while a dialog in the editor frame is open, and hands on the copy that «Lagre som ny versjon» made.
  *
- * Why: the dialog is modal only inside its frame (probe P7, D-093), so the editor page tells its parent when it
+ * Why: a dialog is modal only inside its frame (probe P7, D-093), so the editor page tells its parent when it
  *      opens and closes it (`hvli:modal-open`, `hvli:modal-closed`); after a copy it tells which activity to open
  *      (`hvli:content-copied`), since the edit now lives in that new private draft.
  * Spec: PROD-013, UD-006
@@ -12,8 +12,8 @@
  *     document, or the component unmounting, whichever comes first; never twice at once.
  *   - A copy's ID is handed on only when it looks like an activity ID.
  * Collaborators: ./frameMessages.ts, ./inertOutside.ts, ../features/activity/ActivityView.tsx,
- *   ../features/lti/LtiPlayView.tsx.
- * Tests: apps/web/test/features/ActivitySaveChoice.test.tsx
+ *   ../features/activity/NewActivityView.tsx, ../features/lti/LtiPlayView.tsx.
+ * Tests: apps/web/test/features/ActivitySaveChoice.test.tsx, apps/web/test/features/NewActivityView.test.tsx
  */
 'use client';
 
@@ -22,7 +22,7 @@ import { copiedContentId, modalChange } from './frameMessages';
 import { inertOutside } from './inertOutside';
 
 /**
- * Follows the save choice of the framed editor.
+ * Follows the framed editor's questions about a save.
  * @param frame - The editor frame.
  * @param onCopied - Called with the new activity's ID after «Lagre som ny versjon»; absent where no copy is offered.
  */

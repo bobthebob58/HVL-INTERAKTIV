@@ -21,6 +21,7 @@
 'use client';
 
 import { useId } from 'react';
+import type { Announce } from '../../components/useAnnouncement';
 import { formatLongDate } from '../../i18n/formatDate';
 import { useLocale } from '../../i18n/LocaleContext';
 import { t } from '../../i18n/translate';
@@ -34,7 +35,7 @@ export interface RepetitionSuggestionProps {
   /** When it was last published, an ISO 8601 date-time from the API. */
   readonly publishedAt: string;
   /** Says something in the page's polite status region. */
-  readonly announce: (message: string) => void;
+  readonly announce: Announce;
   /** Opens a page; the browser's own navigation by default. */
   readonly navigate?: (path: string) => void;
 }

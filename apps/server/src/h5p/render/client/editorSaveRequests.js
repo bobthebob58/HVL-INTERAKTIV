@@ -3,17 +3,21 @@
  *
  * Why: the page has no inline script (D-070); its own requests carry the ltik as Bearer in Canvas or the CSRF token in
  *      the portal (D-057, D-058); a refused load or save says why in the server's words (UD-013), and a refused save of
- *      a published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. A
- *      structural save that would reset other people's progress is refused with 409 `hvl:learner-state-reset-needed`,
- *      which ./editorSaveChoice.js answers (D-093).
+ *      a published activity lists the errors to fix (D-074), and a refused new version the pieces whose file is gone. Two
+ *      refusals ask the author something, which ./editorSaveAnswers.js does: a structural save that would reset other
+ *      people's progress (409 `hvl:learner-state-reset-needed`, D-093) and a form that is older than the stored activity
+ *      (409 `hvl:content-outdated`, D-248).
  * Spec: H5P-002, H5P-006, H5P-007, UD-013, PROD-003, PROD-013
  * Invariants:
  *   - The token goes only into a header of a same-origin request, never into a URL, a message or storage.
  *   - The generic failure text is used only when the answer gives no reason (network error, an undeliberate 5xx,
  *     unreadable body); a copy's own 500 `hvl:duplicate-failed` keeps its message (D-099).
+ *   - A save that lost its turn to another save or a publish (409 `hvl:content-changed`) has this page's own text: the work
+ *     is still in the form. The server's text, written for the page that publishes, says to reload, which would throw
+ *     the work away (D-248).
  *   - A refusal carries its status and machine code, so the page branches on the code, never on the text.
  *   - The top-level `hvli*` functions touch only what they are given.
- * Collaborators: ./editorPage.js (calls them; loaded after this file), ./editorSaveChoice.js,
+ * Collaborators: ./editorPage.js (calls them; loaded after this file), ./editorSaveAnswers.js,
  *   ../../../http/routes/contentRoutes.ts (the routes), ../../../http/h5pErrorResponse.ts (the error shape).
  * Tests: apps/server/test/h5p/render/editorPageScript.test.ts, apps/server/test/h5p/render/editorSaveRequests.test.ts,
  *   apps/server/test/h5p/editorBlockedSave.browser.int.test.ts,
@@ -24,6 +28,10 @@
 
 /** The machine code of the refusal that asks the author to choose (D-093). */
 var HVLI_RESET_NEEDED = 'hvl:learner-state-reset-needed';
+/** The machine code of the refusal of a form that is older than the stored activity (D-248). */
+var HVLI_OUTDATED = 'hvl:content-outdated';
+/** The machine code of a save that lost its turn to another save or a publish. */
+var HVLI_LOST_TURN = 'hvl:content-changed';
 /** A copy's deliberate 5xx: nothing was saved, and the server says so in its own words. */
 var HVLI_COPY_FAILED = 'hvl:duplicate-failed';
 /** The refusal of a new version whose form names files that no longer exist; its answer lists the pieces. */
@@ -39,12 +47,13 @@ function hvliOpenErrors(body) {
   return body.findings.filter((f) => f && f.severity === 'error' && !f.acknowledgement && f.message);
 }
 
-/** The status text for a refused save: the server's reason (this page's own for a blocked save), else the generic. */
+/** The status text for a refused save: the server's reason (this page's own for a blocked save and a lost turn), else the generic. */
 function hvliSaveFailureText(status, body, messages) {
   var coded = body && typeof body.errorCode === 'string' && body.message;
   var deliberate = coded && status === 500 && body.errorCode === HVLI_COPY_FAILED;
   var reason = (status >= 400 && status < 500 && coded) || deliberate;
   if (!reason) return messages.failed;
+  if (body.errorCode === HVLI_LOST_TURN) return messages.saveBusy || messages.failed;
   if (body.errorCode !== 'hvl:published-save-blocked') return String(body.message);
   var open = hvliOpenErrors(body).length;
   var count = open && messages.blockedErrors ? messages.blockedErrors.replace('{{count}}', open) : '';
@@ -75,6 +84,8 @@ function hvliSendJson(url, method, payload, config) {
       error.status = response.status;
       error.errorCode = answer && typeof answer.errorCode === 'string' ? answer.errorCode : undefined;
       error.resetNeeded = response.status === 409 && error.errorCode === HVLI_RESET_NEEDED;
+      error.outdated = response.status === 409 && error.errorCode === HVLI_OUTDATED;
+      if (error.outdated) error.stored = answer.stored;
       error.statusText = hvliSaveFailureText(response.status, answer, config.messages);
       error.openErrors = hvliOpenErrors(answer);
       throw error;
@@ -89,12 +100,14 @@ function hvliLoadContent(contentId, config) {
 }
 
 /**
- * Saves the editor's content: a new activity (POST) or the open one (PUT), with the author's answer to the save
- * choice (`confirmLearnerStateReset`, D-093) when there is one.
+ * Saves the editor's content: a new activity (POST) or the open one (PUT).
+ * @param answers - For the open one: `basedOn`, the fingerprint of the stored version the form builds on (D-248), and
+ *   `confirmLearnerStateReset`, the author's answer to the save choice (D-093) when there is one.
  */
-function hvliSaveContent(content, contentId, config, confirmLearnerStateReset) {
+function hvliSaveContent(content, contentId, config, answers) {
   var body = { library: content.library, params: JSON.parse(content.params) };
-  if (confirmLearnerStateReset === true) body.confirmLearnerStateReset = true;
+  if (answers && typeof answers.basedOn === 'string') body.basedOn = answers.basedOn;
+  if (answers && answers.confirmLearnerStateReset === true) body.confirmLearnerStateReset = true;
   if (!contentId) return hvliSendJson('/h5p/content', 'POST', body, config);
   return hvliSendJson('/h5p/content/' + encodeURIComponent(contentId), 'PUT', body, config);
 }
