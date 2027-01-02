@@ -11752,5 +11752,5 @@ Append one entry per session: date, session, what was done, gate output, and any
                                                        426 files passed; 25464 tests passed
   $ npx vitest run <the browser tests that open the editor, and the new ones>
                                                        62 files passed; 224 tests passed
-  $ npm run test:a11y                                  the whole suite passed (recorded in the report)
+  $ npm run test:a11y                                  34 files passed; 743 tests passed (recorded in the report)
   ```
