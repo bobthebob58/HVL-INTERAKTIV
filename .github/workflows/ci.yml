@@ -1,5 +1,5 @@
 # CI: the Session gate from docs/EVALUATOR-GUIDE.md §5, on every push to main and every pull request, and on main every
-# Monday and by hand (D-185), in five parallel parts that one last job, «Session gate», decides as one (D-161).
+# Monday and by hand (D-185), in seven parallel parts that one last job, «Session gate», decides as one (D-161).
 # Requirements: NFR-004 (typecheck, lint, tests, traceability), SEC-007 (pins, lock file, workflow pins, audit), NFR-005 (licences),
 # DATA-001 (data inventory), H5P-001 (verified H5P client files and the boot check), D-023 (services), SEC-006
 # (the fail-closed scanner and its settings probe against a strict and a lax clamd), UD-040 (the conformance report
@@ -33,17 +33,17 @@ jobs:
   parts:
     name: Gate part (${{ matrix.part }})
     runs-on: ubuntu-24.04
-    # WHY: one job, five parts on separate runners at the same time, each with the same services, settings and setup
-    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. The parts' measured
-    # durations on one run of the whole gate, one after another (GitHub Actions run 46266957357): setup,
-    # installs, build and the quick checks 3 min, the unit and integration tests 28 min, the
-    # end-to-end flows 9 min, the accessibility suite 20 min. Expected: the halves (split by file count, not by time)
-    # about 15 min each, and with each part's own setup the longest part, accessibility, about 22 min. fail-fast is
-    # off, so one failing part does not cancel the others and every failure shows in one run.
+    # WHY: one job, seven parts on separate runners at the same time, each with the same services, settings and setup
+    # (D-161); a runner has 4 vCPUs, as this repository's development machine does. Measured on two runs with five
+    # parts (GitHub Actions runs 53139689975 and 53162185943): each part's own setup and build 2 min, the quick checks
+    # 1 to 2 min more, the unit and integration tests 46 to 49 min in all, the end-to-end flows 10 to 15 min and the
+    # accessibility suite 23 to 24 min. So the tests are split in three and the accessibility suite in two (D-247); the
+    # split is by file count, not by time, so the parts differ by some minutes. fail-fast is off, so one failing part
+    # does not cancel the others and every failure shows in one run.
     strategy:
       fail-fast: false
       matrix:
-        part: [checks, tests-1, tests-2, e2e, a11y]
+        part: [checks, tests-1, tests-2, tests-3, e2e, a11y-1, a11y-2]
     # WHY: more than twice the longest part's expected time, for a slower runner; it stops a hung browser test long
     # before GitHub's 6-hour limit.
     timeout-minutes: 60
@@ -149,6 +149,12 @@ jobs:
         run: npm run content:check
       - name: Generate the Prisma client and apply migrations
         run: npm run db:generate --workspace apps/server && npm run db:migrate
+      # WHY: the runner comes with Microsoft's package source, which nothing here installs from. When that server
+      # refuses, apt-get update fails and the run is red without a fault in the repository (D-247). The files are found
+      # by what they name, so the step passes when there is none.
+      - name: Leave out Microsoft's package source, which nothing here installs from (NFR-004)
+        if: matrix.part != 'checks'
+        run: '{ grep -rlZF packages.microsoft.com /etc/apt/sources.list.d || true; } | sudo xargs -0r rm -f --'
       - name: Install full Chromium for the browser and end-to-end tests (SEC-004, D-065; never --only-shell)
         if: matrix.part != 'checks'
         run: npx playwright-core install --with-deps chromium
@@ -207,14 +213,17 @@ jobs:
       - name: Data inventory (DATA-001)
         if: matrix.part == 'checks'
         run: npm run privacy:inventory-check
-      # WHY: the halves split the test files by count (vitest's --shard), half of them each; each half has its own
+      # WHY: the thirds split the test files by count (vitest's --shard), a third of them each; each has its own
       # services, so a test that needs another test to have run first fails here instead of passing by its order.
-      - name: Tests (unit and integration), first half
+      - name: Tests (unit and integration), first third
         if: matrix.part == 'tests-1'
-        run: npm test -- --shard=1/2
-      - name: Tests (unit and integration), second half
+        run: npm test -- --shard=1/3
+      - name: Tests (unit and integration), second third
         if: matrix.part == 'tests-2'
-        run: npm test -- --shard=2/2
+        run: npm test -- --shard=2/3
+      - name: Tests (unit and integration), last third
+        if: matrix.part == 'tests-3'
+        run: npm test -- --shard=3/3
       - name: End-to-end flows in Chromium with third-party cookies blocked (LTI-003, LTI-005, LTI-006, PROD-003, PROD-006, UD-022, D-065)
         if: matrix.part == 'e2e'
         run: npm run test:e2e
@@ -234,16 +243,29 @@ jobs:
         run: npm run test:live
         env:
           LIVE_TARGET: mock
-      - name: Accessibility suite in Chromium (axe WCAG 2.2 AA, keyboard, reflow, motion, target size, lang, first-party; UD-030, D-079)
-        if: matrix.part == 'a11y'
-        run: npm run test:a11y
+      # WHY: each half keeps its report under a name of its own, since two parts of one run may not store under one.
+      - name: Accessibility suite in Chromium, first half (axe WCAG 2.2 AA, keyboard, reflow, motion, target size, lang, first-party; UD-030, D-079)
+        if: matrix.part == 'a11y-1'
+        run: npm run test:a11y -- --shard=1/2
         env:
           A11Y_REPORT_DIR: a11y-report
-      - name: Keep the accessibility report
-        if: always() && matrix.part == 'a11y'
+      - name: Keep the accessibility report's first half
+        if: always() && matrix.part == 'a11y-1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: a11y-report
+          name: a11y-report-1
+          path: a11y-report
+          if-no-files-found: ignore
+      - name: Accessibility suite in Chromium, second half (axe WCAG 2.2 AA, keyboard, reflow, motion, target size, lang, first-party; UD-030, D-079)
+        if: matrix.part == 'a11y-2'
+        run: npm run test:a11y -- --shard=2/2
+        env:
+          A11Y_REPORT_DIR: a11y-report
+      - name: Keep the accessibility report's second half
+        if: always() && matrix.part == 'a11y-2'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a11y-report-2
           path: a11y-report
           if-no-files-found: ignore
       - name: API documentation builds without warnings (TypeDoc, DOC-002)
@@ -262,7 +284,7 @@ jobs:
         if: matrix.part == 'checks'
         run: npm run boot-check --workspace apps/server
   # WHY: `main`'s ruleset requires the check «Session gate»; this job keeps that name and passes only when every part
-  # passed (D-161). needs.parts.result is `success` only when all five parts succeeded. SECURITY: it runs whatever
+  # passed (D-161). needs.parts.result is `success` only when all seven parts succeeded. SECURITY: it runs whatever
   # happened to the parts, a cancelled run included, so the check turns red: GitHub counts a skipped job as passed,
   # even as a required check, so a gate left out of a cancelled run would let its pull request merge.
   # It checks nothing out and runs no action; it reads one result.

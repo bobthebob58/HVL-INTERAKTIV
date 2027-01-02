@@ -7543,6 +7543,7 @@ loading of one spec per session are kept.
   run; a change to the shared test support or to the image and deploy files still runs them whole here.
 
 ### D-161 · Step 45: GitHub's check runs in five parallel parts, and «Session gate» passes only when all of them passed (process, NFR-004)
+- **Amended by D-247 (2027-01-02):** the check has seven parts: the tests are split in three and the accessibility suite in two.
 - **Context:** GitHub's check ran every command one after another in one job, «Session gate». On pull request #44 it
   took 61 of the 75 minutes `ci.yml` allows (run 46266957357): setup, installs, build and the quick checks 3 minutes,
   the unit and integration tests 28, the end-to-end tests 9, the accessibility suite 20. Each pull request waited
@@ -12966,3 +12967,31 @@ loading of one spec per session are kept.
 - **Test:** `apps/server/test/support/courseLaunches.test.ts` refuses a test file that opens the course page by itself, and checks that the
   hold is set once and only for Chromium; `apps/server/test/infra/redisEncrypted.int.test.ts`; and the seventeen end-to-end files that use the
   helper.
+
+### D-247 · Step 120: GitHub's check runs in seven parts, and leaves out a package source that nothing uses (process, NFR-004, UD-030; amends D-161)
+- **Context:**
+  - *The wait.* The repository owner waits for «Session gate» before each merge, and again after it. On two runs with five parts
+    it took 27 minutes (53139689975 and 53162185943). The two halves of the unit and integration tests took 23 to 27 minutes and the
+    accessibility suite 25 to 26; the end-to-end flows took 13 to 18 and the quick checks 3 to 4. When D-161 split the check, all the unit
+    and integration tests took 28 minutes together; they now take 46 to 49. On a third run, on slower machines, the check took 33 minutes
+    (53215258505).
+  - *A red run without a fault.* On 2026-12-11 one part of CI run 48806295612 and the image build of Docker run 48886188407 failed at their
+    first try, because `packages.microsoft.com` refused the machine GitHub lends for a run (the runner). That machine comes with Microsoft's package source. Nothing here installs from
+    it, but `apt-get update` asks every source it knows and fails when one refuses.
+- **Decision — seven parts.** The unit and integration tests run in thirds (`npm test -- --shard=1/3` to `3/3`) and the accessibility suite
+  in halves (`npm run test:a11y -- --shard=1/2` and `2/2`). Every test still runs, once. Each half keeps what the checker axe found under a name of its
+  own, because two parts of one run may not store under one name. «Session gate» keeps its name and its code, so `main`'s ruleset stays as it
+  is. D-161 left the accessibility suite whole because its report is one run; the committed report is recorded from a whole run in the
+  development container, so the halves on GitHub do not change it.
+- **Decision — Microsoft's package source is taken out first** in the two workflows that install Ubuntu packages (`ci.yml` and
+  `docker.yml`). The files are found by the address in them, so a new name or format does not matter, and the step passes when there is none.
+- **Rejected:**
+  - *Four parts for the tests, or three for the accessibility suite.* The split is by the number of files, not by time. The accessibility
+    suite in three parts would give one part almost twice the others' time, so little would be gained for one more machine.
+  - *Trying `apt-get update` again when it fails.* It hides the source that is not needed, and waits for it each time.
+- **Consequences:** the expected wait is 18 to 24 minutes, calculated from how long each test file took. The first run's times go into the
+  next `PROGRESS.md` entry. Each part sets itself up (about 2 minutes), so a run uses about 4 minutes more of GitHub's machines. A test that
+  passed only because another ran before it in the same part can now fail, and is then repaired. A slow or silent Ubuntu server still stops
+  a run.
+- **Test:** `tools/doc-lint/test/ciGateParts.test.mjs` (the seven parts, how the tests are divided, the two reports, and that no part is left out and no failure passed over) and
+  `tools/doc-lint/test/ciPackageSources.test.mjs`, which runs the step's own command on a folder made for the test.
