@@ -28,7 +28,8 @@ npm run a11y:report -- --run                       # run the suite (needs npm ru
 npx vitest run tools/a11y-report                   # the [UD-040] tests
 ```
 
-To record a run by hand (CI's `a11y-report` artefact holds the axe lines; add Vitest's JSON report):
+To record a run by hand (on GitHub the suite runs in two halves, whose axe lines are kept as `a11y-report-1` and
+`a11y-report-2`; neither is a whole run, so neither can be recorded):
 
 ```bash
 dir=$(mktemp -d)   # a new, empty folder: the suite appends to axe-reports.jsonl, so an old file would count twice
