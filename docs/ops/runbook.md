@@ -20,7 +20,7 @@ Hosting is open: HVL on its own servers or Sikt, both in the EEA (Q5, `DATA-004`
 | One or more application nodes running the image (Docker, Kubernetes or OpenShift) | The full load test on a node like production decides the size (section 8); the smoke here ran on 4 CPUs with every service on the same machine | `NFR-001`, `NFR-007` |
 | A custom seccomp profile for the app container (`deploy/seccomp/chromium-sandbox.seccomp`: Docker's default plus one rule) | If the runtime cannot take one, the PDF export needs a renderer container of its own, never `--no-sandbox` | D-096, D-110 |
 | PostgreSQL 16 in the EEA, with TLS that checks the server (`sslmode=verify-full`) | Three roles from [database-roles.md](database-roles.md); its own backups if managed | `DATA-004`, `DATA-010` |
-| Redis 7 in the EEA over TLS (`rediss://`) | Sessions, rate limits, locks, caches and the courses' learner counts; not backed up: losing it logs everyone out, and the counts come back with the next launches | `DATA-004` |
+| Redis 7 (7.2 or 7.4) in the EEA over TLS (`rediss://`) | Sessions, rate limits, locks, caches and the courses' learner counts; not backed up: losing it logs everyone out, and the counts come back with the next launches | `DATA-004` |
 | S3-compatible storage in the EEA over https | Two buckets with plain names: content, and temporary with a 1-day lifecycle rule; no public access. The temporary bucket holds every file uploaded in the editor, and the files of every imported `.h5p` package, for twelve hours, also after a save has copied them to the content bucket (D-233), so plan room there for what all authors upload and import in twelve hours. The content bucket also keeps the files that saves removed from activities in the last 26 hours, for one activity at most 200 MB of them (D-235). The server reads a stored file in pieces, so the storage must answer a read of a part of an object (a `Range` request) with status 206 and a `Content-Range`, give the same ETag (the storage's mark for one version of an object) for every part of one object, not send the whole object's checksum with a part, and refuse such a read of an object without bytes with status 416. Read one large uploaded file through the service once before it opens (section 9) | `DATA-004`, D-109, D-228 |
 | Two DNS names with TLS certificates: the tool (`PUBLIC_BASE_URL`) and its files origin (`files.<host>`, `FILES_BASE_URL`) | Both reach the same app; another registrable domain for files isolates more (D-110) | `SEC-004` |
 | A reverse proxy in front | TLS; an access log without the query string; for each client address, a limit on requests to login, launch and uploads and a limit on open connections to the files origin; `X-Request-Id`; compression of scripts and styles | section 9 |
@@ -520,6 +520,8 @@ Tick every line before the first learner, and again after a change of hosting:
       `GET /api/docs` answers 404 (it exists only outside production).
 - [ ] `DEBUG` and `NODE_DEBUG` are unset (production refuses to start with either: their output goes around the
       logger).
+- [ ] `NODE_TLS_REJECT_UNAUTHORIZED` is unset (`0` turns off the certificate check of every connection the server makes);
+      an internal certificate authority goes in `NODE_EXTRA_CA_CERTS`.
 - [ ] `HSTS_INCLUDE_SUBDOMAINS` stays `false` until IT has confirmed that every name under the server's host name
       is served over https only; then set it to `true` (browsers keep the rule for a year).
 - [ ] Every key and secret is new and random (section 4), stored only in the secret store, and `PSEUDONYM_SECRETS`
@@ -530,6 +532,9 @@ Tick every line before the first learner, and again after a change of hosting:
       `FILES_BASE_URL` are `https`.
 - [ ] The database, Redis and the storage are in the EEA; the start-up line `deployment locations` names the
       expected hosts and region (`DATA-004`).
+- [ ] The database, Redis, both buckets and every copy of the backup are encrypted at rest. Whoever runs each of them
+      has confirmed it: the server checks that its connections are encrypted, but cannot see whether a disk is
+      (`DATA-004`).
 - [ ] `S3_CONTENT_BUCKET` and `S3_TEMPORARY_BUCKET` are plain bucket names (never an access point or Outposts ARN),
       without public access; the temporary bucket has a 1-day lifecycle rule.
 - [ ] No AWS config file is mounted, and `AWS_ENDPOINT_URL_S3` and `AWS_ENDPOINT_URL` are unset.
@@ -538,6 +543,15 @@ Tick every line before the first learner, and again after a change of hosting:
       line and no `a stored file changed while it was read` line from it (D-228). If either line appears, large
       files are cut for readers: do not open the service, and settle with the storage's operator which point of
       section 1 it does not meet.
+- [ ] One upload and one deletion went through against the production storage: an author uploaded a picture to an
+      activity, saved, removed the picture and saved again. At least 26 hours later the log line `removed file clean-up
+      done` has counted it under `deleted` with `failed: 0`, and the object is gone from the content bucket (section 7).
+      A storage that refuses to delete stops nobody's work, so only the log would tell.
+- [ ] A file just under 50 MB, the largest the service takes, was uploaded in the editor through the reverse proxy from
+      an ordinary network. The proxy must let a request of that size through, with some room for the form around the
+      file, and give it enough time: the server itself allows one request up to five minutes to arrive (Node.js's own
+      limit), and answers only when the file is scanned and stored. nginx, for example, takes 1 MB and waits
+      60 seconds for an answer unless it is told otherwise.
 - [ ] The reverse proxy has two limits for each client address, both with room for the many people who can share one
       campus address: how many requests it may send to login, launch and uploads (`/auth/feide/*`, `/lti/*`, `/h5p/ajax`; the app's own limits are only a backstop, threat model T-111), and how many connections it may hold
       open to the files origin, which keeps one address from using the connections and memory that everyone shares
@@ -556,6 +570,14 @@ Tick every line before the first learner, and again after a change of hosting:
       separate registrable domain if HVL prefers, Q5); the proxy sends both host names to the same server and passes
       `Host` on, and behind `TRUST_PROXY` it sets `X-Forwarded-Host` itself rather than forwarding the client's;
       people open the app at exactly `PUBLIC_BASE_URL`, the one origin the files origin allows (CORS). Every uploaded file, in the player and the editor alike, comes from the files origin (D-153).
+- [ ] The linking of a teacher's Canvas and Feide accounts is on (`"feideLinking": true` on the platform's entry in
+      `LTI_PLATFORMS`), and it was turned on only after a launch in the test Canvas had shown that Canvas sends the
+      teacher's Feide ID (Q4, D-063; step G1 of [canvas-acceptance.md](../handoff/canvas-acceptance.md)). While it is
+      off, nothing a teacher makes in the portal reaches the list in Canvas.
+- [ ] One real Panopto video (HVL's video service) played in an «Interaktiv video» (Interactive Video) that a test
+      student opened from Canvas, and it is written down whether the student had to sign in to Panopto inside the frame
+      (Q39). `EXTERNAL_MEDIA_ORIGINS` names HVL's Panopto address: while it is empty, no video from outside plays.
+      `CAPTIONED_MEDIA_ORIGINS` names it too only if every video there has captions.
 - [ ] ClamAV: `CLAMAV_HOST` is set, `CLAMAV_TLS=true` unless clamd is on the loopback (its TLS proxy presents the
       certificate for `CLAMAV_HOST` without SNI), no `CLAMSCAN_*` or `CLAMDSCAN_*` variable is set; clamd has
       `AlertExceedsMax yes` and `AlertEncrypted yes` (required: without them clamd answers "clean" for files it did

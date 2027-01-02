@@ -1,96 +1,20 @@
 /**
  * Tests for the script that takes only the removed item's row off a list of H5P's editor (src/editorListRows.js), in a
- * simulated document (jsdom) with a stand-in that draws and removes rows the way the pinned H5P editor does: each row
- * listens for `removedItem` and leaves when its own place equals the removed place. The rows on the page match the
- * list's items after a removal by index, after all items are removed and after another widget drew the list; a list
+ * simulated document (jsdom) with a stand-in (./support/editorListStandIn.ts) that draws and removes rows the way the
+ * pinned H5P editor does: each row listens for `removedItem` and leaves when its own place equals the removed place.
+ * The rows on the page match the list's items after a removal by index, after all items are removed and after another
+ * widget drew the list; the focus
+ * goes to the next row's button when the removed row held it, and stays where it is when it stood elsewhere; a list
  * inside a row and a listener of someone else's are left alone; an H5P editor that has repaired the fault itself still
  * works, and a document without H5P's editor is left as it is. Real H5P in Chromium:
  * apps/server/test/h5p/editorListRows.browser.int.test.ts.
  *
- * Spec: H5P-009
+ * Spec: H5P-009, UD-006
  */
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
-import { codeOf, repairScript } from './support/repairDocument.js';
-
-const SCRIPT = repairScript('editorListRows.js');
-
-type Listener = (event: { data: number }) => void;
-interface StandInList {
-  items: string[];
-  on(listener: Listener): void;
-  removeItem(index: number): void;
-}
-interface StandInEditor {
-  container?: Element;
-}
-type ListEditorClass = new (list: StandInList) => StandInEditor;
-interface EditorWindow {
-  document: Document;
-  H5PEditor?: { ListEditor: ListEditorClass };
-}
-
-/** H5P's own removal of rows: `pinned` as the pinned editor has it, `repaired` with one listener for the whole list. */
-const ROWS = {
-  pinned: `items.forEach(function (text) {
-    var row = addRow(text);
-    list.on(function (event) {
-      if (event.data !== Array.from(ul.children).indexOf(row)) return;
-      row.remove();
-    });
-  });`,
-  repaired: `items.forEach(addRow);
-  list.on(function (event) { ul.children[event.data].remove(); });`,
-};
-
-/** H5P's list and list editor, cut to what a removal touches. */
-const h5p = (rows: string) => `
-window.List = function List(id, items) {
-  var list = this, listeners = [];
-  list.items = items;
-  list.getId = function () { return id; };
-  list.on = function (listener) { listeners.push(listener); };
-  list.removeItem = function (index) {
-    if (!(index in items)) throw new Error('no such item');
-    items.splice(index, 1);
-    listeners.slice().forEach(function (listener) { listener({ data: index }); });
-  };
-  list.removeAllItems = function () { while (items.length) list.removeItem(0); };
-};
-window.H5PEditor = { ListEditor: function ListEditor(list) {
-  var items = list.items, ul = document.createElement('ul');
-  ul.id = list.getId();
-  function addRow(text) {
-    var row = document.createElement('li');
-    row.textContent = text;
-    ul.append(row);
-    return row;
-  }
-  ${rows}
-  this.appendTo = function (container) { this.container = container; container.append(document.createElement('div'), ul); };
-  this.remove = function () { ul.remove(); };
-} };`;
-
-/** Opens a document with the stand-in and the script, and draws one list of four items in it. */
-function openList(rows: keyof typeof ROWS) {
-  const dom = new JSDOM('<!doctype html><body><div id="field"></div></body>', {
-    runScripts: 'outside-only',
-    virtualConsole: new VirtualConsole(),
-  });
-  dom.window.eval(h5p(ROWS[rows]));
-  dom.window.eval(SCRIPT);
-  dom.window.eval(`
-    window.list = new List('answers', ['A', 'B', 'C', 'D']);
-    window.draw = function () {
-      window.widget = new H5PEditor.ListEditor(list);
-      widget.appendTo(document.getElementById('field'));
-    };
-    draw();`);
-  const { document } = dom.window;
-  const shown = () => [...document.querySelectorAll('#answers > li')].map((row) => row.textContent);
-  const run = (code: string): unknown => dom.window.eval(code);
-  return { shown, run, items: () => run('list.items') as string[] };
-}
+import { openList, SCRIPT, type EditorWindow } from './support/editorListStandIn.js';
+import { codeOf } from './support/repairDocument.js';
 
 describe('[H5P-009] the script that takes only the removed row off a list of H5P’s editor', () => {
   it.each([
@@ -133,6 +57,46 @@ describe('[H5P-009] the script that takes only the removed row off a list of H5P
     expect(run('seen')).toEqual([0]);
     expect(before).toBe(3);
     expect(shown()).toEqual(['B', 'Cyz', 'D']);
+  });
+
+  it.each([
+    ['the row that took its place', 1, 'C'],
+    ['the row before it, when it was the last', 3, 'C'],
+  ])('[H5P-009][UD-006] moves the focus from a removed row to the button of %s', (_where, index, name) => {
+    // Arrange: the author pressed the row's own button, so the focus is on it
+    const { run } = openList('pinned');
+    run(`document.querySelectorAll('#answers > li .remove')[${index}].focus()`);
+    // Act
+    run(`list.removeItem(${index})`);
+    // Assert
+    expect(run('document.activeElement.className')).toBe('remove');
+    expect(run(`document.activeElement.closest('li').textContent`)).toBe(name);
+  });
+
+  it('[H5P-009][UD-006] moves the focus to the button that adds a row when the only row goes', () => {
+    // Arrange
+    const { run } = openList('pinned');
+    run(`list.removeItem(3); list.removeItem(2); list.removeItem(1);
+      document.querySelector('#answers > li .remove').focus();`);
+    // Act
+    run('list.removeItem(0)');
+    // Assert
+    expect(run('document.activeElement.id')).toBe('add-to-answers');
+  });
+
+  it('[H5P-009][UD-006] leaves the focus alone when it stands outside the removed row', () => {
+    // Arrange
+    const { run } = openList('pinned');
+    const focused = () =>
+      run(`document.activeElement.closest('li')?.textContent ?? document.activeElement.id`);
+    run(`document.querySelector('#answers > li:nth-child(3) .remove').focus()`);
+    // Act
+    run('list.removeItem(0)');
+    const inAnotherRow = focused();
+    run(`document.getElementById('add-to-answers').focus(); list.removeItem(0)`);
+    // Assert
+    expect(inAnotherRow).toBe('C');
+    expect(focused()).toBe('add-to-answers');
   });
 
   it('[H5P-009] puts no empty row in the list when no row follows the removed one', () => {

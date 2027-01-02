@@ -199,4 +199,5 @@ else with Docker through a builder of your own too: a test build on the default 
 the image's layers on disk after the image is removed. The image is about
 2.8 GB (2 776 MB measured) and a run needs about 8 GB free at its peak (image, its builder's cache and the stack);
 the smoke prints the free space before, at the peak and after, and a passing run takes about 3.5 minutes here. Never run
-`docker system prune` or `docker builder prune -af` there: they remove other sessions' images and cache.
+`docker system prune` or `docker builder prune -af` there: they remove other sessions' images and cache. The image's
+size above was measured in early November 2026, and its Chromium and packages have been updated since.

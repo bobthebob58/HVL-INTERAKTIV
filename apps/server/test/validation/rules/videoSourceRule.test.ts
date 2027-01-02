@@ -172,7 +172,7 @@ describe('V-VID-SOURCE', () => {
     // Assert
     expect(youtube).toMatchObject({ severity: 'error', requirement: 'DATA-011' });
     expect(youtube?.message).toContain(
-      'Videoen ligg på YouTube. HVL bruker ikkje YouTube i undervisinga, og HVL Interaktiv spelar ikkje av video derifrå.',
+      'Videoen ligg på YouTube. HVL bruker ikkje YouTube i undervisninga, og HVL Interaktiv spelar ikkje av video derifrå.',
     );
     expect(youtube?.message).toContain('Legg videoen i Panopto og lim inn lenkja.');
     expect(other?.message).toContain('video.example.org');

@@ -142,7 +142,7 @@ their skeleton holds (`ea-diagnose`, a single question, has none).
 | `fa-hotspots` | Visuell gjennomgang | ImageHotspots | Forarbeid | 20 / 10 | Five numbered hotspots in reading order; the author adds the image and its alternative text |
 | `ea-diagnose` | Misoppfatningssjekk | MultiChoice | Forarbeid or Etterarbeid | 10 / 3 | One question with four options; each wrong option names the misconception it stands for, and its feedback explains it |
 | `uv-case` | Profesjonelt dilemma | BranchingScenario | Mellomarbeid | 60 / 20 | Three decisions, «Prøv avgjerda på nytt» after a choice that leads astray, two endings. Spec 04 says "endings scored for reflection, not judgement": the draft gives every ending the same score, so the score shows that the case was worked through, not which way the student chose. Is that ALU's intent? |
-| `uv-module` | Studiemodul | InteractiveBook | Mellomarbeid | 90 / 45 | Three chapters of at most 1 000 words, each ending with a check of three questions (a QuestionSet of three MultiChoice), and the book's summary page; chapter titles are guidance too, since students see them as headings |
+| `uv-module` | Studiemodul | InteractiveBook | Mellomarbeid | 90 / 45 | Three chapters of at most 1 000 words, each ending with a check of three questions (a QuestionSet of three MultiChoice), and the book's summary page, which has no «Start på nytt» (Restart): H5P's button fails in a book with several question sets, so a student can retry each question until its check is finished, but not a finished check (D-245); chapter titles are guidance too, since students see them as headings |
 | `uv-column` | Fokusert arbeidsøkt | Column | Mellomarbeid | 20 / 10 | An introduction and two tasks (Blanks, MultiChoice); the guidance reminds the author to keep to three tasks |
 | `ea-retrieval` | Repetisjonssett | QuestionSet | Etterarbeid | 45 / 15 | Ten MultiChoice questions on one concept, from definition to transfer, each option with its own feedback. The pass mark is 80 %: it chooses the overall feedback and the xAPI "success", while retry and «Vis svar» stay on. Is 80 % right, and is the feedback text for each score range? |
 | `ea-terms` | Fagomgrep i kontekst | DragText or Blanks | Etterarbeid | 15 / 5 | One paragraph with six term slots (spec 04 says 6–8; the guidance tells the author they may add up to eight); the author chooses dragging or typing the words |
@@ -155,7 +155,7 @@ their skeleton holds (`ea-diagnose`, a single question, has none).
   students see before they start.
 - Is the guidance in each `⟦…⟧` clear enough for a teacher who has not read the guide?
 - The formative settings are fixed in every skeleton (`PROD-009`): retry and «Vis svar» on, no time limits, a pass
-  mark that is information only. Every Blanks task is not case-sensitive. «Godta mindre skrivefeil» accepts an
+  mark that is information only. The one exception is the restart button of the book in `uv-module` (§6.1). Every Blanks task is not case-sensitive. «Godta mindre skrivefeil» accepts an
   answer one edit away from a solution longer than three characters, and that includes one wrong or swapped digit:
   «125» and «1,25» both pass for «12,5». So `uv-column`, whose example is a dosage calculation, matches exactly, and
   its guidance says how to accept both «12,5» and «12.5»; `ea-terms` accepts small typos, as spec 04 asks; `fa-video`
@@ -323,12 +323,14 @@ several tasks into one activity, and gives two pieces of advice and two definiti
 Canvas does, which files can be brought in) were written from the code and read against it by independent readers in
 three rounds; tests hold the names the page quotes, the size limit it gives, the form of a version, that every text is on
 the page and that the sentences on what the service does not do are there, not that each sentence is true. **The advice below is a draft for ALU to confirm, correct or reject.**
+The three points on personal data were added later (D-244); they have not been through those three rounds.
 
 | Text on the page (Nynorsk heading) | Keys | Questions |
 |---|---|---|
 | «Kva type passar til kva?»: one or two sentences per content type, on what it is and what it suits («Passar til …») | `help.typesIntro`, `help.type.*` (ten texts) | Is each purpose right for teaching at HVL? Is the order right (from one task to many)? Is «Interaktiv video … passar til forarbeid» too narrow? |
 | «Vil du setje saman fleire oppgåver?»: when to pick Interaktiv bok, Kolonne, Spørsmålssett or Kurspresentasjon | `help.combineIntro`, `help.combine.*` (four texts), `help.combineMore` | Is the rule of thumb right (much material: Interaktiv bok; little: Kolonne; questions only: Spørsmålssett; slides: Kurspresentasjon)? |
 | «Gode råd når du lagar oppgåver»: «Feil er læring» (answer options that show common misunderstandings, feedback on each option) and «Hald oppgåvene små» | `help.adviceHeading`, `help.advice.*` | Are these the two pieces of advice ALU wants first? Is the wording ALU's own? Should a source be named? |
+| «Ta vare på personvernet» (protect people's privacy): no tasks where the student must write names or details about themselves or others; no scenarios that ask about the students' own private matters, with the reason that the choices in a Forgreina scenario (Branching Scenario) are stored under a code instead of the name; only pictures, sound and video of people who have agreed, with the reminder that colleagues can copy an activity in the content bank. **Also for the data protection officer:** the proposal to accept three risks rests on it (R30, R31 and R43 in `docs/privacy/DPIA-INPUT.md` §12); the officer decides | `help.privacyHeading`, `help.privacyAdvice.*` (three texts) | Is this the advice ALU and the officer want to give? Are the examples right (a patient; health, belief, political views)? Is anything missing, such as consent in writing for pictures of pupils? |
 | «To omgrep»: «Asynkron undervisning» and «Formativ vurdering (undervegsvurdering)» | `help.termsHeading`, `help.term.*` | Are the definitions the ones ALU uses? Should «formativ vurdering» or «undervegsvurdering» stand first? |
 
 **Where:** `apps/web/src/i18n/locales/{nn,nb,en}.json`, under `help`. The names of the content types come from
@@ -343,8 +345,9 @@ type as the editor's list does where that name differs (in English, «Page» for
 `apps/server/test/web/helpPageNames.test.ts`); the purpose of «Bilete med klikkpunkt» keeps that the type gives no
 points (`apps/web/test/features/HelpTextsShown.test.ts`); and two headings are quoted by other tests in Nynorsk, «Kva type
 passar til kva?» (`apps/web/test/features/NewActivityView.test.tsx`) and «Vil du setje saman fleire oppgåver?»
-(`apps/server/test/web/helpPage.browser.int.test.ts`), so a new wording of either changes that test too. Any other
-change of wording needs no change of test.
+(`apps/server/test/web/helpPage.browser.int.test.ts`), so a new wording of either changes that test too. `apps/web/test/features/HelpPrivacyAdvice.test.tsx`
+holds a few words of each of the three points on personal data, in each language, and that the second names «Forgreina
+scenario» by the app's name. Any other change of wording needs no change of test.
 
 ## 10. Checklist and outcome
 

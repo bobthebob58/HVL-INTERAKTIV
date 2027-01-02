@@ -13,13 +13,16 @@
  *     (./deepLinkRequest.ts); anything else is 403.
  *   - The list is read as the page reads it (own and co-authored, archived left out, no-score reasons on a graded
  *     placement) and answered as `{ "html": "<div id=\"deep-link-list\">…</div>" }`.
+ *   - An empty list asks whether the accounts are joined, as the page does, so both give the same text (D-244).
  *   - The answer is `no-store` with `Referrer-Policy: no-referrer`, like every LTI page and API answer.
- * Collaborators: ./deepLinkRequest.ts, ./deepLinkActivities.ts, ../pages/deepLinkPickerList.ts,
- *   ../http/ltiPageHeaders.ts, ./deepLinkRoutes.ts (mounts it), ../pages/client/deepLinkRefresh.js (asks for it).
- * Tests: apps/server/test/lti/deepLinking/deepLinkList.int.test.ts
+ * Collaborators: ./deepLinkRequest.ts, ./deepLinkActivities.ts, ./deepLinkCreateOffer.ts,
+ *   ../pages/deepLinkPickerList.ts, ../http/ltiPageHeaders.ts, ./deepLinkRoutes.ts (mounts it), ../pages/client/deepLinkRefresh.js (asks for it).
+ * Tests: apps/server/test/lti/deepLinking/deepLinkList.int.test.ts,
+ *   apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts
  */
 import { Router } from 'express';
 import { authError } from '../../http/authErrors.js';
+import { helpLinkFor } from '../../http/pages/helpLink.js';
 import { setLtiPageLocale } from '../http/ltiErrorPages.js';
 import { ltiPageCsp, setLtiPageHeaders } from '../http/ltiPageHeaders.js';
 import type { ResolvedLtik } from '../ltikPrincipal.js';
@@ -27,6 +30,7 @@ import { pickerListRegion } from '../pages/deepLinkPickerList.js';
 import { DEEP_LINK_LIST_PATH } from '../pages/deepLinkPickerPage.js';
 import type { Database } from '../../infra/prismaClient.js';
 import { listPickerActivities } from './deepLinkActivities.js';
+import { createOfferFor } from './deepLinkCreateOffer.js';
 import { bearerOf, deepLinkRequestOf } from './deepLinkRequest.js';
 
 /** What the list route needs. */
@@ -35,11 +39,13 @@ export interface DeepLinkListRouteDeps {
   /** Resolves the request's ltik into its launch (../ltikPrincipal.ts). */
   readonly resolveLtik: (ltik: string) => Promise<ResolvedLtik>;
   readonly canvasOrigins: readonly string[];
+  /** Whether a platform links Feide accounts (../linkingPlatforms.ts), for the text of an empty list. */
+  readonly linksFeide: (issuer: string, clientId: string) => boolean;
 }
 
 /**
  * Builds the list route.
- * @param deps - Database, ltik resolver and Canvas origins.
+ * @param deps - Database, ltik resolver, Canvas origins and the Feide linking check.
  * @returns A router to mount at `/`.
  */
 export function deepLinkListRoute(deps: DeepLinkListRouteDeps): Router {
@@ -56,8 +62,13 @@ export function deepLinkListRoute(deps: DeepLinkListRouteDeps): Router {
     const graded = request.placement === 'assignment_selection';
     const activities = await listPickerActivities(deps.db, userId, { graded });
     const multiple = request.settings.accept_multiple === true;
+    // WHY: only the text of an empty list depends on it, so a list with activities costs no extra database read.
+    const offer =
+      activities.length === 0
+        ? await createOfferFor({ ...deps, webAppRuns: !!helpLinkFor(res, 'canvas') }, resolved)
+        : undefined;
     setLtiPageHeaders(res, ltiPageCsp(deps.canvasOrigins));
-    res.json({ html: pickerListRegion({ locale, activities, multiple }).value });
+    res.json({ html: pickerListRegion({ locale, activities, multiple, joined: offer?.joined }).value });
   });
   return router;
 }

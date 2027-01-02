@@ -17,19 +17,22 @@
  *   - Nothing else is judged here: no sub-content is refused, so an activity that was allowed to be stored
  *     still plays.
  *   - A piece whose `library` cannot be read as a name is emptied (./unreadablePiece.ts, D-223): the walk cannot
- *     enter it, so its content would otherwise reach the page unfitted. Question Set passes over an entry
- *     without a name; the players of Column and Course Presentation stop on any such piece, and Interactive
- *     Book's on such a chapter that holds content, so emptying or removing it also lets the activity start. A
- *     Course Presentation element whose piece is removed is, to H5P, a link to another slide.
+ *     enter it, so its content would otherwise reach the page unfitted. The players of Column and Course
+ *     Presentation stop on any such piece, and Interactive Book's on such a chapter that holds content, so emptying
+ *     or removing it also lets the activity start. A Course Presentation element whose piece is removed is, to
+ *     H5P, a link to another slide.
+ *   - A Question Set's questions, wherever the set lies in the activity, hold no entry without a content type
+ *     (./emptyQuestions.ts, D-245): with one, H5P's result page stops with a script error.
  *   - A row the walker cannot read as its semantics describe fails the render with 400 `hvl:invalid-params`
  *     (./paramsWalker.ts); the editor's save never stores such a row.
  *   - The stored row is not changed; the model handed on is a copy.
- * Collaborators: ./semanticsConformance.ts, ./lumiTextSanitizer.ts, ./paramsWalker.ts, ../H5pPlayerFactory.ts (installs it),
- *   ../../http/routes/playerRoutes.ts (renders the model).
+ * Collaborators: ./semanticsConformance.ts, ./lumiTextSanitizer.ts, ./paramsWalker.ts, ./emptyQuestions.ts,
+ *   ../H5pPlayerFactory.ts (installs it), ../../http/routes/playerRoutes.ts (renders the model).
  * Tests: apps/server/test/h5p/semantics/playedParams.test.ts, apps/server/test/h5p/semantics/playedParams.int.test.ts,
- *   apps/server/test/h5p/semantics/unreadablePieceShown.test.ts
+ *   apps/server/test/h5p/semantics/unreadablePieceShown.test.ts, apps/server/test/h5p/semantics/emptyQuestions.test.ts
  */
 import { LibraryName, type H5PPlayer, type IPlayerModel } from '@lumieducation/h5p-server';
+import { leaveOutEmptyQuestions } from './emptyQuestions.js';
 import { isPlainTextField, plainText } from './lumiTextSanitizer.js';
 import { walkParams, type ParamsVisit, type SemanticsLookup } from './paramsWalker.js';
 import { semanticsConformance } from './semanticsConformance.js';
@@ -67,12 +70,18 @@ async function fittedJson(
   const main = LibraryName.fromUberName(library, { useWhitespace: true });
   const conformance = semanticsConformance();
   let cleaned = 0;
+  const pieces = [{ library: library as unknown, params: params as unknown }];
   const visit = (one: ParamsVisit): void | 'skip' => {
     if (madePlain(one)) cleaned += 1;
+    if (one.semantics.type === 'library' && isObject(one.value))
+      pieces.push({ library: one.value.library, params: one.value.params });
     return conformance.visit(one) as void | 'skip';
   };
   await walkParams(params, main, getSemantics, visit, conformance.onFields);
-  return conformance.apply() + cleaned === 0 ? jsonContent : JSON.stringify(params);
+  const fixed = conformance.apply();
+  // WHY: after the fitting, which still has every entry to fit in its place.
+  const leftOut = pieces.reduce((sum, piece) => sum + leaveOutEmptyQuestions(piece.library, piece.params), 0);
+  return fixed + cleaned + leftOut === 0 ? jsonContent : JSON.stringify(params);
 }
 
 /**

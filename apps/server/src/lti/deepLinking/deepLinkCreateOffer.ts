@@ -12,7 +12,7 @@
  *   - No offer unless the launch's issuer and client ID link Feide accounts (`platformLinksFeide`, the same check
  *     the linker makes) and the web app runs; then the database is not asked at all.
  *   - «Joined» means the account has a Feide identity; the count reads no personal data.
- * Collaborators: ./deepLinkRoutes.ts, ../linkingPlatforms.ts, ../pages/deepLinkCreateBox.ts.
+ * Collaborators: ./deepLinkRoutes.ts, ./deepLinkListRoute.ts, ../linkingPlatforms.ts, ../pages/deepLinkCreateBox.ts.
  * Tests: apps/server/test/lti/deepLinking/deepLinkCreateOffer.test.ts,
  *   apps/server/test/lti/deepLinking/deepLinkCreateOffer.int.test.ts
  */

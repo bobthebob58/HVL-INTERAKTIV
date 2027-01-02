@@ -26,6 +26,7 @@ import { jsonLines, runServerCli } from '../test/support/serverCli.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { answerMultiChoiceRight, recordBridgePosts, startedPlayer } from './support/gradeBridgeFlow.js';
 import { operationsEnv, seedEndedYear, seedOperator } from './support/learnerRightsSeed.js';
+import { openCourse } from './support/launchHop.js';
 
 /** A chosen MultiChoice option, as H5P marks it. */
 const CHOSEN = '.h5p-answer[aria-checked="true"]';
@@ -79,7 +80,7 @@ describeWithRealWebApp(
       const playOnce = async (context: BrowserContext) => {
         const page = await context.newPage();
         const posts = recordBridgePosts(page);
-        await page.goto(app.tb.mock.canvas.coursePageUrl(launch()));
+        await openCourse(page, app.tb.mock.canvas, launch());
         return { posts, player: await startedPlayer(page, '/lti/play') };
       };
       const first = await browser.newContext();

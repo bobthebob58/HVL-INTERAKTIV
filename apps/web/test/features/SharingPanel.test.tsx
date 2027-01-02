@@ -1,5 +1,6 @@
 /**
- * Tests for the **Deling** tab as a whole: its headings in order, saving the visibility (and a student author's
+ * Tests for the **Deling** tab as a whole: its headings in order, what the choice of who can find the activity does
+ * not change for students in Canvas, saving the visibility (and a student author's
  * refusal, which a second press shows as a new alert), and «Lag ein kopi», which copies the activity and opens the
  * copy's Rediger tab.
  *
@@ -10,6 +11,8 @@ import type { ContentDetail } from '@hvl-interaktiv/api-contract';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SharingPanel } from '../../src/features/sharing/SharingPanel';
+import { LocaleProvider } from '../../src/i18n/LocaleContext';
+import { t, type Locale } from '../../src/i18n/translate';
 import { errorBody, fakeFetch, type FakeRoutes } from '../support/fakeFetch';
 import { DETAIL, ID } from './learningDesignFixtures';
 
@@ -22,12 +25,14 @@ const routes = (extra: FakeRoutes = {}): FakeRoutes => ({
   [`GET /api/content/${ID}/bank`]: { status: 200, body: { listedAt: null, eligible: false } },
   ...extra,
 });
-const show = (detail: ContentDetail = DETAIL) => {
+const show = (detail: ContentDetail = DETAIL, locale: Locale = 'nn') => {
   const reloadDetail = vi.fn(async () => undefined);
   const navigate = vi.fn();
   const announce = vi.fn();
   render(
-    <SharingPanel detail={detail} announce={announce} reloadDetail={reloadDetail} navigate={navigate} />,
+    <LocaleProvider locale={locale}>
+      <SharingPanel detail={detail} announce={announce} reloadDetail={reloadDetail} navigate={navigate} />
+    </LocaleProvider>,
   );
   return { reloadDetail, navigate, announce };
 };
@@ -50,6 +55,24 @@ describe('[PROD-007] the Deling tab', () => {
     ]);
     expect(screen.getByRole('group', { name: 'Kven kan finne aktiviteten' })).toBeTruthy();
   });
+
+  it.each([
+    ['nn', /frå Canvas, kan gjere han uansett kva du vel her, så lenge han er publisert/],
+    ['nb', /fra Canvas, kan gjøre den uansett hva du velger her, så lenge den er publisert/],
+    ['en', /from Canvas can do it whatever you choose here, as long as it is published/],
+  ] as const)(
+    '[PROD-006] in %s: the choice says that it does not shut out students in Canvas',
+    (locale, says) => {
+      // Arrange
+      fakeFetch(routes());
+      // Act
+      show(DETAIL, locale);
+      // Assert
+      const hint = screen.getByRole('group', { name: t('sharing.visibilityLegend', locale) });
+      const described = document.getElementById(hint.getAttribute('aria-describedby') ?? '');
+      expect(described?.textContent).toMatch(says);
+    },
+  );
 
   it('[PROD-006] saves the chosen visibility with the button, announces it and loads the activity again', async () => {
     // Arrange

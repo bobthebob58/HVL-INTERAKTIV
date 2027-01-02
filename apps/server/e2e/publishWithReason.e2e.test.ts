@@ -124,7 +124,8 @@ describeWithRealWebApp('[PROD-003] publishing despite a validator error, with a 
       await expect.poll(() => dialog.count(), { timeout: 15_000 }).toBe(0);
       await page.getByRole('status').getByText('Aktiviteten er publisert.', { exact: true }).waitFor();
       const statusBadge = page.getByRole('list', { name: 'Om aktiviteten' }).getByRole('listitem').first();
-      await expect.poll(() => statusBadge.textContent()).toBe('✓ Publisert');
+      // WHY: the badge changes when the page has asked for the activity again, after the publish was announced (D-213).
+      await expect.poll(() => statusBadge.textContent(), { timeout: 15_000 }).toBe('✓ Publisert');
       await page.getByText(`Grunngjeve: «${REASON}».`, { exact: false }).waitFor();
       const unpublishOffered = await page.getByRole('button', { name: 'Gjer om til utkast' }).count();
       return {

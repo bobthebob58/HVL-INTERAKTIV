@@ -25,6 +25,7 @@ import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { startedPlayer } from './support/gradeBridgeFlow.js';
 import { questionSetTexts } from './support/seminarCohort.js';
+import { openCourse } from './support/launchHop.js';
 
 /**
  * A small phone: 320 CSS pixels wide (WCAG 1.4.10's reflow width), touch.
@@ -73,7 +74,7 @@ describeWithRealWebApp('[PROD-008] a student studies on a phone and resumes the 
   it('[UD-008][UD-003][PROD-008][H5P-005][NFR-001] opens in under 3 s, reflows at 320 px, says «Feil:» with the explanation, and resumes at the same point', async () => {
     // Arrange: the student's phone; the mock Canvas page is not under test
     const texts = await questionSetTexts(app, contentId);
-    const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
+    const canvasOrigin = app.tb.mock.canvas.origin;
     const state = () => app.tb.db.h5PUserData.findMany({ where: { contentId, dataType: 'state' } });
     const openOnPhone = async (phone: BrowserContext) => {
       const page = await phone.newPage();
@@ -83,7 +84,7 @@ describeWithRealWebApp('[PROD-008] a student studies on a phone and resumes the 
           m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
       });
       const clicked = Date.now();
-      await page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+      await openCourse(page, app.tb.mock.canvas, launch);
       const player = await startedPlayer(page, '/lti/play');
       return { flow, player, openedInMs: Date.now() - clicked };
     };

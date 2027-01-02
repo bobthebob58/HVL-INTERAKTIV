@@ -3,7 +3,8 @@
  * files load into the texts the editor page carries, and the Nynorsk one keeps a button's visible word in its name
  * (WCAG 2.5.3); no files is no texts and one file alone is a problem; and a text that holds markup, `&`, a quotation
  * mark, a backtick or the wrong placeholders, an `en` with markup and a key that would reach a prototype are refused
- * with their file, line and key; the «add video» dialog names Panopto and invites no YouTube link (D-196). Against
+ * with their file, line and key, except the link in the English of the upload tab's sentence, which HVL's text replaces
+ * without markup; the «add video» dialog names Panopto and invites no YouTube link (D-196). Against
  * the installed editor: ./editorTextsInstalled.test.ts.
  *
  * Spec: H5P-008, H5P-010
@@ -106,6 +107,27 @@ describe('[H5P-008] HVL’s texts for H5P’s editor itself', () => {
     // Assert
     expect(problems).toHaveLength(1);
     expect(problems[0]).toMatch(/^editor-texts\.nn\.yaml:4: core\.uploadSuccess\.en: must not hold < or >/);
+  });
+
+  it('[H5P-008] takes a plain text for the one sentence whose English holds a link, and still refuses markup in it', () => {
+    // Arrange: the upload tab's sentence (D-245)
+    const entry = (own: string) =>
+      `${VALID.nn}  uploadInstructionsContent:\n    en: 'See <a href="https://h5p.org">H5P.org</a>.'\n    nn: '${own}'\n`;
+    // Act
+    const plain = problemsOf(rootWith({ nn: entry('Sjå hjelpesida.'), nb: VALID.nb }));
+    const linked = problemsOf(rootWith({ nn: entry('Sjå <a>hjelpesida</a>.'), nb: VALID.nb }));
+    // Assert
+    expect(plain).toEqual([]);
+    expect(linked).toHaveLength(1);
+    expect(linked[0]).toMatch(
+      /^editor-texts\.nn\.yaml:8: core\.uploadInstructionsContent\.nn: must not hold/,
+    );
+  });
+
+  it('[H5P-008] the upload tab’s sentence points to the help page, in Nynorsk and Bokmål', () => {
+    const texts = loadEditorTexts();
+    expect(texts.nn?.uploadInstructionsContent).toMatch(/^På hjelpesida står det korleis du lastar ned /);
+    expect(texts.nb?.uploadInstructionsContent).toMatch(/^På hjelpesiden står det hvordan du laster ned /);
   });
 
   it('[H5P-008] refuses a key that would reach a prototype, and a key that is not an identifier', () => {

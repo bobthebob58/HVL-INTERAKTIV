@@ -4,7 +4,8 @@
  * editor's language file, skips a key the editor has not loaded as a text and one that reaches a prototype, leaves
  * the content types' texts alone, does nothing without texts or without the editor, and adds no node or handler.
  * For two words H5P writes in its program code (D-171) it adds the type list's search word, and no other key, and
- * names the metadata form's `additionals` group, and no other group.
+ * names the metadata form's `additionals` group, and no other group. The word «Close», which the upload tab asks for
+ * and no language file has, is the editor's own word for closing, also for an English author (D-245).
  * Real H5P in Chromium: apps/server/test/h5p/editorTexts.browser.int.test.ts.
  *
  * Spec: H5P-008
@@ -37,9 +38,14 @@ const GROUP_WIDGET = 'H5PEditor.widgets.group = function (parent, field) { this.
 
 /**
  * An editor frame after `language/nn.js` ran, with the integration object H5P's editor copies from the page. Both are
- * parsed from JSON inside the frame, as the page's data block is, so `__proto__` arrives as a key of its own.
+ * parsed from JSON inside the frame, as the page's data block is, so `__proto__` arrives as a key of its own. `words`
+ * are more of the editor's own words.
  */
-function openFrame(integration: string | undefined, withEditor = true): Frame {
+function openFrame(
+  integration: string | undefined,
+  withEditor = true,
+  words: Record<string, string> = {},
+): Frame {
   const dom = new JSDOM('<!doctype html><html lang="nn"><body></body></html>', {
     runScripts: 'outside-only',
     virtualConsole: new VirtualConsole(),
@@ -50,6 +56,7 @@ function openFrame(integration: string | undefined, withEditor = true): Frame {
   };
   if (integration !== undefined) window.H5PIntegration = window.JSON.parse(integration);
   if (withEditor) window.H5PEditor = window.JSON.parse(EDITOR);
+  if (withEditor) window.eval(`Object.assign(H5PEditor.language.core, ${JSON.stringify(words)})`);
   if (withEditor) window.eval(GROUP_WIDGET);
   window.eval(SCRIPT);
   return window as unknown as Frame;
@@ -118,6 +125,26 @@ describe('[H5P-008] the script that gives H5P’s editor HVL’s texts', () => {
     expect(core.contentTypeSearchCreatePlaceholder).toBe('Søk etter innhaldstypen du vil lage');
     expect(core.collapseAllContent).toBe('Fald saman alt innhald');
     expect(core).not.toHaveProperty('other');
+  });
+
+  it.each([
+    ['an English author, who has no texts of HVL’s', '{}', 'Close'],
+    ['an author with texts', '{"hvlEditorTexts":{"core":{"removeImage":"Fjern bilete"}}}', 'Lukk'],
+    ['an author whose word for closing is HVL’s', '{"hvlEditorTexts":{"core":{"close":"Lat att"}}}', 'Lukk'],
+  ])('[H5P-008] names the upload message’s close button by the editor’s word: %s', (_who, page, close) => {
+    // Act
+    const frame = openFrame(page, true, { close });
+    // Assert
+    const core = frame.H5PEditor!.language.core!;
+    expect(core.Close).toBe(core.close);
+    expect(core.Close).toBe(page.includes('Lat att') ? 'Lat att' : close);
+  });
+
+  it('[H5P-008] leaves a «Close» the editor has itself, and adds none without the editor’s word', () => {
+    expect(openFrame('{}', true, { close: 'Lukk', Close: 'Steng' }).H5PEditor!.language.core!.Close).toBe(
+      'Steng',
+    );
+    expect(openFrame('{}').H5PEditor!.language.core).not.toHaveProperty('Close');
   });
 
   it('[H5P-008] names the metadata form’s `additionals` group, and leaves every other group as given (D-171)', () => {

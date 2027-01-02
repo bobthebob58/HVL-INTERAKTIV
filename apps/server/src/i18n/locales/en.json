@@ -175,7 +175,8 @@
     "introMultiple": "Choose one or more activities to add to Canvas.",
     "legend": "Your activities",
     "draft": "draft – cannot be added until it is published",
-    "empty": "You have no activities yet. Create one in HVL Interaktiv first.",
+    "empty": "There are no activities to choose here.",
+    "emptyOtherAccount": "If you have made activities in HVL Interaktiv outside Canvas, they are not lost, but your Canvas account may not be joined to your Feide account. Ask TeCopp for help.",
     "graded": "Canvas creates an assignment with points for this activity. The points are formative and not exam evidence.",
     "submit": "Add to Canvas",
     "sending": "Sending your choice to Canvas …",
@@ -220,7 +221,7 @@
       "cancel": "Cancel",
       "reset": "Reset progress and save",
       "saveAsCopy": "Save as new version",
-      "saveAsCopyHint": "The new version is a private draft. The original and the students’ progress stay unchanged.",
+      "saveAsCopyHint": "The new version is a private draft. The original and the students’ progress stay unchanged. If the activity is in Canvas, the link there still opens the original. To use the new version in Canvas, publish it and add it there.",
       "canvasPointer": "In Canvas you can only reset the progress or cancel. To save the change as a new version instead, open the activity in the HVL Interaktiv portal and save it there."
     },
     "outcome": {
@@ -311,13 +312,13 @@
       "noReasonNeeded": "needs no reason"
     },
     "results": {
-      "notYet": "No results yet: this version of HVL Interaktiv does not store students’ results.",
+      "notIncluded": "Students’ results are not included for this activity.",
       "suppressed": "Fewer than {{k}} participants, so the results are not shown.",
       "summary": "{{participants}} participants, completed: {{completion}}, median {{median}} attempts, change from first to last attempt: {{change}} (formative).",
       "hidden": "not shown",
-      "notRecorded": "no data yet",
+      "notRecorded": "not included",
       "points": "{{value}} percentage points",
-      "noteNotYet": "Students’ results come in a later version of HVL Interaktiv, so the activities below have no figures yet.",
+      "noteNotIncluded": "Students’ results are not included in this portfolio.",
       "noteRecorded": "The results are formative, anonymised summaries for groups of at least {{k}} students. They are not evidence of exam results."
     },
     "pdfTitle": "Teaching portfolio"

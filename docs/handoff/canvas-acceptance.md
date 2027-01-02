@@ -24,6 +24,22 @@ first run). Write the date, the Canvas instance (test or beta), the server's com
 IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows the user's name and picture
 (D-101's amendment on problem reporting).
 
+## The order of the steps
+
+The letters group the steps by subject; they are not the order to take them in. The list in Canvas (C1) shows the
+activities of the account the launch gives. While the linking of Canvas and Feide accounts is off, that is an account of
+its own for Canvas, and nothing a teacher makes in the portal (the service's own pages, with Feide login) is in it. So
+turn the linking on and see that it works before you look at the list, and place an activity before you launch it:
+
+1. Section A.
+2. G2 with the test teacher: log in to the portal with Feide, make a short activity and publish it.
+3. **G1:** turn the linking on for the test platform, restart the server and open the list.
+4. C1, then section B, then the rest in the order they stand.
+
+If G1 fails, the list stays empty. First check the set-up: the test teacher's Feide realm is in `ALLOWED_FEIDE_ORGS`,
+the portal gave them the author role in G2, and the audit holds no `link.conflict`. If the list is still empty, every
+step that needs an activity placed from it must wait: record G1, set `feideLinking` back to false and report it (Q4).
+
 ## A. Set-up
 
 | Step | Do | Expect | The mock assumes (where) | Answers |
@@ -31,7 +47,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 | A1 | Run a test server on an https address Canvas can reach (`deploy/`, [docker.md](../ops/docker.md)); `PUBLIC_BASE_URL` is that address | `/healthz` answers `{"status":"ok"}`; `/lti/keys` lists one key per platform | — | — |
 | A2 | Paste `docs/reference/canvas-lti13-developer-key.json` into *Developer Keys → + LTI Key → Paste JSON*, with the test server's address in place of `https://interaktiv.hvl.no` (also `extensions[].domain`), and the redirect URI `<address>/lti/launch`; turn the key on and deploy it to the test course or its account | Canvas accepts the JSON; the key shows the three scopes, `privacy_level` Private (anonymous) and three placements | `canvasIdTokens.mjs` (claims), `canvasServices.mjs` (`MOCK_CANVAS_SCOPES`) | Q4 |
 | A3 | Write down the client ID and the deployment ID; put them in the test server's `LTI_PLATFORMS` (the test column of canvas-platform-values.md §1) and the institution domain in `CANVAS_ORIGINS`; restart | The start-up log reports the platform registered; no secret in the log | `mockPlatform.mjs` (`LTI_PLATFORMS`) | Q4 |
-| A4 | Make a test course with one test teacher and at least two test students; install the tool | — | `canvasMemberships.mjs` (demo roster) | — |
+| A4 | Make a test course with one test teacher and at least two test students; install the tool | The teacher's login ID in Canvas is the Feide ID the same person logs in to the portal with; G1 links the accounts by it | `canvasMemberships.mjs` (demo roster) | — |
 | A5 | Check the scopes are not restricted for the account (canvas-platform-values.md §10 item 5) | — | — | Q4 |
 
 ## B. Launches
@@ -48,7 +64,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 
 | Step | Do | Expect | The mock assumes (where) | Answers |
 |---|---|---|---|---|
-| C1 | In a module, *Add item → External tool → HVL Interaktiv* (`link_selection`); pick one activity | A module item that launches it; no gradebook column | `deepLinkReturn.mjs`, `canvasIdTokens.mjs` (`accept_multiple`) | `LTI-005` |
+| C1 | After G1: in a module, *Add item → External tool → HVL Interaktiv* (`link_selection`); pick one activity | A module item that launches it; no gradebook column | `deepLinkReturn.mjs`, `canvasIdTokens.mjs` (`accept_multiple`) | `LTI-005` |
 | C2 | Make an assignment with *External tool* (`assignment_selection`); pick a published activity that sends a score | A gradebook column with 100 points, named «Tittel (formativ)» in `suffix` mode; in `preserve` mode the teacher's own name is kept and the description says the points are formative | `canvasLineItems.mjs`, `deepLinkReturn.mjs`; `formativeLabel.ts` *(verify)* | `LTI-005`, `LTI-013`, Q8 |
 | C3 | In C2's picker, look at an activity that never sends a score (an ImageHotspots, say) | The picker's no-score notice shows; that proves the server saw the graded placement | `canvasIdTokens.mjs` (`https://www.instructure.com/placement`, else `hvl_placement`) | Q13 |
 | C4 | In `link_selection`, try to pick two activities | Canvas's claim decides: several items only when `accept_multiple` is `true` (the code says true, the documentation says one, canvas-platform-values.md §11) | `ltiVocabulary.mjs`, `canvasIdTokens.mjs` | `LTI-005` |
@@ -83,7 +99,7 @@ IDs, LTI `sub` values or tokens; crop or cover screenshots, since Canvas shows t
 
 | Step | Do | Expect | The mock assumes (where) | Answers |
 |---|---|---|---|---|
-| G1 | With `"feideLinking": true` on the **test** platform only: log in to the portal with the test teacher's Feide account first, then open C1's picker in Canvas | The picker lists the portal account's activities; the audit holds a `link.feide-lti` event. If not, `feide_login` is not the Feide ID at HVL: set `feideLinking` back to false and report it | `canvasIdTokens.mjs` (`$Canvas.user.loginId` substituted under anonymous) | Q4, `AUTH-005`, D-063 |
+| G1 | With `"feideLinking": true` on the **test** platform only: log in to the portal with the test teacher's Feide account first, and have one published activity there; then open C1's picker in Canvas | The picker lists the portal account's activities; the audit holds a `link.feide-lti` event. If not, and the set-up is right (the order of the steps, above), `feide_login` may not be the Feide ID at HVL: set `feideLinking` back to false and report it | `canvasIdTokens.mjs` (`$Canvas.user.loginId` substituted under anonymous) | Q4, `AUTH-005`, D-063 |
 | G2 | With HVL's Feide registration (Q3): log in to the portal as a test employee and as a test student, then log out | Employee: author; student: learner; logout ends at Feide and back on `/auth/logged-out` | `mockFeide.mjs`, `feideUsers.mjs` (claims, Groups API) | Q3, `AUTH-001`, `AUTH-002` |
 | G3 | As the database owner, read the newest `LtiIdToken` row's claims after a student's launch | `sub`, roles, context and custom fields; no name, e-mail or `feide_login` | `ltiIdTokenClaims.ts` (D-052) | `DATA-002`, `AUTH-004` |
 | G4 | Search the server's log for the test run's period | No ltik, token, `sub`, name or e-mail | — | `DATA-009` |

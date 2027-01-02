@@ -66,7 +66,7 @@ Outside every list:
 | `kriteriesett` | The criteria set's title |
 | `aktivitetar_tal` | How many activities the teacher chose |
 | `samarbeid_tal` | How many of them have co-authors |
-| `resultat_merknad` | One sentence about students' results: that they come in a later version (now), or that the figures are formative, anonymised summaries |
+| `resultat_merknad` | A text about students' results: that the figures are formative, anonymised summaries for groups of at least `k` students |
 
 Inside `{{#aktivitetar}}` … `{{/aktivitetar}}`, once per chosen activity:
 

@@ -19,7 +19,7 @@ import { describeWithServices } from '../test/support/services.js';
 import { recordFlow } from '../test/support/flowRecorder.js';
 import { startCookieCanary } from '../test/support/thirdPartyCookieCanary.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
-import { holdLaunchForDriver } from './support/launchHop.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked', () => {
   let tb: AppTestbed;
@@ -36,17 +36,11 @@ describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked',
   });
 
   /** Opens a course page with the tool and waits until the probe content type is attached in its frame. */
-  const openCourse = async (page: Page, spec: LaunchSpec) => {
-    await page.goto(tb.mock.canvas.coursePageUrl(spec));
+  const openPlayer = async (page: Page, spec: LaunchSpec) => {
+    await openCourse(page, tb.mock.canvas, spec);
     const probe = page.frameLocator('#tool_content').locator('.hvl-probe-attached .hvl-probe');
     await probe.waitFor({ timeout: 30_000 });
     return probe;
-  };
-  /** The page's flow record, with its launches held for the driver. */
-  const recordedLaunch = async (page: Page) => {
-    const flow = await recordFlow(page, tb.toolUrl, { serverLogs: tb.logs });
-    await holdLaunchForDriver(page, tb.toolUrl);
-    return flow;
   };
   /** What each frame shows to the driver, and the browser's own list, for a failed step. */
   const frameState = (page: Page) => async () => ({
@@ -89,7 +83,7 @@ describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked',
       const page = await context.newPage();
       const failed = failures(page);
       // WHY: the record sees the Set-Cookie headers the blocked browser drops; the jar alone cannot show them.
-      const flow = await recordedLaunch(page);
+      const flow = await recordFlow(page, tb.toolUrl, { serverLogs: tb.logs });
       const spec: LaunchSpec = {
         user: { sub: `student-${randomUUID()}`, roles: CANVAS_USERS.student.roles },
         course: { id: `course-${randomUUID().slice(0, 8)}` },
@@ -100,7 +94,7 @@ describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked',
       // Act: play and answer twice, and wait for H5P's periodic save
       const { frameUrl, saved, resumed } = await flow.run(async () => {
         flow.step = 'launch';
-        const probe = await openCourse(page, spec);
+        const probe = await openPlayer(page, spec);
         const frameUrl = page.frame({ name: 'tool_content' })?.url() ?? '';
         flow.step = 'answer';
         await probe.click();
@@ -112,7 +106,7 @@ describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked',
         );
         // Act: reopen the course page, which launches again
         flow.step = 'reopen';
-        return { frameUrl, saved, resumed: await openCourse(page, spec) };
+        return { frameUrl, saved, resumed: await openPlayer(page, spec) };
       }, frameState(page));
       // Assert
       expect(new URL(frameUrl).pathname).toBe('/lti/play');
@@ -131,13 +125,11 @@ describeWithServices('[LTI-003] Canvas iframe with third-party cookies blocked',
   it('[LTI-003] with frame storage blocked and no Platform Storage, the launch ends on our page, not an error dump', async () => {
     // Arrange
     const page = await browser.newPage();
-    const flow = await recordedLaunch(page);
+    const flow = await recordFlow(page, tb.toolUrl, { serverLogs: tb.logs });
     // Act
     const heading = await flow.run(async () => {
       flow.step = 'launch';
-      await page.goto(
-        tb.mock.canvas.coursePageUrl({ resourceLinkId: 'e2e-no-storage', custom: { contentId } }),
-      );
+      await openCourse(page, tb.mock.canvas, { resourceLinkId: 'e2e-no-storage', custom: { contentId } });
       const shown = page.frameLocator('#tool_content').locator('h1');
       await shown.waitFor({ timeout: 30_000 });
       return shown;

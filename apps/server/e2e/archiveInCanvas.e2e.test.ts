@@ -20,6 +20,7 @@ import { openRealWebApp, type BrowserStorage, type RealWebApp } from '../test/su
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { startedPlayer } from './support/gradeBridgeFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 /** The two gaps the student fills, as the example accepts them. */
 const WORDS = ['undervegsvurdering', 'framover'] as const;
@@ -93,7 +94,7 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     const first = await recordedTab();
     await first.flow.run(async () => {
       first.flow.step = 'first play';
-      await first.page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+      await openCourse(first.page, app.tb.mock.canvas, launch);
       const player = await startedPlayer(first.page, '/lti/play');
       await player.getByRole('button', { name: 'Start' }).click();
       await player.locator('.h5p-answer:visible').first().click();
@@ -128,7 +129,7 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     const archived = await recordedTab();
     await archived.flow.run(async () => {
       archived.flow.step = 'archived launch';
-      await archived.page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+      await openCourse(archived.page, app.tb.mock.canvas, launch);
       await expect
         .poll(() => framesSeen(archived.page), { timeout: 45_000 })
         .toContainEqual(expect.objectContaining({ h1: 'Ikkje tilgjengeleg' }));
@@ -146,7 +147,7 @@ describeWithRealWebApp('[PROD-016] archiving an activity that is placed in Canva
     const restored = await recordedTab();
     const resumed = await restored.flow.run(async () => {
       restored.flow.step = 'resumed launch';
-      await restored.page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+      await openCourse(restored.page, app.tb.mock.canvas, launch);
       const resumedPlayer = await startedPlayer(restored.page, '/lti/play');
       await expect.poll(() => gapValues(resumedPlayer), { timeout: 30_000 }).toHaveLength(3);
       return gapValues(resumedPlayer);

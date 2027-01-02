@@ -15,6 +15,7 @@ import { openAppTestbed, type AppTestbed } from '../test/support/appTestbed.js';
 import { PROBE_LIBRARIES } from '../test/support/probeContentType.js';
 import { describeWithServices } from '../test/support/services.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
+import { openCourse } from './support/launchHop.js';
 
 /** One post to the launch route, with the `Origin` the browser itself put on it. */
 interface LaunchPost {
@@ -70,7 +71,7 @@ describeWithServices('[LTI-001] a launch from a browser that sends no fetch meta
     const posts = await withoutFetchMetadata(context);
     const page = await context.newPage();
     // Act
-    await page.goto(tb.mock.canvas.coursePageUrl(spec()));
+    await openCourse(page, tb.mock.canvas, spec());
     const probe = page.frameLocator('#tool_content').locator('.hvl-probe-attached .hvl-probe');
     await probe.waitFor({ timeout: 30_000 });
     // Assert: Canvas's post came from Canvas; ltijs's own page then posted with our origin, which is what let it in
@@ -89,7 +90,7 @@ describeWithServices('[LTI-001] a launch from a browser that sends no fetch meta
     const posts = await withoutFetchMetadata(context, 'null');
     const page = await context.newPage();
     // Act
-    await page.goto(tb.mock.canvas.coursePageUrl(spec()));
+    await openCourse(page, tb.mock.canvas, spec());
     const heading = page.frameLocator('#tool_content').locator('h1');
     await heading.waitFor({ timeout: 30_000 });
     // Assert

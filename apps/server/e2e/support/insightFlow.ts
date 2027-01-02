@@ -24,7 +24,7 @@ import { launchFromCanvas } from '../../test/support/ltiLaunchDriver.js';
 import { OWN_PAGE_FETCH } from '../../test/support/ownPageFetch.js';
 import type { RealWebApp } from '../../test/support/realWebApp.js';
 import { answerMultiChoiceRight, recordBridgePosts, startedPlayer } from './gradeBridgeFlow.js';
-import { holdLaunchForDriver } from './launchHop.js';
+import { openCourse } from './launchHop.js';
 
 /**
  * Answers a stored MultiChoice wrong: picks its first wrong option and presses «Sjekk».
@@ -65,8 +65,7 @@ export async function playInBrowser(
   try {
     const page = await context.newPage();
     const posts = recordBridgePosts(page);
-    await holdLaunchForDriver(page, app.base);
-    await page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+    await openCourse(page, app.tb.mock.canvas, launch);
     const player = await startedPlayer(page, '/lti/play');
     const { contentId } = launch.custom;
     if (right) await answerMultiChoiceRight(app, player, contentId);
@@ -95,8 +94,7 @@ export async function openTeacherInsight(
   launch: LaunchSpec,
 ): Promise<{ page: Page; tool: FrameLocator }> {
   const page = await (await browser.newContext()).newPage();
-  await holdLaunchForDriver(page, app.base);
-  await page.goto(app.tb.mock.canvas.coursePageUrl(launch));
+  await openCourse(page, app.tb.mock.canvas, launch);
   const tool = page.frameLocator('#tool_content');
   await tool.getByRole('tab', { name: 'Innsikt' }).click();
   await tool.getByRole('heading', { level: 3, name: 'Deltaking' }).waitFor({ timeout: 30_000 });

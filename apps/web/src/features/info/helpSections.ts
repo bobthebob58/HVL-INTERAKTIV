@@ -2,21 +2,24 @@
  * helpSections — the sections of the help page in reading order: what each holds, as message keys.
  *
  * Why: the help page says how to create an activity, which type suits which purpose, how to put several tasks
- *      together, how to bring in an activity made in H5P elsewhere, how to check and publish, and how an activity is
- *      placed in Canvas (PROD-018, D-198). Its order lives apart from the page file, which Next.js allows to export
- *      only page fields, and apart from the component that draws it.
+ *      together, how to bring in an activity made in H5P elsewhere, how to keep personal data out of an activity,
+ *      how to check and publish, and how an activity is placed in Canvas (PROD-018, D-198). Its order lives
+ *      apart from the page file, which Next.js allows to export only page fields, and apart from the component that
+ *      draws it.
  * Spec: PROD-018, UD-013
  * Invariants:
  *   - Every key exists in nn, nb and en (the locale files are checked for the same keys).
  *   - A section's `id` is the same in every language: other pages link to it (`helpSectionHref`).
  *   - In the two lists of types a content type is named by `contentType.*`, the text the rest of the app uses for
  *     it. Where a sentence names a type, a test holds the name (`help.create3`, `help.combineMore`,
- *     `help.canvasAssignmentNote`, `help.canvasAssignmentWhen`, `help.canvasAssignmentColumn`).
- *   - PEDAGOGY: the purposes, the «when to pick which» lines, the two pieces of advice and the two definitions
- *     are drafts for ALU (docs/reference/alu-review-s5.md §9b).
+ *     `help.canvasAssignmentNote`, `help.canvasAssignmentWhen`, `help.canvasAssignmentColumn`,
+ *     `help.privacyAdvice.scenarios`).
+ *   - PEDAGOGY: the purposes, the «when to pick which» lines, the two pieces of advice, the advice on personal
+ *     data and the two definitions are drafts for ALU (docs/reference/alu-review-s5.md §9b).
  * Collaborators: ./HelpSections.tsx (draws them), ../../app/(portal)/hjelp/page.tsx, ../../config/paths.ts.
  * Tests: apps/web/test/features/HelpSections.test.tsx, apps/web/test/features/HelpTextsShown.test.ts,
- *   apps/web/test/features/HelpCanvasCreate.test.tsx, apps/server/test/web/helpPageNames.test.ts
+ *   apps/web/test/features/HelpCanvasCreate.test.tsx, apps/web/test/features/HelpPrivacyAdvice.test.tsx,
+ *   apps/server/test/web/helpPageNames.test.ts
  */
 import { HELP_TYPES_ID } from '../../config/paths';
 import type { MessageKey } from '../../i18n/translate';
@@ -121,6 +124,17 @@ export const HELP_SECTIONS: readonly HelpSection[] = [
         { term: 'help.advice.mistakesTerm', text: 'help.advice.mistakes' },
         { term: 'help.advice.smallTerm', text: 'help.advice.small' },
       ]),
+    ],
+  },
+  {
+    // PRIVACY: three risks that the service cannot prevent rest on this advice (DPIA-INPUT.md, R30, R31 and R43).
+    id: 'personvern',
+    heading: 'help.privacyHeading',
+    blocks: [
+      {
+        kind: 'points',
+        texts: ['help.privacyAdvice.tasks', 'help.privacyAdvice.scenarios', 'help.privacyAdvice.media'],
+      },
     ],
   },
   {

@@ -22,6 +22,7 @@ import { AUTHOR_KEY } from '../test/support/runFeideAuthor.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { webText } from '../test/support/webAppTexts.js';
 import { addNewcomer, canvasTeacherOf, makeInNewTab, openPicker } from './support/pickerCreateFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 const nn = (key: MessageKey, params: Record<string, string> = {}) => t(key, params, 'nn');
 
@@ -43,7 +44,7 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
    */
   const canvasTab = async (): Promise<{ page: Page; flow: FlowRecord }> => {
     const page = await (await browser.newContext()).newPage();
-    const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
+    const canvasOrigin = app.tb.mock.canvas.origin;
     const flow = await recordFlow(page, app.base, {
       ignoreConsole: (m) =>
         m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
@@ -94,14 +95,12 @@ describeWithRealWebApp('[LTI-005] a teacher makes a new activity from the Canvas
       const item = record?.items[0] as { custom: Record<string, string> };
       // Act: the placed link, as the teacher; Rediger in Canvas
       flow.step = 'edit in Canvas';
-      await page.goto(
-        app.tb.mock.canvas.coursePageUrl({
-          user: teacher,
-          resourceLinkId: `e2e-picker-${made.contentId}`,
-          custom: item.custom,
-          platformStorage: true,
-        }),
-      );
+      await openCourse(page, app.tb.mock.canvas, {
+        user: teacher,
+        resourceLinkId: `e2e-picker-${made.contentId}`,
+        custom: item.custom,
+        platformStorage: true,
+      });
       const tool = page.frameLocator('#tool_content');
       await tool.getByRole('tab', { name: webText('activity.tabEdit') }).click();
       // WHY: Canvas's frame is narrower than a wide screen, so the guidance starts folded there (D-202).

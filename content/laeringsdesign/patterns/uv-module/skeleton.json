@@ -619,7 +619,7 @@
     ],
     "behaviour": {
       "displaySummary": true,
-      "enableRetry": true
+      "enableRetry": false
     },
     "page": "{{pageLabel}}",
     "next": "{{nextLabel}}",

@@ -1,6 +1,6 @@
 /**
  * deepLinkPickerList — the picker's list region: the author's activities as radio buttons or checkboxes in a form,
- * or the sentence that there are none yet. The page and the list route render it with this one function (D-201).
+ * or a text that there are none to choose. The page and the list route render it with this one function (D-201).
  *
  * Why: LTI-005 lets a teacher pick activities in Canvas, and since D-201 the list updates after the teacher made one
  *      in another tab. Rendering the region in one place means the update shows a draft, a no-score note and a
@@ -13,9 +13,13 @@
  *   - Checkboxes only when the platform accepts several items, else radio buttons.
  *   - Drafts are listed but disabled, with the reason in text tied to the input (D-061; not by colour alone).
  *   - An activity that can never send Canvas a score says so and why, tied to its input like a draft's reason (D-115).
+ *   - The text for an empty list never says that the author has made nothing: the list holds the launch's account
+ *     only, and what the author made in the portal belongs to another account until the two are joined (D-063). It
+ *     says that they may not be joined, and who can help, unless the caller knows that they are (D-244).
  *   - Every text comes from the locale files; every value is escaped (`markup`).
  * Collaborators: ./deepLinkPickerPage.ts, ../deepLinking/deepLinkListRoute.ts, ./client/deepLinkRefresh.js.
- * Tests: apps/server/test/lti/pages/deepLinkPickerPage.test.ts, apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts,
+ * Tests: apps/server/test/lti/pages/deepLinkPickerPage.test.ts, apps/server/test/lti/pages/deepLinkEmptyList.test.ts,
+ *   apps/server/test/lti/pages/deepLinkPickerNoScore.test.ts,
  *   apps/server/test/lti/deepLinking/deepLinkList.int.test.ts, apps/server/test/lti/pages/deepLinkRefresh.browser.test.ts
  */
 import { markup, type SafeHtml } from '../../http/pages/htmlPage.js';
@@ -32,6 +36,8 @@ export interface PickerListInput {
   readonly activities: readonly PickerActivity[];
   /** The platform accepts several items. */
   readonly multiple: boolean;
+  /** The launch's account is known to be joined to a Feide account (../deepLinking/deepLinkCreateOffer.ts). */
+  readonly joined?: boolean | undefined;
 }
 
 /**
@@ -71,17 +77,25 @@ function choice(activity: PickerActivity, type: 'checkbox' | 'radio', locale: Lo
 <label for="${id}">${activity.title}</label> <span id="${id}-draft">(${t('deepLink.draft', {}, locale)})</span>${note?.html}</li>`;
 }
 
+/** The text of an empty list: nothing to choose, and where the activities made in the portal may be. */
+function emptyText(locale: Locale, joined: boolean | undefined): SafeHtml {
+  const nothing = t('deepLink.empty', {}, locale);
+  // WHY: with the accounts joined, the list holds what was made in the portal too, so this advice would be untrue.
+  if (joined) return markup`<p>${nothing}</p>`;
+  return markup`<p>${nothing} ${t('deepLink.emptyOtherAccount', {}, locale)}</p>`;
+}
+
 /**
  * Builds the list region.
- * @param input - Language, activities and whether several may be chosen.
- * @returns The region: the form with the choices, or the sentence that there are no activities yet.
+ * @param input - Language, activities, whether several may be chosen and whether the accounts are joined.
+ * @returns The region: the form with the choices, or the text that there are none to choose.
  */
 export function pickerListRegion(input: PickerListInput): SafeHtml {
   const { locale, activities } = input;
   const type = input.multiple ? 'checkbox' : 'radio';
   const content =
     activities.length === 0
-      ? markup`<p>${t('deepLink.empty', {}, locale)}</p>`
+      ? emptyText(locale, input.joined)
       : markup`<form id="deep-link-form" method="post" novalidate>
 <fieldset>
 <legend>${t('deepLink.legend', {}, locale)}</legend>

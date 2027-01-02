@@ -26,7 +26,7 @@ import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { insightAsLaunch, openTeacherInsight, playInBrowser, tileValue } from './support/insightFlow.js';
-import { holdLaunchForDriver } from './support/launchHop.js';
+import { openCourse } from './support/launchHop.js';
 
 /** The MultiChoice's right option (option 0) or its first wrong one, as H5P reports it (D-115). */
 const RIGHT = { response: '0', raw: 1 };
@@ -62,12 +62,11 @@ describeWithRealWebApp(
     it('[INS-001][INS-007][PROD-010] six learners in course A show; two in course B stay «< 5»; learners and other courses see nothing', async () => {
       // Arrange: the teacher's own page records what fails; the mock Canvas page is not under test
       const page = await (await browser.newContext()).newPage();
-      const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
+      const canvasOrigin = app.tb.mock.canvas.origin;
       const flow = await recordFlow(page, app.base, {
         ignoreConsole: (m) =>
           m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
       });
-      await holdLaunchForDriver(page, app.base);
       const stored = () => app.tb.db.xapiStatement.count({ where: { contentId, verb: 'answered' } });
       const facts = async () => ({
         answered: await stored(),
@@ -102,7 +101,7 @@ describeWithRealWebApp(
         statuses.push(await playThroughIngestion(app, today, 'H5P.MultiChoice', () => WRONG));
         // Act: the teacher opens Innsikt in course A's /app/play
         flow.step = 'teacher A';
-        await page.goto(app.tb.mock.canvas.coursePageUrl(launchIn(courseA, CANVAS_USERS.teacher)));
+        await openCourse(page, app.tb.mock.canvas, launchIn(courseA, CANVAS_USERS.teacher));
         const toolA = page.frameLocator('#tool_content');
         await toolA.getByRole('tab', { name: 'Innsikt' }).click();
         await toolA.getByRole('heading', { level: 3, name: 'Deltaking' }).waitFor({ timeout: 30_000 });
@@ -125,8 +124,7 @@ describeWithRealWebApp(
         // Act: a learner's own Canvas page, and the API with a learner's and another course B teacher's ltik
         flow.step = 'refusals';
         const learnerPage = await (await browser.newContext()).newPage();
-        await holdLaunchForDriver(learnerPage, app.base);
-        await learnerPage.goto(app.tb.mock.canvas.coursePageUrl(launchIn(courseA, newCanvasLearner())));
+        await openCourse(learnerPage, app.tb.mock.canvas, launchIn(courseA, newCanvasLearner()));
         const learnerTool = learnerPage.frameLocator('#tool_content');
         await learnerTool.locator('iframe').first().waitFor({ timeout: 30_000 });
         const learnerTabs = await learnerTool.getByRole('tab', { name: 'Innsikt' }).count();

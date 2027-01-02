@@ -1,6 +1,7 @@
 # content/h5p-tekstar/editor-texts.nb.yaml: HVL's Bokmål texts for H5P's editor itself, laid over the editor's own
 # language/nb.js, where a few are still English (H5P-008, D-166) or say something HVL Interaktiv does differently:
-# which files can be uploaded (D-195), and Panopto, not YouTube, in the «add video» dialog (H5P-010, D-196).
+# which files can be uploaded (D-195), where to read how to download one (D-245), and Panopto, not YouTube, in the
+# «add video» dialog (H5P-010, D-196).
 #
 # DRAFT, not reviewed by HVL's language advisers or ALU (open questions Q2 and Q17).
 # Source: the English text of each key (`en`, as `npm run content:check` reads it from the installed editor's
@@ -25,6 +26,10 @@ core:
   uploadInstructionsTitle:
     en: 'Upload an H5P file.'
     nb: 'Last opp en H5P-fil (.h5p) med en av de ti innholdstypene, for eksempel fra H5P.com.'
+  # The English holds a link; HVL's text is without markup, and only this key may replace such a text.
+  uploadInstructionsContent:
+    en: 'You may start with examples from <a href="https://h5p.org/content-types-and-applications" target="blank">H5P.org</a>.'
+    nb: 'På hjelpesiden står det hvordan du laster ned en slik fil, og hvilke filer som virker.'
   uploadSuccess:
     en: ':title was successfully uploaded!'
     nb: ':title ble lastet opp. Se over aktiviteten før du lagrer.'

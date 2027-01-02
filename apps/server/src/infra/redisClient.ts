@@ -6,7 +6,7 @@
  *      default is to keep every command in a list without a limit and send it when the connection is back: requests
  *      then wait and pile up, and a count meant for one minute is added minutes later. The limits and the sessions
  *      are written to fail such a request (LTI-011), so the client refuses the command at once (D-144).
- * Spec: H5P-004, LTI-011, NFR-002
+ * Spec: H5P-004, LTI-011, NFR-002, DATA-004
  * Invariants:
  *   - Connection errors are logged without the URL (it may contain a password).
  *   - A command, a transaction or a script sent while the connection is down rejects at once with the client's
@@ -22,7 +22,7 @@
  *   ../server/healthRoutes.ts (its PING is refused at once, so the node reports itself unavailable); the tests'
  *   own clients take `redisClientSettings`, so they speak to Redis as the server does.
  * Tests: apps/server/test/h5p/sharedState.int.test.ts, apps/server/test/infra/redisOutage.int.test.ts,
- *   apps/server/test/infra/redisConnection.int.test.ts
+ *   apps/server/test/infra/redisConnection.int.test.ts, apps/server/test/infra/redisEncrypted.int.test.ts
  */
 import { createClient } from 'redis';
 import type { Logger } from 'pino';

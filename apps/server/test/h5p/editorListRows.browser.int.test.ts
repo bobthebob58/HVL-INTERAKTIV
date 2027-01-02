@@ -5,11 +5,12 @@
  * of a «Fleirval» (multiple choice), alone and as a question of a «Spørsmålssett» (question set), in the pieces of a
  * «Kolonne» (column) and of a page of an «Interaktiv bok» (interactive book), and in the text blocks of «Fyll inn orda»
  * (fill in the blanks), whose rows are plain fields. A list inside a row of another list keeps its rows when a row of
- * the outer list goes, and the other way round, also after a row was dragged with the mouse. The page throws no error
- * meanwhile.
+ * the outer list goes, and the other way round, also after a row was dragged with the mouse. An author who removes rows
+ * with the keyboard keeps the focus in the list. The page throws no error meanwhile.
  *
- * Spec: H5P-009
+ * Spec: H5P-009, UD-006
  */
+import type { Frame } from 'playwright-core';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { describeWithBrowser } from '../support/browser.js';
 import { pressSave, SLOW } from '../support/columnForm.js';
@@ -24,91 +25,26 @@ import {
   openChangedForm,
   pressRowButton,
   removeRow,
+  rowOf,
   type ListBench,
 } from '../support/editorLists.js';
 import { openHttpTestbed } from '../support/httpTestbed.js';
 import { closeLoopbackServers, listenOnLoopback } from '../support/loopbackServers.js';
 import { describeWithRealPackages, REAL_PACKAGES_DIR } from '../support/realPackages.js';
 import { describeWithServices } from '../support/services.js';
+import { fourAnswers, KINDS, namesIn, type Params } from './support/editorListKinds.js';
 
-interface Answer {
-  text: string;
-}
-interface Piece {
-  content: { params: { text?: string; answers?: Answer[] }; subContentId: string };
-}
-interface Params {
-  answers?: Answer[];
-  content?: Piece[];
-}
-
-interface QuestionSet {
-  questions: [{ params: Params }];
-}
-interface Book {
-  chapters: [{ params: Params }];
-}
-interface Blanks {
-  questions: string[];
-}
-
-const fourAnswers = ([first]: Answer[]): Answer[] =>
-  NAMES.map((name) => ({ ...first, text: `<div>${name}</div>` }));
-const fourPieces = ([first]: Piece[]): Piece[] =>
-  NAMES.map((name, i) => {
-    const piece = structuredClone(first!);
-    piece.content.params.text = `<p>${name}</p>`;
-    piece.content.subContentId = `3f6a2c1e-8b4d-4e7f-9a1c-5d2e6f7a8c0${i}`;
-    return piece;
+/** What holds the focus in the form: a row's «remove» with the row's name, a list's add button with its text, or else. */
+const focusedPlace = async (form: Frame): Promise<string> => {
+  const [kind, text] = await form.evaluate(() => {
+    const at = document.activeElement;
+    if (at?.matches('li > .list-item-title-bar .remove'))
+      return ['remove', at.closest('li')?.textContent ?? ''];
+    if (at?.matches('ul.h5p-ul + [role="button"]')) return ['add', at.textContent ?? ''];
+    return ['elsewhere', at?.tagName ?? 'nothing'];
   });
-const namesIn = (items: unknown[] = []): string[] => items.map((item) => nameIn(JSON.stringify(item)));
-
-/** A kind of list: the field that holds it, the activity's type, how to fill it, and its items in the parameters. */
-interface Kind {
-  list: string;
-  type: string;
-  field: 'answers' | 'content' | 'questions';
-  change: (params: never) => void;
-  items: (params: never) => unknown[] | undefined;
-}
-const KINDS: Kind[] = [
-  {
-    list: 'the answers of a «Fleirval»',
-    type: 'MultiChoice',
-    field: 'answers',
-    change: (params: Params) => void (params.answers = fourAnswers(params.answers!)),
-    items: ({ answers }: Params) => answers,
-  },
-  {
-    list: 'the answers of a question in a «Spørsmålssett»',
-    type: 'QuestionSet',
-    field: 'answers',
-    change: ({ questions: [{ params }] }: QuestionSet) =>
-      void (params.answers = fourAnswers(params.answers!)),
-    items: ({ questions: [{ params }] }: QuestionSet) => params.answers,
-  },
-  {
-    list: 'the pieces of a «Kolonne»',
-    type: 'Column',
-    field: 'content',
-    change: (params: Params) => void (params.content = fourPieces(params.content!)),
-    items: ({ content }: Params) => content,
-  },
-  {
-    list: 'the pieces of a page in an «Interaktiv bok»',
-    type: 'InteractiveBook',
-    field: 'content',
-    change: ({ chapters: [{ params }] }: Book) => void (params.content = fourPieces(params.content!)),
-    items: ({ chapters: [{ params }] }: Book) => params.content,
-  },
-  {
-    list: 'the text blocks of «Fyll inn orda»',
-    type: 'Blanks',
-    field: 'questions',
-    change: (params: Blanks) => void (params.questions = NAMES.map((name) => `<p>${name} *ord*</p>`)),
-    items: ({ questions }: Blanks) => questions,
-  },
-];
+  return `${kind} ${kind === 'remove' ? nameIn(text!) : text}`;
+};
 
 describeWithServices('removing a row from a list', () => {
   describeWithRealPackages('[H5P-009] in the real editor', () => {
@@ -145,6 +81,33 @@ describeWithServices('removing a row from a list', () => {
             ['Alfa', 'Charlie', 'Delta'],
             ['Alfa', 'Charlie', 'Delta'],
           ]);
+          expect(errors).toEqual([]);
+          await page.close();
+        },
+        600_000,
+      );
+
+      it.each([KINDS[0]!, KINDS[2]!])(
+        '[H5P-009][UD-006] a row of $list removed with the keyboard leaves the focus in the list',
+        async ({ type, field, change }) => {
+          // Arrange
+          const { page, form, errors } = await openChangedForm(bench, browser(), type, change);
+          const list = listOf(form, field);
+          const removeByKeyboard = async (name: string) => {
+            await rowOf(list, name).locator(':scope > .list-item-title-bar .remove').press('Enter');
+            const confirm = form.locator('.h5p-confirmation-dialog-popup:visible');
+            await confirm.getByRole('button', { name: 'Stadfest' }).press('Enter');
+            await expect.poll(() => namesOf(list), { timeout: SLOW }).not.toContain(name);
+            // WHY: a rich-text field takes the focus a moment after a click; the focus must stand when that has passed.
+            await page.waitForTimeout(1_000);
+            return focusedPlace(form);
+          };
+          // Act
+          const places = [];
+          for (const name of ['Bravo', 'Delta', 'Alfa', 'Charlie']) places.push(await removeByKeyboard(name));
+          // Assert: the row that took the place, the row before the last, the next again, then the list's add button
+          expect(places.slice(0, 3)).toEqual(['remove Charlie', 'remove Charlie', 'remove Charlie']);
+          expect(places[3]).toMatch(/^add Legg til /);
           expect(errors).toEqual([]);
           await page.close();
         },

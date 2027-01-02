@@ -28,6 +28,7 @@ import {
 import { testActor } from '../test/support/testActors.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
 import { gradeWorkerOf, recordBridgePosts, startedPlayer } from './support/gradeBridgeFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 /** What a learner does in one launch, and the verb of the last statement it makes the bridge post. */
 interface Visit {
@@ -87,7 +88,7 @@ describeWithRealWebApp('[LTI-012] a «Kolonne» in the Canvas gradebook (D-240, 
         lineItem: '1',
         platformStorage: true,
       };
-      await page.goto(mock.canvas.coursePageUrl(launch));
+      await openCourse(page, mock.canvas, launch);
       const player = await startedPlayer(page, '/lti/play');
       await play(player);
       // WHY: the bridge posts within its 2-second tick, and H5P saves the learner's state every 5 seconds; both must

@@ -129,6 +129,8 @@ berre kjenne det att" ("Write a question that makes the student use the concept,
   `phase`, `contentType`, `purpose`, `whenToUse`, `whyItWorks` (with reference keys),
   `buildMinutes`, `skeleton`, and `nn`/`nb`/`en` text.
 - **Verify:** Schema validation test for all YAML files; an integration test instantiates each skeleton.
+- **Amended (D-245):** the book of `uv-module` has no «Start på nytt» (Restart), since H5P's button fails in a book with
+  several Question Sets (`SPEC-DEVIATION` from `PROD-009`).
 
 #### PED-011 · MUST · S5 · Patterns are editable without code
 Adding or editing a pattern needs only YAML, MDX and a JSON skeleton, with no TypeScript changes.
@@ -172,6 +174,8 @@ pedagogy is never blocked. Thresholds live in `content/laeringsdesign/hint-thres
 #### PED-020 · MUST · S4 · Implement the hint rules
 - **Acceptance:** Each rule is one file with positive and negative fixtures. Messages exist in `nn`, `nb` and `en`, and each names its reference.
 - **Verify:** Unit tests `[PED-020][PED-H05] …`.
+- **Amended (D-245):** `PED-H07` leaves out an Interactive Book that turns its own restart off and holds more than one
+  Question Set with progress dots: H5P's button fails there, so the hint would send the author back to a button that breaks.
 
 ---
 
@@ -272,6 +276,9 @@ and **not stored** on the server.
   written nowhere. Because the mappe adds up what insight shows one course, version and period at a time, only groups
   of at least *k* learners per course (or the portal), content version and semester count, and a completion rate or
   median is hidden when it would let a count insight hides be worked out.
+- **Amended (D-244):** the portfolio page says that the portfolio holds the students' combined results up to and
+  including yesterday, for which groups, and that they are formative. It also says that single figures may be held back,
+  and that the results are deleted from 31 August after the academic year, so the portfolio must be downloaded before.
 
 #### MAPPE-004 · SHOULD · S5 · Accessible PDF
 The PDF is rendered from the same semantic HTML template with headless Chromium and **tagged-PDF**

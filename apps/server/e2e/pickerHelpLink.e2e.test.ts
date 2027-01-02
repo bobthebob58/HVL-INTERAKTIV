@@ -14,6 +14,7 @@ import { t } from '../src/i18n/translate.js';
 import { openRealWebApp, type RealWebApp } from '../test/support/realWebApp.js';
 import { describeWithRealWebApp } from '../test/support/realWebAppPrerequisites.js';
 import { launchCookieTestChromium } from '../test/support/thirdPartyCookies.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithRealWebApp('[UD-013] the Hjelp link on the pages of Canvas’s frame', () => {
   let browser: Browser;
@@ -42,7 +43,7 @@ describeWithRealWebApp('[UD-013] the Hjelp link on the pages of Canvas’s frame
       platformStorage: true,
     } as const;
     // Act: the real launch, in the frame of the mock Canvas's course page
-    await page.goto(app.tb.mock.canvas.coursePageUrl(spec));
+    await openCourse(page, app.tb.mock.canvas, spec);
     const picker = page.frameLocator('#tool_content');
     await picker.locator('#deep-link-form').waitFor({ timeout: 30_000 });
     const help = picker.getByRole('banner').getByRole('link', { name: t('page.help.link', {}, 'nn') });
@@ -62,7 +63,7 @@ describeWithRealWebApp('[UD-013] the Hjelp link on the pages of Canvas’s frame
       platformStorage: true,
     };
     // Act: the launch lands on `/app/play`, whose chrome frames the player
-    await page.goto(app.tb.mock.canvas.coursePageUrl(spec));
+    await openCourse(page, app.tb.mock.canvas, spec);
     const chrome = page.frameLocator('#tool_content');
     const player = chrome.frameLocator('iframe').first();
     await player.locator('.h5p-content, .h5p-iframe').first().waitFor({ state: 'attached', timeout: 60_000 });

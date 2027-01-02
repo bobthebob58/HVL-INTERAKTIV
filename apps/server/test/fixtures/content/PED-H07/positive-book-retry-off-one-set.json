@@ -1,0 +1,115 @@
+{
+  "description": "A book without its own «Start på nytt» that holds one Question Set: the hint stays.",
+  "mainLibrary": "H5P.InteractiveBook 1.15",
+  "metadata": {
+    "title": "Testaktivitet",
+    "defaultLanguage": "nn"
+  },
+  "params": {
+    "showCoverPage": false,
+    "bookCover": {},
+    "chapters": [
+      {
+        "params": {
+          "content": [
+            {
+              "content": {
+                "library": "H5P.QuestionSet 1.21",
+                "params": {
+                  "introPage": {
+                    "showIntroPage": false,
+                    "title": "Quiz"
+                  },
+                  "progressType": "dots",
+                  "passPercentage": 50,
+                  "questions": [
+                    {
+                      "library": "H5P.MultiChoice 1.16",
+                      "params": {
+                        "question": "<p>Spørsmål?</p>",
+                        "answers": [
+                          {
+                            "text": "<div>A</div>",
+                            "correct": true,
+                            "tipsAndFeedback": {
+                              "tip": "",
+                              "chosenFeedback": "<div>Ja, fordi A.</div>",
+                              "notChosenFeedback": ""
+                            }
+                          },
+                          {
+                            "text": "<div>B</div>",
+                            "correct": false,
+                            "tipsAndFeedback": {
+                              "tip": "",
+                              "chosenFeedback": "<div>Nei, fordi B.</div>",
+                              "notChosenFeedback": ""
+                            }
+                          }
+                        ],
+                        "overallFeedback": [
+                          {
+                            "from": 0,
+                            "to": 100,
+                            "feedback": ""
+                          }
+                        ],
+                        "behaviour": {
+                          "enableRetry": false,
+                          "enableSolutionsButton": true
+                        }
+                      },
+                      "subContentId": "00000000-0000-4000-8000-000000000201",
+                      "metadata": {
+                        "contentType": "Multiple Choice",
+                        "license": "U",
+                        "title": "Spørsmål"
+                      }
+                    }
+                  ],
+                  "disableBackwardsNavigation": false,
+                  "randomQuestions": false,
+                  "endGame": {
+                    "showResultPage": true,
+                    "showSolutionButton": true,
+                    "showRetryButton": false
+                  },
+                  "override": {
+                    "checkButton": true,
+                    "retryButton": "on"
+                  }
+                },
+                "subContentId": "00000000-0000-4000-8000-000000000202",
+                "metadata": {
+                  "contentType": "Question Set",
+                  "license": "U",
+                  "title": "Sjekk 1"
+                }
+              },
+              "useSeparator": "auto"
+            }
+          ]
+        },
+        "library": "H5P.Column 1.18",
+        "subContentId": "00000000-0000-4000-8000-000000000203",
+        "metadata": {
+          "contentType": "Column",
+          "license": "U",
+          "title": "Kapittel 1"
+        }
+      }
+    ],
+    "behaviour": {
+      "defaultTableOfContents": true,
+      "progressIndicators": true,
+      "displaySummary": true,
+      "enableRetry": false
+    }
+  },
+  "expected": [
+    {
+      "path": "behaviour.enableRetry",
+      "message": "PED-H07.retryOff"
+    }
+  ]
+}

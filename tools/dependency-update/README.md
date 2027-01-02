@@ -6,8 +6,7 @@ Takes the month's package updates in a way a reviewer can check (`NFR-009`, `SEC
 [docs/ops/software-factory.md](../../docs/ops/software-factory.md) §2 «Monthly update»). Two commands do it: a
 sorter that lists which newer releases may be taken, and an apply command that writes them in as exact versions and
 prints what the update changed. A person can run both at any time. The monthly recipe has the AI's scheduled run
-use them on the first Monday of a month and open one pull request, which the repository owner merges or closes;
-that run starts once the owner says so.
+use them on the first Monday of a month and open one pull request, which the repository owner merges or closes.
 
 Dependabot proposes the same updates once a month, but its pull requests are not merged as they are: its lock file
 writes a loose version (`^1.2.3`) where the pin check wants an exact one. Dependabot closes its own pull requests

@@ -4,7 +4,7 @@
 |---|---|
 | **For** | An HVL developer and the person responsible for Canvas at HVL (TeCopp), before a first meeting about a test Canvas and a test server |
 | **Who wrote it** | The same AI assistant (Claude) that wrote the code. Reviewed by nobody yet |
-| **What it is** | A short way in. It asks for nothing new: every statement comes from the document it links to, and where the two differ, that document is right |
+| **What it is** | A short way in. Except for question 9 in section 6, which stands only here, it asks for nothing new: every statement comes from the document it links to, and where the two differ, that document is right |
 | **Keep up to date** | Edit it in place when what the service does, or what HVL is asked for, changes. What changed when is in [PROGRESS.md](../../PROGRESS.md); a test keeps the end dates of the audit exceptions named here true (`tools/doc-lint/test/handoffFacts.test.mjs`) |
 
 ## Samandrag på nynorsk
@@ -98,6 +98,8 @@ field, `feide_login`, carries the Canvas login ID of a user who opens the picker
 only, never on a learner's launch, and the server links no accounts with it until a test launch has shown what it holds
 (`feideLinking` stays `false`; Q4, D-063). Whoever runs the test server turns it on by setting `"feideLinking": true`
 on the test platform's entry in `LTI_PLATFORMS`, for acceptance step G1 ([canvas-acceptance.md](canvas-acceptance.md)).
+Until then the list in Canvas holds nothing that a teacher has made in the service's own pages, so G1 comes before the
+steps that place an activity.
 The picker's «Lag ny aktivitet» («Make a new activity», D-201) shows only once `feideLinking` is `true`, after that test
 launch and a check that a link in Canvas's tool frame opens an ordinary tab (step C6).
 
@@ -109,7 +111,8 @@ For a first test it is stage 1 of the request to HVL IT. The full request, with 
 - **A host** that runs the server image (Docker, Kubernetes or OpenShift) under the seccomp profile (the list of
   system calls the server may make) in `deploy/seccomp/`, with the Linux capability `CAP_SYS_CHROOT` (`SYS_CHROOT` in
   Docker's `--cap-add`); Chromium's sandbox for the PDF export needs both. Where the runtime refuses those, the PDF
-  export of the pedagogisk mappe (teaching portfolio) answers 503 and the Markdown export still works.
+  export of the pedagogisk mappe (teaching portfolio) answers 503 and the Markdown export still works. The server's
+  container needs at least 4 GiB of memory and a rule that starts it again when it stops.
 - **Two DNS names with TLS certificates:** the app, and a separate host for uploaded files. By default the files host
   is `files.<app host>`, which is the same site as the app; a separate registrable domain isolates more and is HVL's
   choice (Q5; [Evaluator Guide](../EVALUATOR-GUIDE.md) §6, item 10).
@@ -118,12 +121,15 @@ For a first test it is stage 1 of the request to HVL IT. The full request, with 
   query on some launch and H5P addresses. It must not cache responses that set cookies (Evaluator Guide §6, item 9).
   For each client address it limits the requests to login, launch and uploads, and the connections held open to the
   files host, with room for the many people who can share one campus address.
-- **PostgreSQL 16** with three database roles, **Redis 7** over TLS and **S3-compatible storage** with two buckets,
-  all in the European Economic Area (EEA).
+- **PostgreSQL 16** with three database roles, **Redis 7** (7.2 or 7.4) over TLS and **S3-compatible storage** with two buckets,
+  all in the European Economic Area (EEA). The storage must be able to hand out a part of a file, because the server
+  reads videos and other large files in pieces.
 - **A clamd** (virus scanner) with daily signatures and the two alert settings the server checks for.
 - **Network:** outbound to Feide, the test Canvas and the services above, and nothing else at run time; inbound
   from the testers' browsers, and from Canvas to `/lti/keys`.
 - **A secret store**, somewhere to keep the logs, and a check of `GET /healthz`.
+- **Two addresses:** HVL's Panopto (the video service), without which no Panopto video plays, and a shared mailbox for
+  problem reports that somebody reads.
 - **A Feide registration** for the test server's address, made in Feide's Customer Portal by HVL's Feide
   administrator (Q3; [feide-values.md](../reference/feide-values.md)).
 - **An image built from one commit** and handed to IT by its digest. No workflow publishes or signs an image yet
@@ -144,18 +150,29 @@ deployment checklist).
    clamd (Q5).
 4. **Feide.** Who registers the tool, with which test users, and who may log in (Q3, Q29).
 5. **The image.** Who builds it and where, and whether it is signed (Q33).
-6. **An end date** for the test install. test-environment.md §4 proposes the end of the spring term 2027, because the
-   install gets security fixes only when somebody rebuilds it, and its accounts, keys and data should not outlive the
-   test.
+6. **An end date** for the test install. The proposal (test-environment.md §4) is that the test server is taken down on
+   **30 June 2027**, or ten weeks after the installation if that comes after April, and at the latest on **31 July
+   2027**, before the yearly change of the pseudonym secret on 1 August. The install gets security fixes only when
+   somebody rebuilds it, and its accounts, keys and data should not outlive the test.
 7. **Who reads the code first,** which area, and the private channel for security findings (section 3;
    human-review.md §4, §5).
-8. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan
-   HVL IT uses once the code lives with HVL (Q34; GitHub's own secret scanning is on).
+8. **Panopto,** HVL's video service. We need three things (Q39): the address HVL uses; one link to a real video that may
+   be used in the test; and whether a student must sign in to Panopto again inside the Canvas page, or a video can be
+   shared so that it plays without. Until the address is set on the server, no Panopto video plays in an activity.
+9. **Does writing count as activity for the two-hour login?** A login to the service's own pages ends after two hours
+   without a request to the server, and after twelve hours in all. Typing in the editor sends no request, so the login
+   can end while a teacher writes. The editor keeps what is typed as long as the page is open, but the teacher cannot
+   save it from there, and has to load the page again, which loses it. Should writing count as activity? That makes
+   logins last longer, also on a machine somebody has left, so it is for HVL's IT to say. Our advice: not now. Whether
+   it is enough that the same person can log in again and then save is an open question; that is not built.
+10. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan
+    HVL IT uses once the code lives with HVL (Q34; GitHub's own secret scanning is on).
 
 ## 7. What is not asked now
 
 Real students. A pilot with real students is stage 2, and it needs more first: the data protection officer's approval
 of the DPIA input (data protection impact assessment, Q6), a security review by a person, the ROS-analyse (HVL's
 risk and vulnerability analysis), an operations agreement and a named maintainer
-(Q31), ALU's review of the studio's drafts (Q17), the manual accessibility test (`UD-031`), the 200-learner load test
-and a restore drill ([docs/assurance/README.md](../assurance/README.md), «What we ask of IT, in stages»).
+(Q31), the linking of Canvas and Feide accounts shown to work in the test (Q4), ALU's review of the studio's drafts
+(Q17), the manual accessibility test (`UD-031`), the 200-learner load test and a restore drill
+([docs/assurance/README.md](../assurance/README.md), «What we ask of IT, in stages»).

@@ -25,6 +25,7 @@ import {
   startedPlayer,
   XAPI_PATH,
 } from './support/gradeBridgeFlow.js';
+import { openCourse } from './support/launchHop.js';
 
 describeWithRealWebApp('[LTI-012] a student’s right answer in Canvas reaches the gradebook', () => {
   let browser: Browser;
@@ -56,7 +57,7 @@ describeWithRealWebApp('[LTI-012] a student’s right answer in Canvas reaches t
     const student = await browser.newContext();
     const page = await student.newPage();
     const posts = recordBridgePosts(page);
-    const canvasOrigin = new URL(app.tb.mock.canvas.coursePageUrl()).origin;
+    const canvasOrigin = app.tb.mock.canvas.origin;
     const flow = await recordFlow(page, app.base, {
       ignoreConsole: (m) =>
         m.location().url.startsWith(canvasOrigin) || m.text().includes('fullscreen is not allowed'),
@@ -78,7 +79,7 @@ describeWithRealWebApp('[LTI-012] a student’s right answer in Canvas reaches t
     const seen = await flow.run(async () => {
       // Act: the student launches from the assignment and answers right
       flow.step = 'student launch';
-      await page.goto(app.tb.mock.canvas.coursePageUrl(launchAs(CANVAS_USERS.student)));
+      await openCourse(page, app.tb.mock.canvas, launchAs(CANVAS_USERS.student));
       const player = await startedPlayer(page, '/lti/play');
       flow.step = 'answer';
       const picked = await answerMultiChoiceRight(app, player, contentId);
@@ -98,7 +99,7 @@ describeWithRealWebApp('[LTI-012] a student’s right answer in Canvas reaches t
       flow.step = 'teacher';
       const teacher = await browser.newContext();
       const teacherPage = await teacher.newPage();
-      await teacherPage.goto(app.tb.mock.canvas.coursePageUrl(launchAs(CANVAS_USERS.teacher)));
+      await openCourse(teacherPage, app.tb.mock.canvas, launchAs(CANVAS_USERS.teacher));
       const tool = teacherPage.frameLocator('#tool_content');
       await tool.getByRole('tab', { name: 'Poeng til Canvas' }).click();
       const sentCount = tool
