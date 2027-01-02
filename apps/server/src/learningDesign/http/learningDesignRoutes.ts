@@ -7,7 +7,7 @@
  * Spec: PED-030, PED-031
  * Auth: portal — a signed-in author, with the CSRF token on writes; only people who may Edit an activity read or
  *   write its metadata (D-087). Every route starts with `requirePortalAuthor` (./studioPrincipal.ts).
- * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:session-expired`, `hvl:ltik-invalid`,
+ * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:ltik-invalid`,
  *   `hvl:csrf-invalid`; 403 `error.forbidden` (a portal learner) and `hvl:edit-not-allowed` (may view, not edit);
  *   404 `hvl:activity-unavailable` (unknown or not viewable, D-066); 400 `error.badRequest` (a body over D-087's
  *   limits, or a query without a valid course code); 409 `hvl:learning-design-conflict` (a stale `updatedAt`);

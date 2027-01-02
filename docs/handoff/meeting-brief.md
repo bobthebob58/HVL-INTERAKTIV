@@ -161,10 +161,9 @@ deployment checklist).
    shared so that it plays without. Until the address is set on the server, no Panopto video plays in an activity.
 9. **Does writing count as activity for the two-hour login?** A login to the service's own pages ends after two hours
    without a request to the server, and after twelve hours in all. Typing in the editor sends no request, so the login
-   can end while a teacher writes. The editor keeps what is typed as long as the page is open, but the teacher cannot
-   save it from there, and has to load the page again, which loses it. Should writing count as activity? That makes
-   logins last longer, also on a machine somebody has left, so it is for HVL's IT to say. Our advice: not now. Whether
-   it is enough that the same person can log in again and then save is an open question; that is not built.
+   can end while a teacher writes. The editor keeps what is typed as long as the page is open, and after the same person
+   has logged in again in a new tab, it can be saved from there. Should writing count as activity? That makes
+   logins last longer, also on a machine somebody has left, so it is for HVL's IT to say. Our advice: not now.
 10. **Two small ones.** Whether a Feide ID may hold letters outside a–z before the `@` (Q32), and which secret scan
     HVL IT uses once the code lives with HVL (Q34; GitHub's own secret scanning is on).
 

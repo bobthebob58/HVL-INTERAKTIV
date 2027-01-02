@@ -804,6 +804,7 @@ loading of one spec per session are kept.
 - **Amendment (2026-11-25, D-142):** a logout clears the session cookie only for the session it ended; a request
   without a live session changes no cookie. The order to delete a dead session cookie is added when an answer's
   headers are written, and only to an answer marked `no-store` or `private` (`auth/session/staleCookieClearing.ts`).
+- **Amended by D-249 (2027-01-02):** no answer orders a dead session cookie deleted; only a sign-in and a logout set the session cookie.
 
 ### D-058 · H5P URL tokens and signed content-file URLs
 - **Context:** `H5P-007` asks that H5P's AJAX and user-data URLs carry the ltik (Canvas) or a CSRF token (portal).
@@ -2062,6 +2063,7 @@ loading of one spec per session are kept.
   address stored before is cleared at the next one; there is no migration, as nothing is deployed yet. The column
   stays until a schema change drops it. `FEIDE_SCOPE` keeps `email` (AUTH-001 fixes the scope string): the claim is
   only in the encrypted ID token kept for Feide logout, as `/personvern` already says.
+- **Amended by D-249 (2027-01-02):** the login does not ask Feide for the e-mail address: `email` is out of `FEIDE_SCOPE`.
 
 ### D-091 · The content bank: opt-in, published, shared with HVL, for HVL authors
 - **Context:** `PROD-007` lets authors "publish an activity to the HVL content bank so that colleagues can duplicate
@@ -6186,6 +6188,8 @@ loading of one spec per session are kept.
   looks different and no message is new. AUTH-002, AUTH-003, AUTH-005, PED-030, PED-032, UD-022, PROD-007 and
   H5P-002 have an "Amended" line; D-054, D-057 and D-087 an amendment; T-02, T-05, T-21 and the new T-25 in the
   threat model follow.
+- **Amended by D-249 (2027-01-02):** the order to delete a dead session cookie is gone, and `auth/session/staleCookieClearing.ts` with it. The
+  order names the cookie, not the session it was meant for, so a late one deleted the cookie of a new sign-in. That a logout ends only what its cookie names stands.
 
 ### D-143 · Security repairs, step 27: a `.json` file is checked in portions; an upload's text fields are few and small; library sources are held to their forms; scan turns go person by person
 - **Context:** Four places where the handling of something sent or fetched cost more, or trusted more, than its
@@ -8138,6 +8142,7 @@ loading of one spec per session are kept.
   queue's limit worded too tightly, and D-178's words on eslint's commands; a last read of those changes found a test
   missing for the budget given back and «always sends» for `pagehide`. Each is acted on above, in the tests or in the
   papers.
+- **Amended by D-249 (2027-01-02):** the portal's editor page carries a same-person proof too, and asks for the current token also when its tab is shown.
 
 ### D-178 · A reviewed exception for cross-spawn's Windows-only advisory, not a three-day-old update (SEC-007)
 - **Context:** GHSA-ghv9-86vm-4v8m, rated critical: cross-spawn 7.0.0 to 7.0.6 lets a command be injected when it
@@ -13076,3 +13081,88 @@ loading of one spec per session are kept.
   `learningDesign/collaboration/copyOfPasteOfPaste.int.test.ts`. Also `apps/server/e2e/unsavedWork.e2e.test.ts`, `apps/server/a11y/axeSaveOutdated.a11y.test.ts` and
   `useFullPageLinks.test.tsx`, `openNextPage.test.tsx` and `NewActivityView.test.tsx` in `apps/web/test/features`, and `useAnnouncement.test.tsx` in
   `apps/web/test/components`.
+
+### D-249 · Step 122: saving works again after a new login, a new login is not undone by an older tab, and Feide is not asked for the e-mail address (AUTH-003, AUTH-004, PROD-013; amends D-057, D-090, D-142 and D-177)
+- **Context:** tried in a real browser:
+  - A login in the portal ends two hours after the last request, and typing in the editor sends none. When it had ended, «Lagre» (Save), uploads and new
+    pieces all failed until the page was reloaded, which throws the work away. Signing in again in another tab did not help, because the
+    open form kept its old security token.
+  - A new sign-in could be undone. An answer to a request with a dead session's cookie told the browser to delete the session cookie (D-142). Such an
+    order names the cookie, not the session it was meant for. When an older tab's answer came after the new sign-in, the browser deleted the
+    new cookie, and the person was signed out again at once.
+  - Every login asked Feide for the e-mail address. Nothing has used it since D-090, but it lay encrypted in the session, inside Feide's ID
+    token, for up to twelve hours.
+- **Decision — the same person can save again in the form that was open.** The editor page of the portal carries a same-person proof
+  (D-177) in its settings. The page sends it in a header of `GET /auth/session`, and takes the new security token only when the server answers that the
+  session is still the person's who opened the page. Then its own requests and H5P's addresses for uploads and new pieces use the new token.
+  - It asks when its tab is shown, because a refused upload gives H5P's editor no second try; when a save or a copy is refused for its token; when one
+    of H5P's requests for a content type is refused because the login is over or the token is old; and when a save waits for a content type that was
+    refused before. A refused request is then sent once more with the new token. H5P asks for a content type when one is chosen in a
+    piece, when a new activity's type is chosen, and inside a save when a newer version of the activity's type is installed. Its own callbacks still
+    wait, so the piece is filled in, the form opens or the save goes on by itself.
+  - The author's newest choice stands. H5P builds the empty fields of a content type whenever the answer comes, also when the author has
+    chosen another type, none, or a pasted piece there meanwhile, and written in it. The page lets such an answer act only while the choice it belongs
+    to is still the newest in its piece, or for the activity's own type (`editorTypeChoices.js`). That holds for every late answer, also
+    on a slow line without a new login.
+  - A save always ends. H5P's editor says nothing when a content type or a script it needs does not come, so the page listens for the failure
+    itself (`editorTypeRequests.js`), says why the work is not saved and lets «Lagre» be pressed again. Changing a form to a newer version takes two
+    scripts. The page fetches them before it hands such a save to H5P, because H5P waits for ever for a script that has failed twice.
+    A save without a newer version needs neither script and does not wait for them.
+  - A piece whose content type is refused says that the person is signed out, with the link to sign in. That text goes when the type is being
+    fetched with the new token. When a save was refused too, what the page said about that comes back, and stays until the next save, because nothing is
+    stored yet (`editorStatus.js`). Who is signed in may have changed by then; its advice, to choose «Lagre» again, still holds.
+  - The refusal of H5P's own requests from the editor says «Vel «Lagre», og prøv så igjen» (choose Save, then try again) instead of advising to load the
+    page again.
+  - In every other case nothing is taken and nothing is repeated, and the refused save says why: signed out (with a link to sign in, in
+    a new tab), somebody else is signed in, or, in Canvas, that access lasted one day and is over. When the server cannot say whose session it is, the
+    page says only that the save failed and that the author can try again. None of these texts advises to load the page again.
+  - The server's check of the token is unchanged, and the server stores nothing new.
+- **Decision — only a sign-in and a logout set the session cookie.** A request whose cookie names no live session counts as a request without one, and its
+  answer no longer orders the cookie deleted. The browser keeps the dead cookie until the person signs in again, which replaces it, or closes the
+  browser. That is safe: a dead ID opens nothing, no answer brings it to life, and it costs at most one look-up in Redis for each
+  request. One thing tells such a request from one without a cookie: a refusal under `/h5p` says `hvl:session-expired` (the login has run out). The code for it stands in
+  one place, where the refusal is made (`http/h5pLocals.ts`), so the editor's pages go to the login as they do without a cookie.
+  `staleCookieClearing.ts` is removed.
+- **Decision — the login asks for no e-mail address.** The scope is `openid profile userid-feide groups-org groups-edu`, and HVL should not authorise the
+  attribute group `email` in Feide's customer portal. The privacy page says what the proof of login holds: the name and the
+  Feide ID. The empty column `User.email` stays, so the database does not change.
+- **Rejected:**
+  - *Repeat the save for whoever is signed in.* One person's work would be stored in another's name.
+  - *Ask on a timer.* Each question counts as a request and renews the two-hour login, so a machine somebody has left would stay signed in.
+  - *Load the page again with the new token.* It throws the work away.
+  - *Forget the refused content type and ask H5P for the content again.* H5P then drops the callbacks that wait, so a new piece and a new activity's
+    form stay empty, and a late answer to the first question could save twice.
+  - *Send a refused content type again only for a save and for a new activity's own type.* A piece nobody has touched would stay empty, and on a
+    slow line a late answer would still replace a newer choice.
+  - *Fetch the two scripts for a newer version when every form opens.* Most activities never need them, and a script that fails then and once more at the
+    save would still stop every later save.
+  - *Keep the form in the browser's storage.* Content would lie on a machine that several people may use, without the checks a save goes through.
+  - *Renew the access in Canvas.* A launch gives 24 hours (D-130), and nothing in an open page can renew it.
+  - *A mark in Redis on a session that was replaced, so that its late answers carry no order.* It was built and read by an independent reader, who found that it
+    does not help when the session ran out by itself and two requests were on their way: nobody is there to set the mark. No rule about
+    when to send the order can be safe beside a new sign-in.
+  - *The order only in an answer to a page navigation.* A reload of the old tab and the frames of the editor and the player are navigations too.
+  - *Reading the e-mail address out of the ID token before it is kept.* The token is signed by Feide and is sent back whole at logout.
+- **Consequences:**
+  - Going back to the tab with the form counts as a request, so it renews a login that is still alive.
+  - With two windows side by side the tab is not shown anew, so an upload is refused after the new login until «Lagre» is pressed or the tab is shown
+    again; the text says so. An upload that was refused has to be chosen again. A piece that was added while signed out is filled in by itself when the
+    tab is shown again or «Lagre» is pressed after the new login, unless the author has chosen something else in it.
+    While a new activity waits for its own content type, «Lagre» is not available yet: its form opens when the tab is shown again after the new login, or
+    when another content type is chosen.
+  - A change of type that the author starts and then cancels is not a choice. When an author has confirmed a new type, picks the old one again while the new one is on
+    its way, and answers «Avbryt» (Cancel) to H5P's question, the confirmed type still comes, and H5P's list shows the old name until a type is chosen again.
+  - Pictures in the form are shown for twelve hours after the page was opened, and an upload that no save has kept is deleted after twelve hours (D-233), so a form
+    that has been open longer can be saved without its newest files. D-237's notice says so.
+  - What the person may do is decided at the new login. If it is less than before, the server's own refusal is shown.
+  - One rare case is left: when a logout has ended a session and a whole new sign-in finishes in another tab before the logout's answer arrives, that answer deletes the new
+    cookie. The person signs in once more.
+  - That Feide leaves the address out of the token when the scope does not ask for it is read from extracts of Feide's documentation, and our
+    imitation of Feide follows it. It is seen for certain at the first real login, which is on the runbook's checklist.
+- **Test:** `test/h5p/render/editorSessionScript.test.ts`, `test/h5p/render/editorPageSession.test.ts`, `test/h5p/render/editorStartScript.test.ts`,
+  `test/h5p/render/editorTypeRequestsScript.test.ts`, `test/h5p/render/editorTypeChoicesScript.test.ts`, `test/h5p/render/editorStatusScript.test.ts`, `test/h5p/render/editorUpgradeScripts.test.ts`, `test/auth/session/csrfToken.test.ts` (the text of the refusal),
+  `test/h5p/editorNewLogin.browser.int.test.ts` (upload and new piece after a new login), `test/h5p/editorNewestChoice.browser.int.test.ts` (a late answer and a newer choice), `test/h5p/editorNewLoginSaves.browser.int.test.ts` (the first save, a save with an answer, a copy),
+  `test/h5p/editorNewLoginUpgrade.browser.int.test.ts` (a save whose content type has a newer version),
+  `test/h5p/editorAccessEnded.browser.int.test.ts` (Canvas), `e2e/editorNewLogin.e2e.test.ts` (the portal: the same person, somebody else, and where proof and token go), `a11y/axeSignedOutSave.a11y.test.ts`; `test/auth/session/lateAnswer.int.test.ts` (an older tab's late answers, for a session that was replaced, that ran out, or that was logged out),
+  `test/web/webAppDeadCookie.int.test.ts` (each kind of address answers a dead cookie as it answers no cookie), `test/http/h5pAuthenticate.int.test.ts`, `test/auth/feide/FeideClient.test.ts` (the exact
+  scope), `test/auth/feide/feideLogin.int.test.ts` (the token kept in the session holds no address), `e2e/sessionChanged.e2e.test.ts`.

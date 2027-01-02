@@ -150,7 +150,7 @@ export function createApp(inputs: AppInputs): App {
   const studio = createStudioServices({ ...inputs, access, hasher, publishing });
   // WHY: the content routes inside the H5P router run the same publish gate and hold the same lock (D-074, D-117).
   const guards = contentRouteGuards(publishing, inputs.h5p.editor);
-  const h5pRoutes: ContentRouteDeps = { ...inputs.h5p, ...guards, duplicator: studio.duplicator };
+  const h5pRoutes: ContentRouteDeps = { ...inputs.h5p, ...guards, duplicator: studio.duplicator, hasher };
   const gradeBridge = gradeBridgeApi({ access, db, redis, logger, onXapiStored: inputs.onXapiStored });
   const content = inputs.h5p.editor.contentStorage;
   const insight = insightApi({ db, redis, content, minGroupSize: env.MIN_GROUP_SIZE });

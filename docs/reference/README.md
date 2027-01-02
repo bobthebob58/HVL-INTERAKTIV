@@ -29,7 +29,7 @@ production; register the same paths for any test server.
 
 - **Feide Customer Portal (HVL IT, Q3).** Redirect URI after login `<PUBLIC_BASE_URL>/auth/feide/callback`;
   redirect URI for logout `<PUBLIC_BASE_URL>/auth/logged-out`; a confidential client; the attribute groups
-  `userinfo-name`, `email`, `userid-feide`, `groups-org` and `groups-edu` (never `userinfo-photo` or
+  `userinfo-name`, `userid-feide`, `groups-org` and `groups-edu` (never `email`, `userinfo-photo` or
   `userid-nin`). Send back the client ID and secret (`FEIDE_CLIENT_ID`, `FEIDE_CLIENT_SECRET`). Details:
   [feide-values.md](feide-values.md), section *What HVL IT registers in the Customer Portal*.
 - **Canvas developer key (TeCopp, Q4, Q13).** Paste [canvas-lti13-developer-key.json](canvas-lti13-developer-key.json):

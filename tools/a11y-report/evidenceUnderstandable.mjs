@@ -138,6 +138,12 @@ export const UNDERSTANDABLE = {
         'A save that would replace another person’s opens a dialog first (PROD-013); axe scans it open',
         'an activity page and Canvas with the dialog open',
       ),
+      suiteCheck(
+        'axeSignedOutSave.a11y.test.ts',
+        ['UD-030'],
+        'A save refused because nobody is signed in says so and that the work is still there, with a link to sign in (AUTH-003); axe scans it',
+        'an activity page after the login has ended',
+      ),
     ],
     protocol: ['J1.8', 'J1.13'],
   },

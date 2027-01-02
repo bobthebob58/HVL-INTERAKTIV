@@ -2,9 +2,9 @@
  * feideClaims — reads the Feide ID from Feide's ID-token claims, and the name that is kept for authors only.
  *
  * Why: D-054 makes the Feide ID (`eduPersonPrincipalName`) the Feide subject for the identity hash, the learnerKey,
- *      `ADMIN_FEIDE_IDS` and account linking. AUTH-004 notes that Feide releases a name and e-mail for every user
- *      once those attribute groups are authorised, so they are dropped for learners before anything is stored. The
- *      e-mail is dropped for everyone: nothing uses it (D-090).
+ *      `ADMIN_FEIDE_IDS` and account linking. Feide releases a name for every user (AUTH-004), so it is dropped
+ *      for learners before anything is stored. An e-mail address is neither asked for (./FeideClient.ts) nor read:
+ *      nothing uses it (D-090).
  * Spec: AUTH-004, AUTH-002, DATA-002
  * Invariants:
  *   - The Feide ID comes from `https://n.feide.no/claims/eduPersonPrincipalName` when that claim is present. Only
@@ -96,11 +96,11 @@ export function authorProfile(
   claims: Readonly<Record<string, unknown>>,
   roles: readonly Role[],
 ): AuthorProfile {
-  // PRIVACY: Feide releases name and e-mail for every user; a learner's are dropped here, before anything is
-  // stored, so no learner row ever holds them (AUTH-004, DATA-002).
+  // PRIVACY: Feide releases the name of every user; a learner's is dropped here, before anything is stored, so no
+  // learner row ever holds it (AUTH-004, DATA-002).
   if (!canAuthor({ roles })) return Object.freeze({});
   const displayName = boundedText(claims.name, MAX_DISPLAY_NAME_LENGTH);
   // SPEC-DEVIATION: D-090: AUTH-004 keeps an author's e-mail for co-author search, which
-  // matches names and Feide IDs only. Nothing reads it, so it is not kept at all (data minimisation).
+  // matches names and Feide IDs only. Nothing reads it, so it is not asked for and not kept (data minimisation).
   return Object.freeze(displayName === undefined ? {} : { displayName });
 }

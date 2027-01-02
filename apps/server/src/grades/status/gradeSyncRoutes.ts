@@ -8,7 +8,7 @@
  * Spec: LTI-012, LTI-006, LTI-007, DATA-007, DOC-012
  * Auth: either — a portal session (the CSRF token on POST) or an ltik as `Authorization: Bearer` (LTI-003);
  *   `requestPrincipal` checks both before this router.
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`, `hvl:csrf-invalid`; 400
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`, `hvl:csrf-invalid`; 400
  *   `error.badRequest` (the retry's body); 404 `hvl:activity-unavailable` (unknown or not viewable, D-066, or a
  *   placement the person may not see); 403 `error.forbidden` (a learner, an admin who does not author the activity, a
  *   colleague who may only view it, or a Canvas author of a course it is not placed in); 429 `hvl:rate-limited` with

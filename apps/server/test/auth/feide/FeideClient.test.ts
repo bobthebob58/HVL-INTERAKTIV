@@ -8,12 +8,7 @@
 import { createHash } from 'node:crypto';
 import { Events, OAuth2Server } from 'oauth2-mock-server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import {
-  FEIDE_SCOPE,
-  FeideClient,
-  type FeideSettings,
-  type LoginChecks,
-} from '../../../src/auth/feide/FeideClient.js';
+import { FeideClient, type FeideSettings, type LoginChecks } from '../../../src/auth/feide/FeideClient.js';
 
 const server = new OAuth2Server();
 let settings: FeideSettings;
@@ -48,8 +43,8 @@ describe('[AUTH-001] Feide relying party', () => {
     const url = await new FeideClient(settings).authorizationUrl(login);
     // Assert
     const params = url.searchParams;
-    expect(params.get('scope')).toBe(FEIDE_SCOPE);
-    expect(FEIDE_SCOPE).not.toMatch(/nin/);
+    // PRIVACY: no `email` (nothing uses the address) and no `userid-nin` (the national identity number)
+    expect(params.get('scope')).toBe('openid profile userid-feide groups-org groups-edu');
     expect(params.get('code_challenge_method')).toBe('S256');
     expect(params.get('code_challenge')).toBe(
       createHash('sha256').update(login.codeVerifier).digest('base64url'),

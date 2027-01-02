@@ -25,7 +25,7 @@ export const failure = (description: string): ApiResponse => ({ description, sch
 
 /** 401 of every signed-in route. */
 export const unauthenticated = failure(
-  '`hvl:unauthenticated`, `hvl:session-expired` or `hvl:ltik-invalid`; on unsafe methods also `hvl:csrf-invalid`.',
+  '`hvl:unauthenticated` or `hvl:ltik-invalid`; on unsafe methods also `hvl:csrf-invalid`.',
 );
 
 /** 400 of a route whose body does not match its schema. */

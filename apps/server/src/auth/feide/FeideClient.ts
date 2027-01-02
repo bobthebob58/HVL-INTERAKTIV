@@ -7,7 +7,8 @@
  *      (pinned in test/auth/upstream/openidClientMock.test.ts), so it is on (D-054).
  * Spec: AUTH-001, AUTH-003, AUTH-004
  * Invariants:
- *   - The scope is always sent explicitly as FEIDE_SCOPE (AUTH-001, AUTH-004); `userid-nin` is never requested.
+ *   - The scope is always sent explicitly as FEIDE_SCOPE (AUTH-001, AUTH-004); `email` and `userid-nin`
+ *     are never requested.
  *   - The client authenticates with `client_secret_post`, chosen explicitly; the secret is never logged.
  *   - Discovery is lazy and retried after a failure, so a Feide outage at start-up does not stop the server.
  *   - Plain http is allowed only for an http issuer (local mocks); production refuses one (productionChecks).
@@ -16,8 +17,9 @@
  */
 import * as oidc from 'openid-client';
 
+// PRIVACY: no `email`: nothing uses the address, and the ID token the session keeps would hold it for up to 12 hours.
 /** The scopes HVL Interaktiv asks Feide for (spec 02 AUTH-001). */
-export const FEIDE_SCOPE = 'openid profile email userid-feide groups-org groups-edu';
+export const FEIDE_SCOPE = 'openid profile userid-feide groups-org groups-edu';
 
 /** Seconds openid-client waits for Feide before giving up. */
 const FEIDE_TIMEOUT_SECONDS = 10;

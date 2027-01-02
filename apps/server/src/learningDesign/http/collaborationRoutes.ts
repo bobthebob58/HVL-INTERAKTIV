@@ -9,7 +9,7 @@
  * Auth: portal — a signed-in author (Feide session), with the CSRF token on writes (checked by the authentication
  *   middleware). Every route starts with `requirePortalAuthor` (./studioPrincipal.ts): an ltik is 401, a portal
  *   learner 403. Search and the bank are for HVL staff authors only (../collaboration/staffEligibility.ts).
- * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:session-expired`, `hvl:ltik-invalid`,
+ * Errors: 401 `hvl:unauthenticated` (signed out, or a Canvas ltik), `hvl:ltik-invalid`,
  *   `hvl:csrf-invalid`; 403 `error.forbidden` (a learner, or an author who is not HVL staff), `hvl:sharing-not-allowed`
  *   (a student author: search, adding, listing, the bank), `hvl:edit-not-allowed`, `hvl:owner-only` and
  *   `hvl:duplicate-not-allowed`; 404 `hvl:activity-unavailable` (D-066); 400 `error.badRequest` and

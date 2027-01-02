@@ -1,7 +1,7 @@
 /**
  * Integration tests for the portal session middleware over real Redis: loading a session from its cookie,
- * clearing an expired one (never on an answer a cache may keep, D-142), replacing the session ID at login, and
- * logout returning the ID token and changing no cookie without a session.
+ * leaving the cookie of an expired one alone, replacing the session ID at login, and logout returning the ID token
+ * and changing no cookie without a session.
  *
  * Spec: AUTH-003
  */
@@ -117,7 +117,7 @@ describeWithServices('[AUTH-003] portal session middleware', () => {
     expect(login.headers['set-cookie']).toHaveLength(1);
   });
 
-  it('[AUTH-003] treats an expired session as none and clears its cookie', async () => {
+  it('[AUTH-003] treats an expired session as none and leaves its cookie alone', async () => {
     // Arrange
     const sid = sidFrom(await request(app).post('/login'));
     clock += SESSION_IDLE_MS;
@@ -125,7 +125,7 @@ describeWithServices('[AUTH-003] portal session middleware', () => {
     const res = await request(app).get('/me').set('Cookie', withSid(sid));
     // Assert
     expect(res.body).toEqual({ userId: null, stale: true });
-    expect(res.headers['set-cookie']).toEqual([expiredSessionCookie()]);
+    expect(res.headers['set-cookie']).toBeUndefined();
   });
 
   it('[AUTH-003] ignores a duplicated session cookie', async () => {
@@ -150,10 +150,10 @@ describeWithServices('[AUTH-003] portal session middleware', () => {
     expect(after.body).toEqual({ userId: null, stale: true });
   });
 
-  it('[AUTH-003] logout with a dead cookie returns no token, and the dead cookie is cleared', async () => {
+  it('[AUTH-003] logout with a dead cookie returns no token and changes no cookie', async () => {
     const res = await request(app).post('/logout').set('Cookie', withSid(newOpaqueId()));
     expect(res.body).toEqual({ idToken: null });
-    expect(res.headers['set-cookie']).toEqual([expiredSessionCookie()]);
+    expect(res.headers['set-cookie']).toBeUndefined();
   });
 
   it('[AUTH-003] logout without a session cookie ends nothing and changes no cookie', async () => {
@@ -165,17 +165,17 @@ describeWithServices('[AUTH-003] portal session middleware', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
-  it('[AUTH-003] a dead cookie is not cleared by an answer a cache may keep, and is by the next one', async () => {
+  it('[AUTH-003] a dead cookie changes neither the cookies nor the caching of an answer', async () => {
     // Arrange
     const dead = withSid(newOpaqueId());
     // Act
     const file = await request(app).get('/shared-file').set('Cookie', dead);
     const page = await request(app).get('/me').set('Cookie', dead);
+    const pageWithout = await request(app).get('/me');
     // Assert
-    expect(file.headers['set-cookie']).toBeUndefined();
+    expect([file.headers['set-cookie'], page.headers['set-cookie']]).toEqual([undefined, undefined]);
     expect(file.headers['cache-control']).toBe('public, max-age=31536000, immutable');
-    expect(page.headers['set-cookie']).toEqual([expiredSessionCookie()]);
-    expect(page.headers['cache-control']).toBe('no-store');
+    expect(page.headers['cache-control']).toBe(pageWithout.headers['cache-control']);
   });
 });
 

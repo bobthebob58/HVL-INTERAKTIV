@@ -80,7 +80,6 @@ The scopes in `AUTH-001` are listed first.
 |---|---|---|---|
 | `openid` | Turns on OIDC; it is also needed for `login_hint`. If **only** `openid` is sent, the token covers every attribute group configured for the client. Explicit scopes narrow the token. | F-TOKENS-HOWTO (snippet): "Typically, the authorization request will only mention the openid scope. The resulting access token will be authorized for all attribute groups that are configured for the service." and "If a more restrictive access token is wanted, the desired scopes can be requested explicitly." F-ATTRGROUPS (snippet): "the scopes openid and userid are automatically authorized" when an OIDC configuration is added. | high |
 | `profile` | `name` if `userinfo-name` is authorised. `picture` if `userinfo-photo` is authorised. | F-ATTRGROUPS / F-USERINFO (snippet): "The standard profile scope returns name and picture, but which of these, if any, are returned depends on which of the attribute groups userinfo-name and userinfo-photo are authorized." G-INDOK `auth.test.ts:720` lists `profile` in `scopes_supported`. | high |
-| `email` | `email`. `email_verified` is always `false`. | F-ATTRGROUPS (snippet): "The email claim requires the email attribute group", and "email_verified will always be false since Feide does not verify email addresses". | high |
 | `userid-feide` | The Feide ID (`eduPersonPrincipalName`) in claim `https://n.feide.no/claims/eduPersonPrincipalName`, plus a `feide:` entry in `https://n.feide.no/claims/userid_sec`. | F-ATTRGROUPS (snippet): "The Feide ID (eduPersonPrincipalName) is tied to this group." G-NAV `mod_auth_openidc_feide.rst:54,106-107`: "the ``userid-feide`` scope needs to be turned on at *User information > Personal information*", with `OIDCScope "openid userid-feide"`. G-TIHLDE `page.md:179-180`. | high |
 | `groups-org` | Groups API organisation groups: `fc:org`, and org units `fc:orgunit`. | F-ORGGROUP (snippet): "available with the groups-org attribute group / scope", "available for higher education". G-OSLO `views/auth.py:127-128` requests `groups-org`. N-NODEBB `library.js:108`. | high |
 | `groups-edu` | Groups API FS groups in higher education: course `fc:fs:emne`, programme `fc:fs:prg` and others. It also covers primary and secondary education groups. | F-FSCOURSE (snippet): "Retrieving these groups requires the groups-edu attribute group/scope. This group type is available for higher education, where the organization has enabled the integration with Felles Studentsystem (FS)." F-FSPRG (snippet): "To retrieve these groups, the application needs access to the groups-edu attribute group / scope." G-OSLO `views/auth.py:128`. N-NODEBB `library.js:108`. | high |
@@ -91,6 +90,7 @@ Other scopes and attribute groups that appeared in the evidence:
 |---|---|---|---|
 | `userid` | Auto-authorised. Many clients send it explicitly. | F-ATTRGROUPS (snippet). N-NEXTAUTH `index.ts:50` uses the base scopes `["openid", "userid", …]`. G-OSLO `views/auth.py:127`. | high |
 | `userinfo-name`, `userinfo-photo`, `userinfo-language` | Name, photo and preferred language. These can be requested directly as scopes. | N-NODEBB `library.js:108` (`… userinfo-photo … userinfo-language userid userinfo-name …`). F-ATTRGROUPS (snippet). | medium (one official snippet plus one package) |
+| `email` | `email`. `email_verified` is always `false`. The service uses no e-mail address, so it does not ask for it (`AUTH-001`, D-249). | F-ATTRGROUPS (snippet): "The email claim requires the email attribute group", and "email_verified will always be false since Feide does not verify email addresses". | high |
 | `userid-nin` | The national identity number, in claim `https://n.feide.no/claims/nin`. **Must never be requested (AUTH-004).** | F-USERINFO (snippet): `userid_sec` content depends on "userid-feide, userid-nin, userid-edugain, userid-social and eidas". G-INDOK `auth.test.ts:709` lists `https://n.feide.no/claims/nin` in `claims_supported`. | high |
 | `groups-other`, `groups-memberids` | Other groups, and membership IDs. `groups-memberids` is moderated by Sikt. HVL does not need either. | F-ATTRGROUPS (snippet). | medium |
 
@@ -160,7 +160,7 @@ server. Feide accepts plain-HTTP URIs such as `http://localhost:3000/…` for de
 | Redirect URI after login | `<PUBLIC_BASE_URL>/auth/feide/callback`, e.g. `https://interaktiv.hvl.no/auth/feide/callback` | `redirect_uri` of the authorisation request and the code exchange (`apps/server/src/auth/feide/FeideClient.ts`); the route is `GET /auth/feide/callback` |
 | Redirect URI for logout | `<PUBLIC_BASE_URL>/auth/logged-out`, e.g. `https://interaktiv.hvl.no/auth/logged-out` | `post_logout_redirect_uri` with `id_token_hint` at logout (`AUTH-003`); `GET /auth/logged-out` says goodbye and offers a new login |
 | Client type | Confidential (client ID and client secret) | The server authenticates at the token endpoint with `client_secret_post`, which Feide supports alongside `client_secret_basic` |
-| Attribute groups | `userinfo-name`, `email`, `userid-feide`, `groups-org`, `groups-edu`; **never** `userinfo-photo` or `userid-nin` | The server sends the scope `openid profile email userid-feide groups-org groups-edu` (`FEIDE_SCOPE`). Without `userid-feide` there is no Feide ID and every login is refused (D-054); without `groups-org` no one counts as an HVL member, so everyone is a learner (`AUTH-002`) |
+| Attribute groups | `userinfo-name`, `userid-feide`, `groups-org`, `groups-edu`; **never** `email`, `userinfo-photo` or `userid-nin` | The server sends the scope `openid profile userid-feide groups-org groups-edu` (`FEIDE_SCOPE`). Without `userid-feide` there is no Feide ID and every login is refused (D-054); without `groups-org` no one counts as an HVL member, so everyone is a learner (`AUTH-002`) |
 | Restrict login to selected organizations | Off, if activities may be shared with "anyone with Feide" (`AUTH-002`) | Users from other organisations log in as learners and see only activities shared with Feide (D-059) |
 | Always require user interaction | Either | The server sends no `login_hint` |
 | Login providers | Feide; disable Feide test users before production | — |
@@ -191,11 +191,14 @@ What comes back goes into the server's environment (`apps/server/.env.example` d
   - the explicit-scope narrowing rule;
   - `email_verified` always `false`;
   - the Customer Portal field labels from F-MANAGE.
-- **Data minimisation.** The ID token and userinfo return `name` and `email` for **every** user once `userinfo-name`
-  and `email` are authorised. That includes learners. AUTH-004 must therefore be enforced in code: discard both before
-  anything is persisted for learners. Checking the scope string alone is not enough.
+- **Data minimisation.** The ID token and userinfo return `name` for **every** user once `userinfo-name` is
+  authorised. That includes learners. AUTH-004 must therefore be enforced in code: discard the name before anything is
+  persisted for learners. Checking the scope string alone is not enough. The e-mail address is kept out of the token
+  in two ways. The attribute group `email` stays unauthorised, and the documentation says that the claim requires it.
+  The login does not ask for the address either: the snippet on explicit scopes (above) speaks of the access token, and
+  the ID token is expected to follow it. The first real login is checked (runbook §9).
 - **Logout needs the ID token.** `id_token_hint` is mandatory, so the server has to keep the raw ID token for the
-  life of the portal session. That token can hold the name and e-mail. Keep it only in the Redis session; never write
+  life of the portal session. That token holds the name and the Feide ID. Keep it only in the Redis session; never write
   it to PostgreSQL or the logs.
 
 ## Reproducing the evidence

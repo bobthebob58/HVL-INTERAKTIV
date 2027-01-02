@@ -12,7 +12,7 @@
  *   - `learnerKeyYear` is the academic year of the secret that made `learnerKey` at login, so rows written for the
  *     session carry the key's year even after 1 August (D-107); a record without it is not a session.
  *   - No name, e-mail, Feide ID, Feide `sub` or session ID is ever part of it in plaintext; Feide's ID token (which
- *     holds such claims) is kept only inside `idTokenEncrypted` (D-021, D-056).
+ *     holds the name, the Feide ID and the `sub`) is kept only inside `idTokenEncrypted` (D-021, D-056).
  *   - `toPortalSession` drops the encrypted ID token; only `SessionStore.destroy` reads it.
  * Collaborators: ./SessionStore.ts, ./portalSessionMiddleware.ts.
  * Tests: apps/server/test/auth/session/SessionStore.int.test.ts,

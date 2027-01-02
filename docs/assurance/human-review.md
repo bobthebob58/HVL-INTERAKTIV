@@ -285,9 +285,9 @@ privacy, deployment»).
 - [ ] The session cookie is `__Host-` with `Secure`, `HttpOnly` and `SameSite=Lax`; sessions end after 2 hours idle or
       12 hours in all (`AUTH-003`).
 - [ ] A CSRF token is required on every unsafe method and on H5P's AJAX routes, compared in constant time
-      (`auth/session/csrfToken.ts:109`).
+      (`auth/session/csrfToken.ts:120`).
 - [ ] After login, the app redirects to local paths only (`auth/returnTo.ts`).
-- [ ] Learners' names and e-mail addresses are dropped at login (`AUTH-004`).
+- [ ] Learners' names are dropped at login, and Feide is not asked for an e-mail address (`AUTH-004`).
 - [ ] Decide the proxy's limits for each client address, with room for a whole campus behind one: requests to login, launch and uploads, and open connections to the files host (ROS-07).
 
 **Tests that claim it:** `test/auth/feide/FeideClient.test.ts`, `feideLogin.int.test.ts`,

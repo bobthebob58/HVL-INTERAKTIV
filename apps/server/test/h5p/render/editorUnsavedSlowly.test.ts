@@ -83,6 +83,25 @@ describe('[UD-006] unsaved work while H5P still builds the form', () => {
     expect(unsaved.isUnsaved()).toBe(true);
   });
 
+  it('[UD-006] counts a piece that arrives when its refused request is sent again, after a save without it', () => {
+    // Arrange
+    const { values, unsaved, person, fetching, fetchFailed, timers } = openForm();
+    fetching(true);
+    person('click');
+    fetchFailed();
+    [1, 2, 3].forEach(timers);
+    unsaved.sent();
+    unsaved.stored();
+    const afterSave = unsaved.isUnsaved();
+    // Act
+    fetching(true);
+    values.params = { question: 'Kva?', piece: { library: 'H5P.Image 1.1' } };
+    fetching(false);
+    [1, 2, 3].forEach(timers);
+    // Assert
+    expect([afterSave, unsaved.isUnsaved()]).toEqual([false, true]);
+  });
+
   it('[UD-006] counts every change once nothing has arrived for ten seconds', () => {
     // Arrange: the scripts of the content type never come
     const { values, editor, unsaved, person, scriptsAwaited, timers, later } = openForm();

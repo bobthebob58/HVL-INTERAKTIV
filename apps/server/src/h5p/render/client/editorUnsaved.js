@@ -50,8 +50,8 @@ function hvliAwaited(editor) {
   if (!hvliEditorCanSave(editor)) return 'form';
   // UPSTREAM: https://github.com/h5p/h5p-editor-php-library/blob/ab2daa18bd61b19e7f8729e22eec88f3b637a868/scripts/h5peditor.js
   // `loadLibrary` puts 0 for a content type into `libraryCache` when it asks for it, and leaves it there when the request
-  // fails; `libraryRequested` marks the type in `libraryLoaded` once its scripts have run. Can be removed when H5P's
-  // editor says itself that its form is complete.
+  // fails (./editorTypeRequests.js sends it again or takes the 0 away); `libraryRequested` marks the type in
+  // `libraryLoaded` once its scripts have run. Can be removed when H5P's editor says itself that its form is complete.
   var frame = editor.iframeWindow;
   var ns = frame.H5PEditor;
   var requests = (ns.$ && ns.$.active) || 0;

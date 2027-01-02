@@ -6,6 +6,7 @@
  */
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { FEIDE_ID_CLAIM } from '../../../src/auth/feide/feideClaims.js';
 import { SESSION_COOKIE } from '../../../src/auth/session/sessionCookies.js';
 import { describeWithServices } from '../../support/services.js';
 import {
@@ -47,7 +48,7 @@ describeWithServices('[AUTH-001] Feide login', () => {
       locale: 'nn',
     });
     const user = await tb.db.user.findUniqueOrThrow({ where: { id: session?.userId ?? '' } });
-    // PRIVACY: the name only; Feide released an e-mail address, which nothing uses, so none is stored (D-090)
+    // PRIVACY: the name only; no e-mail address is asked for, and none is stored (D-090)
     expect(user).toMatchObject({ kind: 'staff', displayName: 'Aud Forfattar', email: null });
     expect(
       await tb.db.authAuditEvent.count({
@@ -134,8 +135,11 @@ describeWithServices('[AUTH-001] Feide login', () => {
   });
 
   it("[AUTH-004] a learner's account has no name or e-mail, and no national ID number is kept in plaintext or logged", async () => {
-    // Arrange: Feide releases name, e-mail and (wrongly) a national ID number.
-    tb.feide.tamperNextIdToken((payload) => void (payload['https://n.feide.no/claims/nin'] = '01017012345'));
+    // Arrange: Feide releases the name and (wrongly) an e-mail address and a national ID number.
+    tb.feide.tamperNextIdToken((payload) => {
+      payload.email = 'siri@stud.hvl.no';
+      payload['https://n.feide.no/claims/nin'] = '01017012345';
+    });
     // Act
     const { sessionCookie } = await loginWithFeide(tb, 'student');
     // Assert
@@ -149,10 +153,36 @@ describeWithServices('[AUTH-001] Feide login', () => {
     const everything = JSON.stringify([user, keys, values, tb.logs]);
     // WHY: a compact JWT hides its claims in base64url, so a plaintext ID token is looked for by its shape.
     expect(JSON.stringify([values, tb.logs])).not.toMatch(/eyJ[\w-]+\.eyJ[\w-]+\./);
-    for (const secret of ['01017012345', 'Siri Student', 'student@hvl.no', 'test-only-feide-secret']) {
+    for (const secret of [
+      '01017012345',
+      'Siri Student',
+      'student@hvl.no',
+      'siri@stud.hvl.no',
+      'test-only-feide-secret',
+    ]) {
       expect(everything, secret).not.toContain(secret);
     }
   });
+
+  it.each(['author', 'student'])(
+    '[AUTH-004] the ID token the session keeps for %s holds the name and the Feide ID, and no e-mail address',
+    async (key) => {
+      // Arrange
+      const { sessionCookie } = await loginWithFeide(tb, key);
+      // Act: a logout hands back the token the session kept
+      const idToken = (await tb.sessions.destroy(sessionCookie?.split('=')[1] ?? '')) ?? '';
+      const claims = JSON.parse(
+        Buffer.from(idToken.split('.')[1] ?? '', 'base64url').toString('utf8'),
+      ) as Record<string, unknown>;
+      // Assert
+      expect(claims).toMatchObject({
+        name: tb.feide.users.get(key)?.name,
+        [FEIDE_ID_CLAIM]: `${key}@hvl.no`,
+      });
+      expect(Object.keys(claims).filter((name) => /mail/i.test(name))).toEqual([]);
+      expect(JSON.stringify(claims)).not.toContain('student@stud.hvl.no');
+    },
+  );
 
   it('[AUTH-001] refuses a Feide user without a Feide ID with a friendly page and creates nothing', async () => {
     const before = await tb.db.user.count();

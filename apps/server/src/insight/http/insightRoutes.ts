@@ -12,7 +12,7 @@
  * Auth: either — a portal session or an ltik as `Authorization: Bearer` (LTI-003); `requestPrincipal` checks both
  *   before this router. Every route is a GET and takes no CSRF token (D-057); instead, a request that is not a
  *   script's fetch from our own origin is refused (`isOwnPageFetch`).
- * Errors: 401 `hvl:unauthenticated`, `hvl:session-expired`, `hvl:ltik-invalid`; 404 `hvl:activity-unavailable`
+ * Errors: 401 `hvl:unauthenticated`, `hvl:ltik-invalid`; 404 `hvl:activity-unavailable`
  *   (unknown or not viewable, D-066); 403 `error.forbidden` (a learner, an admin or colleague who neither owns nor
  *   co-authors the activity, a Canvas author of a course it is not placed in, another context in Canvas, or a
  *   request that is not our pages' fetch: a navigation, another origin's request, an image or a frame); 400

@@ -90,6 +90,22 @@ describe('[H5P-007] the editor page hears when H5P’s editor can save', () => {
     expect(cases).toEqual([false, false, false, false, false, true]);
   });
 
+  it('[H5P-007] gives the page H5P’s frame when H5P says that it has loaded', () => {
+    // Arrange
+    const { script } = standInPage('Aktivitet');
+    const loaded = { H5PEditor: {} };
+    const seen: unknown[] = [];
+    class Editor {
+      constructor(_library: string, _params: string, _container: object, onLoaded: (this: object) => void) {
+        onLoaded.call(loaded);
+      }
+    }
+    // Act
+    script.hvliStartEditor({ Editor }, { onFrame: (frame: object) => seen.push(frame) });
+    // Assert
+    expect(seen).toEqual([loaded]);
+  });
+
   it('[UD-006] names the editor iframe until the activity has a title, and keeps a title H5P gave it', () => {
     // Arrange
     const untitled = standInPage(null);

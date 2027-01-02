@@ -49,7 +49,7 @@ describe('[PROD-013] the answers to a refused save', () => {
     expect([copied.requests, copied.settled]).toEqual([['copy'], [[TEXTS.savedAsCopy]]]);
     expect(copied.posted).toEqual([{ type: 'hvli:content-copied', contentId: 'copy-1' }]);
     for (const nothing of [cancelled, inCanvas])
-      expect([nothing.requests, nothing.settled]).toEqual([[], [[TEXTS.cancelled]]]);
+      expect([nothing.requests, nothing.settled]).toEqual([[], [[TEXTS.cancelled, {}]]]);
   });
 
   it('[PROD-013] a third save in between asks again, about the version it stored', async () => {
@@ -93,7 +93,7 @@ describe('[PROD-013] the answers to a refused save', () => {
       choices: ['anyway', 'cancel'],
       refusals: [RESET_NEEDED],
     });
-    expect([requests.length, saved, settled]).toEqual([1, [], [[RESET.cancelled]]]);
+    expect([requests.length, saved, settled]).toEqual([1, [], [[RESET.cancelled, {}]]]);
   });
 
   it('[UD-013] a retry that is refused for another reason, or fails, settles with the reason or the plain failure', async () => {
@@ -101,9 +101,13 @@ describe('[PROD-013] the answers to a refused save', () => {
     const busy = { statusText: 'Ikkje lagra enno.', openErrors: [] };
     // Act
     const refused = await answerRefusal(outdated('f2'), { choices: ['anyway'], refusals: [busy] });
-    const copy = await answerRefusal(outdated('f2'), { choices: ['copy'], refusals: [new Error('net')] });
+    const offline = new Error('net');
+    const copy = await answerRefusal(outdated('f2'), { choices: ['copy'], refusals: [offline] });
+    const out = { statusText: 'Ikkje lagra: du er logga ut.', openErrors: [], signedOut: true };
+    const signedOut = await answerRefusal(outdated('f2'), { choices: ['copy'], refusals: [out] });
     // Assert
-    expect(refused.settled).toEqual([['Ikkje lagra enno.', []]]);
-    expect(copy.settled).toEqual([['Feil.', undefined]]);
+    expect(refused.settled).toEqual([[busy.statusText, busy]]);
+    expect(copy.settled).toEqual([['Feil.', offline]]);
+    expect(signedOut.settled).toEqual([[out.statusText, out]]);
   });
 });
